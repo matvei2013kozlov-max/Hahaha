@@ -52,7 +52,7 @@
       <text class="gd-lbl-play" style="left: 152px; top: 308px; width: 128px;">PLAY</text>
       <text class="gd-lbl" style="left: 294px; top: 290px; width: 100px;">FPS: {{fps}}</text>
 
-      <text class="menu-foot">Stereo Madness • v4.0.1</text>
+      <text class="menu-foot">Stereo Madness • v4.1.0</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -244,7 +244,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot">Watch Dash v4.0.1 • RGBA + Dirty-Rect</text>
+      <text class="set-foot">Watch Dash v4.1.0 • RGBA + Dirty-Rect</text>
     </div>
 
     <!-- ==================== GAMEPLAY (Partial dirty-rect LVGL renderer — ZERO full-screen redraw!) ==================== -->
@@ -1197,6 +1197,56 @@ const PIT_POOL_SIZE = 8;
 const SPIKE_POOL_SIZE = 10;
 const PORTAL_POOL_SIZE = 2;
 const COIN_POOL_SIZE = 2;
+const MIN_YIELD_MS = 6;
+
+// Pre-computed property key & sprite path tables -> ZERO string allocations per frame (prevents ~1s QuickJS GC drops!)
+function makeKeys(prefix, n) {
+  const k = { x: [], y: [], w: [], h: [], bg: [], bc: [], src: [] };
+  for (let i = 0; i < n; i++) {
+    k.x.push(prefix + i + "x");
+    k.y.push(prefix + i + "y");
+    k.w.push(prefix + i + "w");
+    k.h.push(prefix + i + "h");
+    k.bg.push(prefix + i + "bg");
+    k.bc.push(prefix + i + "bc");
+    k.src.push(prefix + i + "src");
+  }
+  return k;
+}
+const KD = makeKeys("d", DECO_POOL_SIZE);
+const KS = makeKeys("s", SOLID_POOL_SIZE);
+const KP = makeKeys("p", PIT_POOL_SIZE);
+const KSP = makeKeys("sp", SPIKE_POOL_SIZE);
+const KPT = makeKeys("pt", PORTAL_POOL_SIZE);
+const KCO = makeKeys("c", COIN_POOL_SIZE);
+
+const CUBE_PATHS = [0, 1, 2, 3, 4].map((si) =>
+  [0, 1, 2, 3, 4, 5, 6, 7].map((f) => "/common/img/cube_" + ["classic", "neon", "fire", "ice", "void"][si] + "_" + f + ".png")
+);
+const SHIP_PATHS = [0, 1, 2, 3, 4].map((f) => "/common/img/ship_" + f + ".png");
+const COIN_PATHS = ["/common/img/coin_0.png", "/common/img/coin_1.png"];
+const PORTAL_SHIP_0 = "/common/img/portal_ship_0.png";
+const PORTAL_SHIP_1 = "/common/img/portal_ship_1.png";
+const PORTAL_CUBE_0 = "/common/img/portal_cube_0.png";
+const PIT_PATHS = [[], []];
+for (const f of [0, 1]) {
+  for (const c of [1, 2, 4, 8]) PIT_PATHS[f][c] = "/common/img/pit_" + f + "_" + c + ".png";
+}
+const SPIKE_PATHS = [0, 1, 2].map((kind) =>
+  [0, 1, 2, 3].map((flip) =>
+    [0, 1, 2, 3, 4].map((c) => {
+      const cc = c < 1 ? 1 : c;
+      if (kind === 1) return "/common/img/spike_short_" + (flip === 1 ? 1 : 0) + "_" + cc + ".png";
+      if (kind === 2) return "/common/img/spike_mini_" + (flip === 1 ? 1 : 0) + "_" + cc + ".png";
+      if (flip === 2) return "/common/img/spike_full_2_1.png";
+      if (flip === 3) return "/common/img/spike_full_3_1.png";
+      return "/common/img/spike_full_" + (flip === 1 ? 1 : 0) + "_" + cc + ".png";
+    })
+  )
+);
+const FPS_LABELS = [];
+for (let i = 0; i <= 60; i++) FPS_LABELS.push(i + " FPS");
+let gWaitMs = 14;
 
 let gState = null;
 let gTimer = null;
@@ -1263,12 +1313,8 @@ let shPlV = true, shPlX = PLAYER_SCREEN_X - 7, shPlY = FLOOR_Y - 37, shPlW = 44,
 let shBrV = false, shBrX = -999, shBrY = -999, shBrS = 0, shBrCol = '#ffe033';
 
 function spikeClusterSprite(kind, flip, count) {
-  const c = Math.max(1, Math.min(4, count || 1));
-  if (kind === 1) return `/common/img/spike_short_${flip === 1 ? 1 : 0}_${c}.png`;
-  if (kind === 2) return `/common/img/spike_mini_${flip === 1 ? 1 : 0}_${c}.png`;
-  if (flip === 2) return '/common/img/spike_full_2_1.png';
-  if (flip === 3) return '/common/img/spike_full_3_1.png';
-  return `/common/img/spike_full_${flip === 1 ? 1 : 0}_${c}.png`;
+  const c = count > 4 ? 4 : (count < 1 ? 1 : count);
+  return SPIKE_PATHS[kind === 1 ? 1 : (kind === 2 ? 2 : 0)][flip >= 0 && flip <= 3 ? flip : 0][c];
 }
 
 function buildFlatPrivate() {
@@ -1361,10 +1407,9 @@ function buildFlatPrivate() {
 
 // Reconcile visible items [0..count-1] onto stable ID-pinned slots:
 // objects keep their slot index while on screen -> minimal DOM/LVGL style writes!
-function commitStablePool(vm, prefix, sh, poolSize, count, hasColors, hasSrc) {
+function commitStablePool(vm, keys, sh, poolSize, count, hasColors, hasSrc) {
   for (let k = 0; k < poolSize; k++) sh.keep[k] = false;
 
-  // Pass 1: preserve existing slot ownership
   for (let j = 0; j < count; j++) {
     const id = visId[j];
     let hit = -1;
@@ -1375,7 +1420,6 @@ function commitStablePool(vm, prefix, sh, poolSize, count, hasColors, hasSrc) {
     if (hit >= 0) sh.keep[hit] = true;
   }
 
-  // Pass 2: assign newly visible items to free slots
   for (let j = 0; j < count; j++) {
     if (visAssigned[j] >= 0) continue;
     for (let k = 0; k < poolSize; k++) {
@@ -1388,37 +1432,33 @@ function commitStablePool(vm, prefix, sh, poolSize, count, hasColors, hasSrc) {
     }
   }
 
-  // Pass 3: park slots no longer visible offscreen with w=0,h=0 (once!)
   for (let k = 0; k < poolSize; k++) {
     if (!sh.keep[k] && sh.v[k]) {
       sh.v[k] = false;
       sh.owner[k] = -1;
       sh.x[k] = -260; sh.y[k] = -260; sh.w[k] = 0; sh.h[k] = 0;
-      vm[`${prefix}${k}x`] = -260; vm[`${prefix}${k}y`] = -260; vm[`${prefix}${k}w`] = 0; vm[`${prefix}${k}h`] = 0;
+      vm[keys.x[k]] = -260; vm[keys.y[k]] = -260; vm[keys.w[k]] = 0; vm[keys.h[k]] = 0;
     }
   }
 
-  // Pass 4: push ONLY changed attributes
   for (let j = 0; j < count; j++) {
     const k = visAssigned[j];
     if (k < 0) continue;
     const x = visX[j], y = visY[j], w = visW[j], h = visH[j];
-    if (sh.x[k] !== x) { sh.x[k] = x; vm[`${prefix}${k}x`] = x; }
-    if (sh.y[k] !== y) { sh.y[k] = y; vm[`${prefix}${k}y`] = y; }
-    if (sh.w[k] !== w) { sh.w[k] = w; vm[`${prefix}${k}w`] = w; }
-    if (sh.h[k] !== h) { sh.h[k] = h; vm[`${prefix}${k}h`] = h; }
+    if (sh.x[k] !== x) { sh.x[k] = x; vm[keys.x[k]] = x; }
+    if (sh.y[k] !== y) { sh.y[k] = y; vm[keys.y[k]] = y; }
+    if (sh.w[k] !== w) { sh.w[k] = w; vm[keys.w[k]] = w; }
+    if (sh.h[k] !== h) { sh.h[k] = h; vm[keys.h[k]] = h; }
     if (hasColors) {
       const bg = visBg[j], bc = visBc[j];
-      if (sh.bg[k] !== bg) { sh.bg[k] = bg; vm[`${prefix}${k}bg`] = bg; }
-      if (sh.bc[k] !== bc) { sh.bc[k] = bc; vm[`${prefix}${k}bc`] = bc; }
+      if (sh.bg[k] !== bg) { sh.bg[k] = bg; vm[keys.bg[k]] = bg; }
+      if (sh.bc[k] !== bc) { sh.bc[k] = bc; vm[keys.bc[k]] = bc; }
     }
     if (hasSrc) {
       const src = visSrc[j];
-      if (sh.src[k] !== src) { sh.src[k] = src; vm[`${prefix}${k}src`] = src; }
+      if (sh.src[k] !== src) { sh.src[k] = src; vm[keys.src[k]] = src; }
     }
-    if (!sh.v[k]) {
-      sh.v[k] = true;
-    }
+    if (!sh.v[k]) sh.v[k] = true;
   }
 }
 
@@ -1520,12 +1560,11 @@ export default {
       if (self.screen !== 'menu') return;
       gMenuPhase = (gMenuPhase + 1) % 64;
       const t = gMenuPhase / 64;
-      const skId = SKIN_IDS[gSave.skin] || 'classic';
       self.menuCubeX = Math.round(28 + t * 332);
       const jumpWave = Math.abs(Math.sin(t * Math.PI * 3));
-      // 44x44 PNG8 with 7px transparent padding -> bottom flush on FLOOR_Y=398 at y=361
+      // 44x44 RGBA with 7px transparent padding -> bottom flush on FLOOR_Y=398 at y=361
       self.menuCubeY = Math.round(361 - jumpWave * 24);
-      self.menuCubeSrc = `/common/img/cube_${skId}_${gMenuPhase % 8}.png`;
+      self.menuCubeSrc = CUBE_PATHS[gSave.skin][gMenuPhase & 7];
       gMenuTimer = setTimeout(step, 95);
     }
     gMenuTimer = setTimeout(step, 95);
@@ -1633,6 +1672,7 @@ export default {
     gFpsAcc = 0;
     gFpsFrames = 0;
     gLiveFps = gSave.fps;
+    gWaitMs = Math.max(MIN_YIELD_MS, Math.round(1000 / gSave.fps) - 18);
     const self = this;
 
     // Strictly setTimeout AFTER render finishes with >= 10ms yield so LVGL compositor never starves
@@ -1664,9 +1704,17 @@ export default {
         return;
       }
 
+      // Closed-loop adaptive yield: never add 29ms dead sleep onto an already-40ms LVGL frame!
       const targetMs = Math.round(1000 / gSave.fps);
+      const rawDtMs = rawDt * 1000;
+      if (rawDtMs > targetMs + 2) {
+        gWaitMs = gWaitMs > MIN_YIELD_MS + 4 ? gWaitMs - 4 : MIN_YIELD_MS;
+      } else if (rawDtMs < targetMs - 2) {
+        gWaitMs = gWaitMs + 2 < targetMs ? gWaitMs + 2 : targetMs;
+      }
       const elapsed = Date.now() - startTs;
-      const waitMs = Math.max(10, targetMs - elapsed);
+      const rem = targetMs - elapsed;
+      const waitMs = Math.max(MIN_YIELD_MS, gWaitMs < rem ? gWaitMs : rem);
       gTimer = setTimeout(tick, waitMs);
     }
 
@@ -1709,9 +1757,9 @@ export default {
     const st = gState;
     if (!st) return;
     const lvl = st.level;
-    const camX = st.px - PLAYER_SCREEN_X / SCALE;
+    const camX = Math.round(st.px - PLAYER_SCREEN_X / SCALE);
     const camY = st.camY;
-    const winR = camX + 432 / SCALE + 16;
+    const winR = camX + 432 / SCALE;
 
     // 1. Color zones (only on the 8 zone transitions per level)
     if (st.colorDirty) {
@@ -1750,7 +1798,7 @@ export default {
       visId[cnt] = i; visX[cnt] = c0; visY[cnt] = v0; visW[cnt] = c1 - c0; visH[cnt] = v1 - v0;
       cnt++;
     }
-    commitStablePool(this, 'd', shD, DECO_POOL_SIZE, cnt, false, false);
+    commitStablePool(this, KD, shD, DECO_POOL_SIZE, cnt, false, false);
 
     // 4. Solid GD 1.0 platforms & half-slabs (clipped, 2px crisp white rim, stable slots)
     cnt = 0;
@@ -1774,7 +1822,7 @@ export default {
       visBc[cnt] = kind === 1 ? '#9ef4ff' : kind === 2 ? '#5488ff' : '#ffffff';
       cnt++;
     }
-    commitStablePool(this, 's', shS, SOLID_POOL_SIZE, cnt, true, false);
+    commitStablePool(this, KS, shS, SOLID_POOL_SIZE, cnt, true, false);
 
     // 5. 1:1 native PNG8 sawtooth pits (1, 2, 4, 8-cell wide strips -> halves active images!)
     cnt = 0;
@@ -1794,7 +1842,7 @@ export default {
         if (rx + cw > 0 && rx < 432) {
           visId[cnt] = i * 32 + chunkIdx;
           visX[cnt] = rx; visY[cnt] = py; visW[cnt] = cw; visH[cnt] = 12;
-          visSrc[cnt] = `/common/img/pit_${flip}_${ch}.png`;
+          visSrc[cnt] = PIT_PATHS[flip][ch];
           cnt++;
         }
         rx += cw;
@@ -1802,7 +1850,7 @@ export default {
         chunkIdx++;
       }
     }
-    commitStablePool(this, 'p', shP, PIT_POOL_SIZE, cnt, false, true);
+    commitStablePool(this, KP, shP, PIT_POOL_SIZE, cnt, false, true);
 
     // 6. 1:1 native PNG8 GD spikes (stable slots, zero scaling!)
     cnt = 0;
@@ -1823,7 +1871,7 @@ export default {
       visSrc[cnt] = spikeClusterSprite(kind, flip, count);
       cnt++;
     }
-    commitStablePool(this, 'sp', shSp, SPIKE_POOL_SIZE, cnt, false, true);
+    commitStablePool(this, KSP, shSp, SPIKE_POOL_SIZE, cnt, false, true);
 
     // 7. 1:1 native PNG8 portals
     cnt = 0;
@@ -1840,15 +1888,15 @@ export default {
       const sy = Math.round(FLOOR_Y - (portals[i + 1] - camY) * SCALE - sh / 2);
       visId[cnt] = i; visX[cnt] = sx; visY[cnt] = sy; visW[cnt] = sw; visH[cnt] = sh;
       visSrc[cnt] = ptMode === 1
-        ? (ptHoriz ? '/common/img/portal_ship_1.png' : '/common/img/portal_ship_0.png')
-        : '/common/img/portal_cube_0.png';
+        ? (ptHoriz ? PORTAL_SHIP_1 : PORTAL_SHIP_0)
+        : PORTAL_CUBE_0;
       cnt++;
     }
-    commitStablePool(this, 'pt', shPt, PORTAL_POOL_SIZE, cnt, false, true);
+    commitStablePool(this, KPT, shPt, PORTAL_POOL_SIZE, cnt, false, true);
 
     // 8. 1:1 native PNG8 secret coins
     cnt = 0;
-    const coinSrc = (Math.floor(st.animTime * 4) % 2) === 0 ? '/common/img/coin_0.png' : '/common/img/coin_1.png';
+    const coinSrc = COIN_PATHS[(Math.floor(st.animTime * 4) & 1)];
     const coins = lvl.coins;
     for (let i = st.cCoin; i < coins.length && cnt < COIN_POOL_SIZE; i += 3) {
       const cx = coins[i];
@@ -1861,7 +1909,7 @@ export default {
       visSrc[cnt] = coinSrc;
       cnt++;
     }
-    commitStablePool(this, 'c', shCo, COIN_POOL_SIZE, cnt, false, true);
+    commitStablePool(this, KCO, shCo, COIN_POOL_SIZE, cnt, false, true);
 
     // 9. Checkpoint marker & Finish gate
     let cpV = false;
@@ -1905,11 +1953,10 @@ export default {
       if (shBrV) { shBrV = false; shBrX = -260; shBrS = 0; this.burstX = -260; this.burstY = -260; this.burstS = 0; }
       shPlV = true;
       if (st.mode === 0) {
-        const skId = SKIN_IDS[gSave.skin] || 'classic';
         const frame = getCubeFrameIndex(st);
         const px = PLAYER_SCREEN_X - 7;
         const py = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE - camY) * SCALE - 7);
-        const src = `/common/img/cube_${skId}_${frame}.png`;
+        const src = CUBE_PATHS[gSave.skin][frame];
         if (shPlW !== 44) { shPlW = 44; this.playerW = 44; }
         if (shPlH !== 44) { shPlH = 44; this.playerH = 44; }
         if (shPlX !== px) { shPlX = px; this.playerX = px; }
@@ -1919,7 +1966,7 @@ export default {
         const frame = getShipFrameIndex(st);
         const px = PLAYER_SCREEN_X - 8;
         const py = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE - camY) * SCALE - 3);
-        const src = `/common/img/ship_${frame}.png`;
+        const src = SHIP_PATHS[frame];
         if (shPlW !== 46) { shPlW = 46; this.playerW = 46; }
         if (shPlH !== 36) { shPlH = 36; this.playerH = 36; }
         if (shPlX !== px) { shPlX = px; this.playerX = px; }
@@ -1941,7 +1988,7 @@ export default {
     if (this.modeLabel !== ml) this.modeLabel = ml;
     if (nowTs - gHudFpsTs >= 650) {
       gHudFpsTs = nowTs;
-      const tag = this.showFps ? `${gLiveFps} FPS` : ml;
+      const tag = this.showFps ? (FPS_LABELS[gLiveFps > 60 ? 60 : (gLiveFps < 0 ? 0 : gLiveFps)]) : ml;
       if (this.hudTag !== tag) this.hudTag = tag;
     }
     if (this.attempts !== st.attempts) this.attempts = st.attempts;
