@@ -13,7 +13,9 @@ Built specifically for Redmi Watch 5 / 6 (Xiaomi Vela OS / LVGL):
 """
 
 import os
+import re
 import math
+import json
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -232,26 +234,78 @@ def make_cluster(single, cell_w, cell_h, count):
     return strip
 
 
+MAX_SPIKE_CLUSTER = 16  # matches tools/import-gmd.js: one wide sprite per spike row
+
+
 def generate_spikes():
-    sp_full = draw_spike(CELL, CELL, 4, short=False)
-    sp_full_dn = sp_full.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    for c in range(1, 5):
-        save_png8(make_cluster(sp_full, CELL, CELL, c), f"spike_full_0_{c}.png", 48)
-        save_png8(make_cluster(sp_full_dn, CELL, CELL, c), f"spike_full_1_{c}.png", 48)
-    save_png8(sp_full.rotate(-90, expand=False), "spike_full_2_1.png", 48)
-    save_png8(sp_full.rotate(90, expand=False), "spike_full_3_1.png", 48)
+    full = draw_spike(CELL, CELL, 4, short=False)
+    full_dn = full.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    short = draw_spike(CELL, 15, 4, short=True)
+    short_dn = short.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    mini = draw_spike(20, 20, 4, short=False)
+    mini_dn = mini.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
 
-    sp_short = draw_spike(CELL, 15, 4, short=True)
-    sp_short_dn = sp_short.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    for c in range(1, 5):
-        save_png8(make_cluster(sp_short, CELL, 15, c), f"spike_short_0_{c}.png", 48)
-        save_png8(make_cluster(sp_short_dn, CELL, 15, c), f"spike_short_1_{c}.png", 48)
+    # All cluster widths 1..16 cells: long spike rows render as ONE image, not 2-4.
+    for c in range(1, MAX_SPIKE_CLUSTER + 1):
+        save_png8(make_cluster(full, CELL, CELL, c), f"spike_full_0_{c}.png", 48)
+        save_png8(make_cluster(full_dn, CELL, CELL, c), f"spike_full_1_{c}.png", 48)
+        save_png8(make_cluster(short, CELL, 15, c), f"spike_short_0_{c}.png", 48)
+        save_png8(make_cluster(short_dn, CELL, 15, c), f"spike_short_1_{c}.png", 48)
+        save_png8(make_cluster(mini, CELL, 20, c), f"spike_mini_0_{c}.png", 48)
+        save_png8(make_cluster(mini_dn, CELL, 20, c), f"spike_mini_1_{c}.png", 48)
+    save_png8(full.rotate(-90, expand=False), "spike_full_2_1.png", 48)
+    save_png8(full.rotate(90, expand=False), "spike_full_3_1.png", 48)
 
-    sp_mini = draw_spike(20, 20, 4, short=False)
-    sp_mini_dn = sp_mini.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    for c in range(1, 5):
-        save_png8(make_cluster(sp_mini, CELL, 20, c), f"spike_mini_0_{c}.png", 48)
-        save_png8(make_cluster(sp_mini_dn, CELL, 20, c), f"spike_mini_1_{c}.png", 48)
+    # 1:1 native sawtooth pit strips for 1, 2, 4, 8 cells (30/60/120/240 x 12 px)
+    tw1, th = CELL * 4, 12 * 4
+    tooth = Image.new("RGBA", (tw1, th), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(tooth)
+    teeth = 3
+    step = tw1 // teeth
+    for i in range(teeth):
+        x0 = i * step
+        pd.polygon([(x0, th - 1), (x0 + step // 2, 2), (x0 + step - 1, th - 1)], fill=(255, 255, 255, 255))
+        pd.polygon([(x0 + 6, th - 1), (x0 + step // 2, 12), (x0 + step - 7, th - 1)], fill=(4, 8, 26, 255))
+    tooth_up = tooth.resize((CELL, 12), Image.Resampling.LANCZOS)
+    tooth_dn = tooth_up.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    for c in (1, 2, 4, 8):
+        save_png8(make_cluster(tooth_up, CELL, 12, c), f"pit_0_{c}.png", 32)
+        save_png8(make_cluster(tooth_dn, CELL, 12, c), f"pit_1_{c}.png", 32)
+
+    return {
+        (0, 0): full, (0, 1): full_dn,
+        (1, 0): short, (1, 1): short_dn,
+        (2, 0): mini, (2, 1): mini_dn,
+    }
+
+
+def generate_spike_combos(glyphs):
+    """Render pre-composited multi-spike combo sprites listed in src/common/levels.js.
+    One wide sprite replaces several overlapping blended <image> nodes in dense sections.
+    """
+    levels_path = os.path.join(ROOT, "src", "common", "levels.js")
+    if not os.path.isfile(levels_path):
+        return 0
+    text = open(levels_path, encoding="utf-8").read()
+    m = re.search(r"export const SPIKE_COMBOS = (\{.*?\});", text)
+    if not m:
+        return 0
+    combos = json.loads(m.group(1))
+    count = 0
+    for li, lvl_id in enumerate(["stereo_madness", "spike_practice"]):
+        for ci, combo in enumerate(combos.get(lvl_id, [])):
+            w, h = int(combo["w"]), int(combo["h"])
+            img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            for g in combo["glyphs"]:
+                gx, gy, kind, flip = int(g[0]), int(g[1]), int(g[2]), int(g[3])
+                glyph = glyphs.get((kind, 1 if flip == 1 else 0))
+                if glyph is None:
+                    continue
+                ox = (CELL - glyph.width) // 2 if kind == 2 else 0
+                img.paste(glyph, (gx + ox, gy), glyph)
+            save_png8(img, f"scombo_{li}_{ci}.png", 48)
+            count += 1
+    return count
 
     # 1:1 native sawtooth pit strips for 1, 2, 4, 8 cells (30/60/120/240 x 12 px)
     # Including 8-cell wide strips halves the active pit <image> count on long Stereo Madness pits!
@@ -475,7 +529,8 @@ def main():
             os.remove(os.path.join(OUT, fn))
     generate_cubes()
     generate_ship()
-    generate_spikes()
+    spike_glyphs = generate_spikes()
+    combo_count = generate_spike_combos(spike_glyphs)
     generate_portals()
     generate_coins()
     generate_ui_icons()
@@ -483,7 +538,7 @@ def main():
     generate_icon()
     files = sorted(f for f in os.listdir(OUT) if f.endswith(".png"))
     total_bytes = sum(os.path.getsize(os.path.join(OUT, f)) for f in files)
-    print(f"[generate-assets] Generated {len(files)} strict 8-bit RGBA PNG files (1:1 30px/block, {total_bytes / 1024:.1f} KB total)")
+    print(f"[generate-assets] Generated {len(files)} strict 8-bit RGBA PNG files ({combo_count} spike combo sprites, {total_bytes / 1024:.1f} KB total)")
 
 
 if __name__ == "__main__":

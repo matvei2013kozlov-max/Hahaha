@@ -1207,7 +1207,7 @@
 
 <script>
 import storage from '@system.storage';
-import { LEVEL_META } from '../../common/levels.js';
+import { LEVEL_META, SPIKE_COMBOS } from '../../common/levels.js';
 import {
   FLOOR_Y,
   SCALE,
@@ -1270,9 +1270,10 @@ const PIT_PATHS = [[], []];
 for (const f of [0, 1]) {
   for (const c of [1, 2, 4, 8]) PIT_PATHS[f][c] = "/common/img/pit_" + f + "_" + c + ".png";
 }
+const MAX_SPIKE_CLUSTER = 16;
 const SPIKE_PATHS = [0, 1, 2].map((kind) =>
   [0, 1, 2, 3].map((flip) =>
-    [0, 1, 2, 3, 4].map((c) => {
+    Array.from({ length: MAX_SPIKE_CLUSTER + 1 }, (_, c) => {
       const cc = c < 1 ? 1 : c;
       if (kind === 1) return "/common/img/spike_short_" + (flip === 1 ? 1 : 0) + "_" + cc + ".png";
       if (kind === 2) return "/common/img/spike_mini_" + (flip === 1 ? 1 : 0) + "_" + cc + ".png";
@@ -1280,6 +1281,11 @@ const SPIKE_PATHS = [0, 1, 2].map((kind) =>
       if (flip === 3) return "/common/img/spike_full_3_1.png";
       return "/common/img/spike_full_" + (flip === 1 ? 1 : 0) + "_" + cc + ".png";
     })
+  )
+);
+const COMBO_PATHS = [0, 1].map((li) =>
+  ((SPIKE_COMBOS && SPIKE_COMBOS[li === 0 ? 'stereo_madness' : 'spike_practice']) || []).map(
+    (_, ci) => "/common/img/scombo_" + li + "_" + ci + ".png"
   )
 );
 const FPS_LABELS = [];
@@ -1350,7 +1356,7 @@ let shPlV = true, shPlX = PLAYER_SCREEN_X - 7, shPlY = FLOOR_Y - 37, shPlW = 44,
 let shBrV = false, shBrX = -999, shBrY = -999, shBrS = 0, shBrCol = '#ffe033';
 
 function spikeClusterSprite(kind, flip, count) {
-  const c = count > 4 ? 4 : (count < 1 ? 1 : count);
+  const c = count > MAX_SPIKE_CLUSTER ? MAX_SPIKE_CLUSTER : (count < 1 ? 1 : count);
   return SPIKE_PATHS[kind === 1 ? 1 : (kind === 2 ? 2 : 0)][flip >= 0 && flip <= 3 ? flip : 0][c];
 }
 
@@ -1457,13 +1463,22 @@ function commitStablePool(vm, keys, sh, poolSize, count, hasColors, hasSrc) {
 
   for (let j = 0; j < count; j++) {
     if (visAssigned[j] >= 0) continue;
-    for (let k = 0; k < poolSize; k++) {
-      if (!sh.keep[k]) {
-        sh.keep[k] = true;
-        sh.owner[k] = visId[j];
-        visAssigned[j] = k;
-        break;
+    // Prefer a free slot that already shows the same sprite -> avoids LVGL image reload/src write
+    let pick = -1;
+    if (hasSrc) {
+      for (let k = 0; k < poolSize; k++) {
+        if (!sh.keep[k] && sh.src[k] === visSrc[j] && sh.w[k] === visW[j] && sh.h[k] === visH[j]) { pick = k; break; }
       }
+    }
+    if (pick < 0) {
+      for (let k = 0; k < poolSize; k++) {
+        if (!sh.keep[k]) { pick = k; break; }
+      }
+    }
+    if (pick >= 0) {
+      sh.keep[pick] = true;
+      sh.owner[pick] = visId[j];
+      visAssigned[j] = pick;
     }
   }
 
@@ -1471,8 +1486,8 @@ function commitStablePool(vm, keys, sh, poolSize, count, hasColors, hasSrc) {
     if (!sh.keep[k] && sh.v[k]) {
       sh.v[k] = false;
       sh.owner[k] = -1;
-      sh.x[k] = -260; sh.y[k] = -260; sh.w[k] = 0; sh.h[k] = 0;
-      vm[keys.x[k]] = -260; vm[keys.y[k]] = -260; vm[keys.w[k]] = 0; vm[keys.h[k]] = 0;
+      sh.x[k] = -260; sh.y[k] = -260;
+      vm[keys.x[k]] = -260; vm[keys.y[k]] = -260;
     }
   }
 
@@ -1882,23 +1897,26 @@ export default {
     }
     commitStablePool(this, KP, shP, PIT_POOL_SIZE, cnt, false, true);
 
-    // 6. 1:1 native PNG8 GD spikes (stable slots, zero scaling!)
+    // 6. GD spikes: merged cluster rows + pre-rendered composite combo sprites
+    // stride 8: [left, topWorld, w, h, kind, flip, cells, comboId]
     cnt = 0;
-    const spikes = lvl.spikes;
-    for (let i = st.cSpike; i < spikes.length && cnt < SPIKE_POOL_SIZE; i += 5) {
-      const baseX = spikes[i];
-      if (baseX - 15 > winR) break;
-      const kind = spikes[i + 2];
-      const flip = spikes[i + 3];
-      const count = spikes[i + 4];
-      const sw = CELL * count;
-      const sh = kind === 1 ? 15 : kind === 2 ? 20 : 30;
-      const sx = Math.round((baseX - camX) * SCALE - 15);
+    const spikeDraw = lvl.spikeDraw;
+    const combos = COMBO_PATHS[st.levelIdx] || COMBO_PATHS[0];
+    for (let i = st.cSDraw; i < spikeDraw.length && cnt < SPIKE_POOL_SIZE; i += 8) {
+      const left = spikeDraw[i];
+      const sw = spikeDraw[i + 2];
+      if (left - 15 > winR) break;
+      const sx = Math.round((left - camX) * SCALE);
       if (sx + sw <= 0 || sx >= 432) continue;
-      const sy = Math.round(FLOOR_Y - (spikes[i + 1] - camY) * SCALE - sh / 2);
+      const sh = spikeDraw[i + 3];
+      const sy = Math.round(FLOOR_Y - (spikeDraw[i + 1] - camY) * SCALE);
       if (sy + sh <= 0 || sy >= 514) continue;
+      const comboId = spikeDraw[i + 7];
+      const src = comboId >= 0
+        ? (combos[comboId] || '/common/img/spike_full_0_1.png')
+        : spikeClusterSprite(spikeDraw[i + 4], spikeDraw[i + 5], spikeDraw[i + 6]);
       visId[cnt] = i; visX[cnt] = sx; visY[cnt] = sy; visW[cnt] = sw; visH[cnt] = sh;
-      visSrc[cnt] = spikeClusterSprite(kind, flip, count);
+      visSrc[cnt] = src;
       cnt++;
     }
     commitStablePool(this, KSP, shSp, SPIKE_POOL_SIZE, cnt, false, true);

@@ -113,6 +113,7 @@ function checkLevels() {
     checkNumericArray(lvl.deco, 4, `${lvl.id}.deco`, true);
     checkNumericArray(lvl.pits, 5, `${lvl.id}.pits`, true);
     checkNumericArray(lvl.spikes, 5, `${lvl.id}.spikes`, true);
+    checkNumericArray(lvl.spikeDraw, 8, `${lvl.id}.spikeDraw`, true);
     checkNumericArray(lvl.portals, 4, `${lvl.id}.portals`, true);
     checkNumericArray(lvl.coins, 3, `${lvl.id}.coins`, true);
 
@@ -224,7 +225,7 @@ function checkImageAssets() {
   }
   for (const kind of ['full', 'short', 'mini']) {
     for (const flip of [0, 1]) {
-      for (let c = 1; c <= 4; c++) {
+      for (let c = 1; c <= 16; c++) {
         const p = `/common/img/spike_${kind}_${flip}_${c}.png`;
         if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) { err(`Missing spike cluster: ${p}`); missing++; }
       }
@@ -236,10 +237,28 @@ function checkImageAssets() {
       if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) { err(`Missing pit strip: ${p}`); missing++; }
     }
   }
+  // Pre-composited spike combo sprites (scombo_<levelIdx>_<comboId>.png)
+  const levelsText = fs.readFileSync(path.join(SRC, 'common', 'levels.js'), 'utf8');
+  const cm = levelsText.match(/export const SPIKE_COMBOS = (\{[\s\S]*?\});/);
+  if (cm) {
+    const combos = JSON.parse(cm[1]);
+    ['stereo_madness', 'spike_practice'].forEach((lid, li) => {
+      const list = combos[lid] || [];
+      for (let ci = 0; ci < list.length; ci++) {
+        const p = `common/img/scombo_${li}_${ci}.png`;
+        if (!list[ci] || !(list[ci].w > 0) || !(list[ci].h > 0) || !Array.isArray(list[ci].glyphs)) {
+          err(`Invalid spike combo metadata: ${lid}[${ci}]`);
+        }
+        if (!fs.existsSync(path.join(SRC, p))) { err(`Missing spike combo sprite: ${p}`); missing++; }
+      }
+    });
+  } else {
+    err('SPIKE_COMBOS missing in src/common/levels.js');
+  }
   for (const extra of ['spike_full_2_1.png', 'spike_full_3_1.png', 'ui_play_lg.png', 'ui_gear_lg.png', 'ui_back.png', 'ui_pause.png', 'logo.png']) {
     if (!fs.existsSync(path.join(SRC, 'common', 'img', extra))) { err(`Missing asset: ${extra}`); missing++; }
   }
-  if (missing === 0) ok(`All ${refs.size} static refs + 40 cubes + 5 ships + 26 spike clusters + 8 pit strips + UI icons exist`);
+  if (missing === 0) ok(`All ${refs.size} static refs + 40 cubes + 5 ships + 98 spike clusters + 8 pit strips + combo sprites + UI icons exist`);
 }
 
 function checkPhysicsDeterminism() {
