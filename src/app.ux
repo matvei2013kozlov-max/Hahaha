@@ -1,0 +1,8 @@
+<script>
+export default {
+  onCreate() {
+    /* Watch Dash lifecycle */
+  },
+  onDestroy() {}
+}
+</script>
