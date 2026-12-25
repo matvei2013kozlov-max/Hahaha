@@ -231,7 +231,7 @@ function checkImageAssets() {
       }
     }
   }
-  for (const c of [1, 2, 4, 8]) {
+  for (let c = 1; c <= 32; c++) {
     for (const flip of [0, 1]) {
       const p = `/common/img/pit_${flip}_${c}.png`;
       if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) { err(`Missing pit strip: ${p}`); missing++; }
@@ -255,10 +255,39 @@ function checkImageAssets() {
   } else {
     err('SPIKE_COMBOS missing in src/common/levels.js');
   }
+  // Opaque baked world tiles (tile_<levelIdx>_<zone>_<tileId>.png)
+  const tilesPath = path.join(SRC, 'common', 'tiles.js');
+  if (!fs.existsSync(tilesPath)) {
+    err('Missing src/common/tiles.js (run npm run assets)');
+  } else {
+    const tm = fs.readFileSync(tilesPath, 'utf8').match(/export const LEVEL_TILES = (\{[\s\S]*?\});/);
+    if (!tm) {
+      err('LEVEL_TILES missing in src/common/tiles.js');
+    } else {
+      const T = JSON.parse(tm[1]);
+      for (let li = 0; li < T.levels.length; li++) {
+        const arr = T.levels[li];
+        if (!Array.isArray(arr) || arr.length % 5 !== 0) { err(`LEVEL_TILES.levels[${li}] stride mismatch`); continue; }
+        let prevX = -Infinity;
+        const zc = T.zones[li] || 0;
+        for (let i = 0; i < arr.length; i += 5) {
+          const [x, w, yTop, h, id] = arr.slice(i, i + 5);
+          if (![x, w, yTop, h, id].every(Number.isFinite)) { err(`LEVEL_TILES[${li}][${i}] invalid number`); break; }
+          if (x < prevX) { err(`LEVEL_TILES[${li}] not sorted at ${x}`); break; }
+          prevX = x;
+          if (w * h * 4 > 390000) { err(`Tile ${li}/${id} decoded RGBA ${w * h * 4} > 390000`); }
+          for (let z = 0; z < zc; z++) {
+            const p = `common/img/tile_${li}_${z}_${id}.png`;
+            if (!fs.existsSync(path.join(SRC, p))) { err(`Missing tile sprite: ${p}`); missing++; }
+          }
+        }
+      }
+    }
+  }
   for (const extra of ['spike_full_2_1.png', 'spike_full_3_1.png', 'ui_play_lg.png', 'ui_gear_lg.png', 'ui_back.png', 'ui_pause.png', 'logo.png']) {
     if (!fs.existsSync(path.join(SRC, 'common', 'img', extra))) { err(`Missing asset: ${extra}`); missing++; }
   }
-  if (missing === 0) ok(`All ${refs.size} static refs + 40 cubes + 5 ships + 98 spike clusters + 8 pit strips + combo sprites + UI icons exist`);
+  if (missing === 0) ok(`All ${refs.size} static refs + 40 cubes + 5 ships + 98 spike clusters + 64 pit strips + combo sprites + baked world tiles + UI icons exist`);
 }
 
 function checkPhysicsDeterminism() {

@@ -249,73 +249,26 @@
       <text class="set-foot">Watch Dash v5.0.0 • RGBA + Dirty-Rect</text>
     </div>
 
-    <!-- ==================== GAMEPLAY (Partial dirty-rect LVGL renderer — ZERO full-screen redraw!) ==================== -->
+    <!-- ==================== GAMEPLAY (Opaque baked world tiles: 3-4 moving images per frame!) ==================== -->
     <stack if="{{screen === 'game'}}" class="full">
-      <!-- Dynamic GD Zone Sky (static geometry -> ONLY dirty rects around moving sprites redraw!) -->
+      <!-- Static GD Zone Sky (visible in empty regions between baked world tiles) -->
       <div class="sky" style="background-color: {{bgColor}};"></div>
 
-      <!-- STATIC GD Square Grid (NO per-frame full-height redraw!) -->
+      <!-- ISOLATED ZERO-TEXT PLAYFIELD LAYER -->
+      <stack class="play-layer">
+      <!-- Opaque baked world tiles: deco + solids + pits + spikes + portals baked into ONE image each (6 slots) -->
+      <image class="sprite" style="left: {{t0x}}px; top: {{t0y}}px; width: {{t0w}}px; height: {{t0h}}px;" src="{{t0src}}"></image>
+      <image class="sprite" style="left: {{t1x}}px; top: {{t1y}}px; width: {{t1w}}px; height: {{t1h}}px;" src="{{t1src}}"></image>
+      <image class="sprite" style="left: {{t2x}}px; top: {{t2y}}px; width: {{t2w}}px; height: {{t2h}}px;" src="{{t2src}}"></image>
+      <image class="sprite" style="left: {{t3x}}px; top: {{t3y}}px; width: {{t3w}}px; height: {{t3h}}px;" src="{{t3src}}"></image>
+      <image class="sprite" style="left: {{t4x}}px; top: {{t4y}}px; width: {{t4w}}px; height: {{t4h}}px;" src="{{t4src}}"></image>
+      <image class="sprite" style="left: {{t5x}}px; top: {{t5y}}px; width: {{t5w}}px; height: {{t5h}}px;" src="{{t5src}}"></image>
+
+      <!-- STATIC GD Square Grid (screen-fixed, drawn above tiles) -->
       <div class="grid-h" style="top: 132px; background-color: {{bgGridColor}};"></div>
       <div class="grid-h" style="top: 266px; background-color: {{bgGridColor}};"></div>
       <div class="grid-v" style="left: 144px; background-color: {{bgGridColor}};"></div>
       <div class="grid-v" style="left: 288px; background-color: {{bgGridColor}};"></div>
-
-      <!-- ISOLATED ZERO-TEXT PLAYFIELD LAYER (stops Vela LVGL from re-invalidating HUD/footer texts every frame!) -->
-      <stack class="play-layer">
-      <!-- Borderless Deco Interior Chunks (10 stable ID-pinned slots, hidden via show) -->
-      <div class="deco-box" style="left: {{d0x}}px; top: {{d0y}}px; width: {{d0w}}px; height: {{d0h}}px;"></div>
-      <div class="deco-box" style="left: {{d1x}}px; top: {{d1y}}px; width: {{d1w}}px; height: {{d1h}}px;"></div>
-      <div class="deco-box" style="left: {{d2x}}px; top: {{d2y}}px; width: {{d2w}}px; height: {{d2h}}px;"></div>
-      <div class="deco-box" style="left: {{d3x}}px; top: {{d3y}}px; width: {{d3w}}px; height: {{d3h}}px;"></div>
-      <div class="deco-box" style="left: {{d4x}}px; top: {{d4y}}px; width: {{d4w}}px; height: {{d4h}}px;"></div>
-      <div class="deco-box" style="left: {{d5x}}px; top: {{d5y}}px; width: {{d5w}}px; height: {{d5h}}px;"></div>
-      <div class="deco-box" style="left: {{d6x}}px; top: {{d6y}}px; width: {{d6w}}px; height: {{d6h}}px;"></div>
-      <div class="deco-box" style="left: {{d7x}}px; top: {{d7y}}px; width: {{d7w}}px; height: {{d7h}}px;"></div>
-      <div class="deco-box" style="left: {{d8x}}px; top: {{d8y}}px; width: {{d8w}}px; height: {{d8h}}px;"></div>
-      <div class="deco-box" style="left: {{d9x}}px; top: {{d9y}}px; width: {{d9w}}px; height: {{d9h}}px;"></div>
-
-      <!-- Classic GD 1.0 Solid Platforms & Half-Slabs (15 stable ID-pinned slots, 2px crisp rim) -->
-      <div class="solid-box" style="left: {{s0x}}px; top: {{s0y}}px; width: {{s0w}}px; height: {{s0h}}px; background-color: {{s0bg}}; border-color: {{s0bc}};"></div>
-      <div class="solid-box" style="left: {{s1x}}px; top: {{s1y}}px; width: {{s1w}}px; height: {{s1h}}px; background-color: {{s1bg}}; border-color: {{s1bc}};"></div>
-      <div class="solid-box" style="left: {{s2x}}px; top: {{s2y}}px; width: {{s2w}}px; height: {{s2h}}px; background-color: {{s2bg}}; border-color: {{s2bc}};"></div>
-      <div class="solid-box" style="left: {{s3x}}px; top: {{s3y}}px; width: {{s3w}}px; height: {{s3h}}px; background-color: {{s3bg}}; border-color: {{s3bc}};"></div>
-      <div class="solid-box" style="left: {{s4x}}px; top: {{s4y}}px; width: {{s4w}}px; height: {{s4h}}px; background-color: {{s4bg}}; border-color: {{s4bc}};"></div>
-      <div class="solid-box" style="left: {{s5x}}px; top: {{s5y}}px; width: {{s5w}}px; height: {{s5h}}px; background-color: {{s5bg}}; border-color: {{s5bc}};"></div>
-      <div class="solid-box" style="left: {{s6x}}px; top: {{s6y}}px; width: {{s6w}}px; height: {{s6h}}px; background-color: {{s6bg}}; border-color: {{s6bc}};"></div>
-      <div class="solid-box" style="left: {{s7x}}px; top: {{s7y}}px; width: {{s7w}}px; height: {{s7h}}px; background-color: {{s7bg}}; border-color: {{s7bc}};"></div>
-      <div class="solid-box" style="left: {{s8x}}px; top: {{s8y}}px; width: {{s8w}}px; height: {{s8h}}px; background-color: {{s8bg}}; border-color: {{s8bc}};"></div>
-      <div class="solid-box" style="left: {{s9x}}px; top: {{s9y}}px; width: {{s9w}}px; height: {{s9h}}px; background-color: {{s9bg}}; border-color: {{s9bc}};"></div>
-      <div class="solid-box" style="left: {{s10x}}px; top: {{s10y}}px; width: {{s10w}}px; height: {{s10h}}px; background-color: {{s10bg}}; border-color: {{s10bc}};"></div>
-      <div class="solid-box" style="left: {{s11x}}px; top: {{s11y}}px; width: {{s11w}}px; height: {{s11h}}px; background-color: {{s11bg}}; border-color: {{s11bc}};"></div>
-      <div class="solid-box" style="left: {{s12x}}px; top: {{s12y}}px; width: {{s12w}}px; height: {{s12h}}px; background-color: {{s12bg}}; border-color: {{s12bc}};"></div>
-      <div class="solid-box" style="left: {{s13x}}px; top: {{s13y}}px; width: {{s13w}}px; height: {{s13h}}px; background-color: {{s13bg}}; border-color: {{s13bc}};"></div>
-      <div class="solid-box" style="left: {{s14x}}px; top: {{s14y}}px; width: {{s14w}}px; height: {{s14h}}px; background-color: {{s14bg}}; border-color: {{s14bc}};"></div>
-
-      <!-- 1:1 Native PNG8 Sawtooth Pit Strips (8 stable slots, 1/2/4/8-cell strips!) -->
-      <image class="sprite" style="left: {{p0x}}px; top: {{p0y}}px; width: {{p0w}}px; height: {{p0h}}px;" src="{{p0src}}"></image>
-      <image class="sprite" style="left: {{p1x}}px; top: {{p1y}}px; width: {{p1w}}px; height: {{p1h}}px;" src="{{p1src}}"></image>
-      <image class="sprite" style="left: {{p2x}}px; top: {{p2y}}px; width: {{p2w}}px; height: {{p2h}}px;" src="{{p2src}}"></image>
-      <image class="sprite" style="left: {{p3x}}px; top: {{p3y}}px; width: {{p3w}}px; height: {{p3h}}px;" src="{{p3src}}"></image>
-      <image class="sprite" style="left: {{p4x}}px; top: {{p4y}}px; width: {{p4w}}px; height: {{p4h}}px;" src="{{p4src}}"></image>
-      <image class="sprite" style="left: {{p5x}}px; top: {{p5y}}px; width: {{p5w}}px; height: {{p5h}}px;" src="{{p5src}}"></image>
-      <image class="sprite" style="left: {{p6x}}px; top: {{p6y}}px; width: {{p6w}}px; height: {{p6h}}px;" src="{{p6src}}"></image>
-      <image class="sprite" style="left: {{p7x}}px; top: {{p7y}}px; width: {{p7w}}px; height: {{p7h}}px;" src="{{p7src}}"></image>
-
-      <!-- 1:1 Native PNG8 Original GD Spikes (10 stable slots, object-fit: none!) -->
-      <image class="sprite" style="left: {{sp0x}}px; top: {{sp0y}}px; width: {{sp0w}}px; height: {{sp0h}}px;" src="{{sp0src}}"></image>
-      <image class="sprite" style="left: {{sp1x}}px; top: {{sp1y}}px; width: {{sp1w}}px; height: {{sp1h}}px;" src="{{sp1src}}"></image>
-      <image class="sprite" style="left: {{sp2x}}px; top: {{sp2y}}px; width: {{sp2w}}px; height: {{sp2h}}px;" src="{{sp2src}}"></image>
-      <image class="sprite" style="left: {{sp3x}}px; top: {{sp3y}}px; width: {{sp3w}}px; height: {{sp3h}}px;" src="{{sp3src}}"></image>
-      <image class="sprite" style="left: {{sp4x}}px; top: {{sp4y}}px; width: {{sp4w}}px; height: {{sp4h}}px;" src="{{sp4src}}"></image>
-      <image class="sprite" style="left: {{sp5x}}px; top: {{sp5y}}px; width: {{sp5w}}px; height: {{sp5h}}px;" src="{{sp5src}}"></image>
-      <image class="sprite" style="left: {{sp6x}}px; top: {{sp6y}}px; width: {{sp6w}}px; height: {{sp6h}}px;" src="{{sp6src}}"></image>
-      <image class="sprite" style="left: {{sp7x}}px; top: {{sp7y}}px; width: {{sp7w}}px; height: {{sp7h}}px;" src="{{sp7src}}"></image>
-      <image class="sprite" style="left: {{sp8x}}px; top: {{sp8y}}px; width: {{sp8w}}px; height: {{sp8h}}px;" src="{{sp8src}}"></image>
-      <image class="sprite" style="left: {{sp9x}}px; top: {{sp9y}}px; width: {{sp9w}}px; height: {{sp9h}}px;" src="{{sp9src}}"></image>
-
-      <!-- 1:1 Native PNG8 Portals (2 stable slots) -->
-      <image class="sprite" style="left: {{pt0x}}px; top: {{pt0y}}px; width: {{pt0w}}px; height: {{pt0h}}px;" src="{{pt0src}}"></image>
-      <image class="sprite" style="left: {{pt1x}}px; top: {{pt1y}}px; width: {{pt1w}}px; height: {{pt1h}}px;" src="{{pt1src}}"></image>
 
       <!-- 1:1 Native PNG8 Secret Coins (2 stable slots) -->
       <image class="sprite" style="left: {{c0x}}px; top: {{c0y}}px; width: {{c0w}}px; height: {{c0h}}px;" src="{{c0src}}"></image>
@@ -1207,7 +1160,8 @@
 
 <script>
 import storage from '@system.storage';
-import { LEVEL_META, SPIKE_COMBOS } from '../../common/levels.js';
+import { LEVEL_META } from '../../common/levels.js';
+import { LEVEL_TILES } from '../../common/tiles.js';
 import {
   FLOOR_Y,
   SCALE,
@@ -1229,11 +1183,7 @@ const SKIN_IDS = ['classic', 'neon', 'fire', 'ice', 'void'];
 const SKIN_NAMES = ['Classic', 'Gold', 'Demon', 'Frost', 'Void'];
 const CELL = 30;
 
-const DECO_POOL_SIZE = 10;
-const SOLID_POOL_SIZE = 15;
-const PIT_POOL_SIZE = 8;
-const SPIKE_POOL_SIZE = 10;
-const PORTAL_POOL_SIZE = 2;
+const TILE_POOL_SIZE = 6;
 const COIN_POOL_SIZE = 2;
 const MIN_YIELD_MS = 6;
 
@@ -1251,11 +1201,7 @@ function makeKeys(prefix, n) {
   }
   return k;
 }
-const KD = makeKeys("d", DECO_POOL_SIZE);
-const KS = makeKeys("s", SOLID_POOL_SIZE);
-const KP = makeKeys("p", PIT_POOL_SIZE);
-const KSP = makeKeys("sp", SPIKE_POOL_SIZE);
-const KPT = makeKeys("pt", PORTAL_POOL_SIZE);
+const KTILE = makeKeys("t", TILE_POOL_SIZE);
 const KCO = makeKeys("c", COIN_POOL_SIZE);
 
 const CUBE_PATHS = [0, 1, 2, 3, 4].map((si) =>
@@ -1263,31 +1209,19 @@ const CUBE_PATHS = [0, 1, 2, 3, 4].map((si) =>
 );
 const SHIP_PATHS = [0, 1, 2, 3, 4].map((f) => "/common/img/ship_" + f + ".png");
 const COIN_PATHS = ["/common/img/coin_0.png", "/common/img/coin_1.png"];
-const PORTAL_SHIP_0 = "/common/img/portal_ship_0.png";
-const PORTAL_SHIP_1 = "/common/img/portal_ship_1.png";
-const PORTAL_CUBE_0 = "/common/img/portal_cube_0.png";
-const PIT_PATHS = [[], []];
-for (const f of [0, 1]) {
-  for (const c of [1, 2, 4, 8]) PIT_PATHS[f][c] = "/common/img/pit_" + f + "_" + c + ".png";
-}
-const MAX_SPIKE_CLUSTER = 16;
-const SPIKE_PATHS = [0, 1, 2].map((kind) =>
-  [0, 1, 2, 3].map((flip) =>
-    Array.from({ length: MAX_SPIKE_CLUSTER + 1 }, (_, c) => {
-      const cc = c < 1 ? 1 : c;
-      if (kind === 1) return "/common/img/spike_short_" + (flip === 1 ? 1 : 0) + "_" + cc + ".png";
-      if (kind === 2) return "/common/img/spike_mini_" + (flip === 1 ? 1 : 0) + "_" + cc + ".png";
-      if (flip === 2) return "/common/img/spike_full_2_1.png";
-      if (flip === 3) return "/common/img/spike_full_3_1.png";
-      return "/common/img/spike_full_" + (flip === 1 ? 1 : 0) + "_" + cc + ".png";
-    })
-  )
-);
-const COMBO_PATHS = [0, 1].map((li) =>
-  ((SPIKE_COMBOS && SPIKE_COMBOS[li === 0 ? 'stereo_madness' : 'spike_practice']) || []).map(
-    (_, ci) => "/common/img/scombo_" + li + "_" + ci + ".png"
-  )
-);
+// Pre-computed tile sprite path table per level & color zone -> ZERO string allocations per frame
+const TILE_PATHS = LEVEL_TILES.levels.map((arr, li) => {
+  const ids = [];
+  for (let i = 0; i < arr.length; i += 5) ids[arr[i + 4]] = arr[i + 4];
+  const zoneN = LEVEL_TILES.zones[li] || 1;
+  const out = [];
+  for (let z = 0; z < zoneN; z++) {
+    const zs = [];
+    for (let j = 0; j < ids.length; j++) zs[j] = "/common/img/tile_" + li + "_" + z + "_" + ids[j] + ".png";
+    out.push(zs);
+  }
+  return out;
+});
 const FPS_LABELS = [];
 for (let i = 0; i <= 60; i++) FPS_LABELS.push(i + " FPS");
 let gWaitMs = 14;
@@ -1331,34 +1265,25 @@ function makeShadow(n) {
   };
 }
 
-const shD = makeShadow(DECO_POOL_SIZE);
-const shS = makeShadow(SOLID_POOL_SIZE);
-const shP = makeShadow(PIT_POOL_SIZE);
-const shSp = makeShadow(SPIKE_POOL_SIZE);
-const shPt = makeShadow(PORTAL_POOL_SIZE);
+const shTile = makeShadow(TILE_POOL_SIZE);
 const shCo = makeShadow(COIN_POOL_SIZE);
 
 // Zero-allocation scratch arrays for stable ID-pinned slot assignment
-const visId = new Array(20).fill(0);
-const visX = new Array(20).fill(0);
-const visY = new Array(20).fill(0);
-const visW = new Array(20).fill(0);
-const visH = new Array(20).fill(0);
-const visBg = new Array(20).fill('');
-const visBc = new Array(20).fill('');
-const visSrc = new Array(20).fill('');
-const visAssigned = new Array(20).fill(-1);
+const visId = new Array(8).fill(0);
+const visX = new Array(8).fill(0);
+const visY = new Array(8).fill(0);
+const visW = new Array(8).fill(0);
+const visH = new Array(8).fill(0);
+const visBg = new Array(8).fill('');
+const visBc = new Array(8).fill('');
+const visSrc = new Array(8).fill('');
+const visAssigned = new Array(8).fill(-1);
 
 let shGroundY = FLOOR_Y;
 let shCpV = false, shCpX = -999, shCpY = -999;
 let shFinV = false, shFinX = -999;
 let shPlV = true, shPlX = PLAYER_SCREEN_X - 7, shPlY = FLOOR_Y - 37, shPlW = 44, shPlH = 44, shPlSrc = '/common/img/cube_classic_0.png';
 let shBrV = false, shBrX = -999, shBrY = -999, shBrS = 0, shBrCol = '#ffe033';
-
-function spikeClusterSprite(kind, flip, count) {
-  const c = count > MAX_SPIKE_CLUSTER ? MAX_SPIKE_CLUSTER : (count < 1 ? 1 : count);
-  return SPIKE_PATHS[kind === 1 ? 1 : (kind === 2 ? 2 : 0)][flip >= 0 && flip <= 3 ? flip : 0][c];
-}
 
 function buildFlatPrivate() {
   const data = {
@@ -1420,24 +1345,9 @@ function buildFlatPrivate() {
     finishX: -260, finishCoreX: -260,
   };
 
-  for (let i = 0; i < DECO_POOL_SIZE; i++) {
-    data[`d${i}v`] = false; data[`d${i}x`] = -260; data[`d${i}y`] = -260; data[`d${i}w`] = 0; data[`d${i}h`] = 0;
-  }
-  for (let i = 0; i < SOLID_POOL_SIZE; i++) {
-    data[`s${i}v`] = false; data[`s${i}x`] = -260; data[`s${i}y`] = -260; data[`s${i}w`] = 0; data[`s${i}h`] = 0;
-    data[`s${i}bg`] = '#01030a'; data[`s${i}bc`] = '#ffffff';
-  }
-  for (let i = 0; i < PIT_POOL_SIZE; i++) {
-    data[`p${i}v`] = false; data[`p${i}x`] = -260; data[`p${i}y`] = -260; data[`p${i}w`] = 0; data[`p${i}h`] = 0;
-    data[`p${i}src`] = '/common/img/pit_0_1.png';
-  }
-  for (let i = 0; i < SPIKE_POOL_SIZE; i++) {
-    data[`sp${i}v`] = false; data[`sp${i}x`] = -260; data[`sp${i}y`] = -260; data[`sp${i}w`] = 0; data[`sp${i}h`] = 0;
-    data[`sp${i}src`] = '/common/img/spike_full_0_1.png';
-  }
-  for (let i = 0; i < PORTAL_POOL_SIZE; i++) {
-    data[`pt${i}v`] = false; data[`pt${i}x`] = -260; data[`pt${i}y`] = -260; data[`pt${i}w`] = 0; data[`pt${i}h`] = 0;
-    data[`pt${i}src`] = '/common/img/portal_ship_0.png';
+  for (let i = 0; i < TILE_POOL_SIZE; i++) {
+    data[`t${i}v`] = false; data[`t${i}x`] = -260; data[`t${i}y`] = -260; data[`t${i}w`] = 0; data[`t${i}h`] = 0;
+    data[`t${i}src`] = '/common/img/tile_0_0_0.png';
   }
   for (let i = 0; i < COIN_POOL_SIZE; i++) {
     data[`c${i}v`] = false; data[`c${i}x`] = -260; data[`c${i}y`] = -260; data[`c${i}w`] = 0; data[`c${i}h`] = 0;
@@ -1697,11 +1607,7 @@ export default {
   },
 
   clearPools() {
-    this.resetShadow('d', shD, DECO_POOL_SIZE);
-    this.resetShadow('s', shS, SOLID_POOL_SIZE);
-    this.resetShadow('p', shP, PIT_POOL_SIZE);
-    this.resetShadow('sp', shSp, SPIKE_POOL_SIZE);
-    this.resetShadow('pt', shPt, PORTAL_POOL_SIZE);
+    this.resetShadow('t', shTile, TILE_POOL_SIZE);
     this.resetShadow('c', shCo, COIN_POOL_SIZE);
     shGroundY = FLOOR_Y;
     this.groundY = FLOOR_Y;
@@ -1824,123 +1730,29 @@ export default {
       this.groundY = groundY;
     }
 
-    // 3. Deco chunks (borderless, clipped to [0,432] x [0,groundY], stable slots)
+    // 3. Opaque baked world tiles: deco + solids + pits + spikes + portals in 3-4 images.
+    //    Opaque = zero alpha blending; 6 widgets instead of ~45; sky & ground stay static divs.
+    //    Tile map stride 5: [tx0, w, yTop, h, tileId]
     let cnt = 0;
-    const deco = lvl.deco;
-    for (let i = st.cDeco; i < deco.length && cnt < DECO_POOL_SIZE; i += 4) {
-      const dx = deco[i];
-      if (dx > winR) break;
-      const rx = Math.round((dx - camX) * SCALE);
-      const rw = Math.max(2, Math.round(deco[i + 2] * SCALE));
-      const c0 = rx < 0 ? 0 : rx;
-      const c1 = rx + rw > 432 ? 432 : rx + rw;
-      if (c1 <= c0) continue;
-      const ry = Math.round(FLOOR_Y - (deco[i + 1] + deco[i + 3] - camY) * SCALE);
-      const rh = Math.max(2, Math.round(deco[i + 3] * SCALE));
-      const v0 = ry < 0 ? 0 : ry;
-      const v1 = ry + rh > groundY ? groundY : ry + rh;
-      if (v1 <= v0) continue;
-      visId[cnt] = i; visX[cnt] = c0; visY[cnt] = v0; visW[cnt] = c1 - c0; visH[cnt] = v1 - v0;
+    const tileList = LEVEL_TILES.levels[st.levelIdx] || LEVEL_TILES.levels[0];
+    const zonePaths = TILE_PATHS[st.levelIdx] || TILE_PATHS[0];
+    const zone = Math.floor(st.cColor / 3);
+    const zp = zonePaths[zone] || zonePaths[0];
+    for (let i = 0; i < tileList.length && cnt < TILE_POOL_SIZE; i += 5) {
+      const tx0 = tileList[i];
+      if (tx0 > winR + 8) break;
+      const tw = tileList[i + 1];
+      const sx = Math.round((tx0 - camX) * SCALE);
+      if (sx + tw <= 0 || sx >= 432) continue;
+      const th = tileList[i + 3];
+      const sy = Math.round(tileList[i + 2] + camY * SCALE);
+      if (sy + th <= 0 || sy >= 514) continue;
+      const tid = tileList[i + 4];
+      visId[cnt] = i; visX[cnt] = sx; visY[cnt] = sy; visW[cnt] = tw; visH[cnt] = th;
+      visSrc[cnt] = zp[tid];
       cnt++;
     }
-    commitStablePool(this, KD, shD, DECO_POOL_SIZE, cnt, false, false);
-
-    // 4. Solid GD 1.0 platforms & half-slabs (clipped, 2px crisp white rim, stable slots)
-    cnt = 0;
-    const solids = lvl.solids;
-    for (let i = st.cSolid; i < solids.length && cnt < SOLID_POOL_SIZE; i += 5) {
-      const bx = solids[i];
-      if (bx > winR) break;
-      const rx = Math.round((bx - camX) * SCALE);
-      const rw = Math.max(2, Math.round(solids[i + 2] * SCALE));
-      const c0 = rx < 0 ? 0 : rx;
-      const c1 = rx + rw > 432 ? 432 : rx + rw;
-      if (c1 <= c0) continue;
-      const ry = Math.round(FLOOR_Y - (solids[i + 1] + solids[i + 3] - camY) * SCALE);
-      const rh = Math.max(2, Math.round(solids[i + 3] * SCALE));
-      const v0 = ry < 0 ? 0 : ry;
-      const v1 = ry + rh > groundY ? groundY : ry + rh;
-      if (v1 <= v0) continue;
-      const kind = solids[i + 4];
-      visId[cnt] = i; visX[cnt] = c0; visY[cnt] = v0; visW[cnt] = c1 - c0; visH[cnt] = v1 - v0;
-      visBg[cnt] = kind === 1 ? '#0c2058' : kind === 2 ? '#02040a' : '#01030a';
-      visBc[cnt] = kind === 1 ? '#9ef4ff' : kind === 2 ? '#5488ff' : '#ffffff';
-      cnt++;
-    }
-    commitStablePool(this, KS, shS, SOLID_POOL_SIZE, cnt, true, false);
-
-    // 5. 1:1 native PNG8 sawtooth pits (1, 2, 4, 8-cell wide strips -> halves active images!)
-    cnt = 0;
-    const pits = lvl.pits;
-    for (let i = st.cPit; i < pits.length && cnt < PIT_POOL_SIZE; i += 5) {
-      const px0 = pits[i];
-      if (px0 > winR) break;
-      const py = Math.round(FLOOR_Y - (pits[i + 1] + pits[i + 3] - camY) * SCALE);
-      if (py >= 514 || py + 12 <= 0) continue;
-      const flip = pits[i + 4] === 1 ? 1 : 0;
-      let rx = Math.round((px0 - camX) * SCALE);
-      let cells = Math.max(1, Math.round(pits[i + 2] / 30));
-      let chunkIdx = 0;
-      while (cells > 0 && cnt < PIT_POOL_SIZE) {
-        const ch = cells >= 8 ? 8 : cells >= 4 ? 4 : cells >= 2 ? 2 : 1;
-        const cw = ch * CELL;
-        if (rx + cw > 0 && rx < 432) {
-          visId[cnt] = i * 32 + chunkIdx;
-          visX[cnt] = rx; visY[cnt] = py; visW[cnt] = cw; visH[cnt] = 12;
-          visSrc[cnt] = PIT_PATHS[flip][ch];
-          cnt++;
-        }
-        rx += cw;
-        cells -= ch;
-        chunkIdx++;
-      }
-    }
-    commitStablePool(this, KP, shP, PIT_POOL_SIZE, cnt, false, true);
-
-    // 6. GD spikes: merged cluster rows + pre-rendered composite combo sprites
-    // stride 8: [left, topWorld, w, h, kind, flip, cells, comboId]
-    cnt = 0;
-    const spikeDraw = lvl.spikeDraw;
-    const combos = COMBO_PATHS[st.levelIdx] || COMBO_PATHS[0];
-    for (let i = st.cSDraw; i < spikeDraw.length && cnt < SPIKE_POOL_SIZE; i += 8) {
-      const left = spikeDraw[i];
-      const sw = spikeDraw[i + 2];
-      if (left - 15 > winR) break;
-      const sx = Math.round((left - camX) * SCALE);
-      if (sx + sw <= 0 || sx >= 432) continue;
-      const sh = spikeDraw[i + 3];
-      const sy = Math.round(FLOOR_Y - (spikeDraw[i + 1] - camY) * SCALE);
-      if (sy + sh <= 0 || sy >= 514) continue;
-      const comboId = spikeDraw[i + 7];
-      const src = comboId >= 0
-        ? (combos[comboId] || '/common/img/spike_full_0_1.png')
-        : spikeClusterSprite(spikeDraw[i + 4], spikeDraw[i + 5], spikeDraw[i + 6]);
-      visId[cnt] = i; visX[cnt] = sx; visY[cnt] = sy; visW[cnt] = sw; visH[cnt] = sh;
-      visSrc[cnt] = src;
-      cnt++;
-    }
-    commitStablePool(this, KSP, shSp, SPIKE_POOL_SIZE, cnt, false, true);
-
-    // 7. 1:1 native PNG8 portals
-    cnt = 0;
-    const portals = lvl.portals;
-    for (let i = st.cPortal; i < portals.length && cnt < PORTAL_POOL_SIZE; i += 4) {
-      const ptX = portals[i];
-      if (ptX - 48 > winR) break;
-      const ptMode = portals[i + 2];
-      const ptHoriz = portals[i + 3];
-      const sw = ptHoriz ? 90 : 34;
-      const sh = ptHoriz ? 34 : 90;
-      const sx = Math.round((ptX - camX) * SCALE - sw / 2);
-      if (sx + sw <= 0 || sx >= 432) continue;
-      const sy = Math.round(FLOOR_Y - (portals[i + 1] - camY) * SCALE - sh / 2);
-      visId[cnt] = i; visX[cnt] = sx; visY[cnt] = sy; visW[cnt] = sw; visH[cnt] = sh;
-      visSrc[cnt] = ptMode === 1
-        ? (ptHoriz ? PORTAL_SHIP_1 : PORTAL_SHIP_0)
-        : PORTAL_CUBE_0;
-      cnt++;
-    }
-    commitStablePool(this, KPT, shPt, PORTAL_POOL_SIZE, cnt, false, true);
+    commitStablePool(this, KTILE, shTile, TILE_POOL_SIZE, cnt, false, true);
 
     // 8. 1:1 native PNG8 secret coins
     cnt = 0;

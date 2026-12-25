@@ -393,9 +393,9 @@ function importLevel(filePath, overrideName) {
   // Group nearby spike clusters of the same flip direction into composite
   // "combo" sprites (e.g. alternating full+mini spike gauntlets) so a dense
   // spike section renders as 1-2 images instead of 5-8 blended <image> nodes.
-  const MAX_COMBO_CELLS = 8; // 240 px wide max
-  const MAX_COMBO_GAP = 60;   // allow one empty 30 GD cell between clusters
-  const MAX_COMBO_DY = 30;    // cluster vertical centers must be close
+  const MAX_COMBO_CELLS = 10; // 300 px wide max
+  const MAX_COMBO_GAP = 90;   // allow two empty 30 GD cells between clusters
+  const MAX_COMBO_DY = 32;    // cluster vertical centers must be close
   function spikeHeight(kind) { return kind === 1 ? 15 : (kind === 2 ? 20 : 30); }
   function buildGroups(list) {
     const groups = [];
@@ -426,7 +426,10 @@ function importLevel(filePath, overrideName) {
     }
     return groups;
   }
-  const rawGroups = buildGroups(spikeClusters.filter((c) => c.flip === 0 || c.flip === 1))
+  // IMPORTANT: group each flip direction SEPARATELY, otherwise floor + ceiling
+  // spikes alternating in X reset the current group on every cluster.
+  const rawGroups = buildGroups(spikeClusters.filter((c) => c.flip === 0))
+    .concat(buildGroups(spikeClusters.filter((c) => c.flip === 1)))
     .concat(spikeClusters.filter((c) => c.flip === 2 || c.flip === 3).map((c) => ({
       clusters: [c], left: c.x - GRID / 2, right: c.x - GRID / 2 + c.count * GRID, refY: c.y, cells: c.count,
     })));
@@ -710,6 +713,27 @@ export const LEVELS = [
 
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
   fs.writeFileSync(OUT_FILE, header, 'utf8');
+
+  // Geometry dump for the tile baker (tools/generate-assets.py) -> opaque scrolling world tiles.
+  const geomOut = path.join(ROOT, 'tools', 'level_geometry.json');
+  fs.writeFileSync(
+    geomOut,
+    JSON.stringify({
+      levels: [mainLevel, practiceLevel].map((l) => ({
+        id: l.id,
+        finishX: l.finishX,
+        solids: l.solids,
+        deco: l.deco,
+        pits: l.pits,
+        spikeDraw: l.spikeDraw,
+        spikeCombos: l.spikeCombos,
+        portals: l.portals,
+        colors: l.colors,
+      })),
+      spikeCombos: { stereo_madness: mainLevel.spikeCombos, spike_practice: practiceLevel.spikeCombos },
+    }),
+    'utf8'
+  );
 
   const st = mainLevel.stats;
   const outSize = fs.statSync(OUT_FILE).size;

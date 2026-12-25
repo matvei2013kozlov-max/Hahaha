@@ -268,7 +268,8 @@ def generate_spikes():
         pd.polygon([(x0 + 6, th - 1), (x0 + step // 2, 12), (x0 + step - 7, th - 1)], fill=(4, 8, 26, 255))
     tooth_up = tooth.resize((CELL, 12), Image.Resampling.LANCZOS)
     tooth_dn = tooth_up.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    for c in (1, 2, 4, 8):
+    # Every width 1..32 cells: one long pit hazard = ONE sprite, never split into 4 pieces.
+    for c in range(1, 33):
         save_png8(make_cluster(tooth_up, CELL, 12, c), f"pit_0_{c}.png", 32)
         save_png8(make_cluster(tooth_dn, CELL, 12, c), f"pit_1_{c}.png", 32)
 
@@ -306,23 +307,6 @@ def generate_spike_combos(glyphs):
             save_png8(img, f"scombo_{li}_{ci}.png", 48)
             count += 1
     return count
-
-    # 1:1 native sawtooth pit strips for 1, 2, 4, 8 cells (30/60/120/240 x 12 px)
-    # Including 8-cell wide strips halves the active pit <image> count on long Stereo Madness pits!
-    tw1, th = CELL * 4, 12 * 4
-    tooth = Image.new("RGBA", (tw1, th), (0, 0, 0, 0))
-    pd = ImageDraw.Draw(tooth)
-    teeth = 3
-    step = tw1 // teeth
-    for i in range(teeth):
-        x0 = i * step
-        pd.polygon([(x0, th - 1), (x0 + step // 2, 2), (x0 + step - 1, th - 1)], fill=(255, 255, 255, 255))
-        pd.polygon([(x0 + 6, th - 1), (x0 + step // 2, 12), (x0 + step - 7, th - 1)], fill=(4, 8, 26, 255))
-    tooth_up = tooth.resize((CELL, 12), Image.Resampling.LANCZOS)
-    tooth_dn = tooth_up.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    for c in (1, 2, 4, 8):
-        save_png8(make_cluster(tooth_up, CELL, 12, c), f"pit_0_{c}.png", 32)
-        save_png8(make_cluster(tooth_dn, CELL, 12, c), f"pit_1_{c}.png", 32)
 
 
 def generate_ground_bevel():
@@ -523,6 +507,177 @@ def generate_icon():
     save_rgba(img, "icon.png")
 
 
+FLOOR_Y = 398
+TILE_W = 150  # 5 GD cells; opaque 150x(<=600) tile stays well under 390 KB decoded
+
+
+def hex_to_rgb(h):
+    return (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16))
+
+
+def boost_bg(hex_color):
+    if hex_color == "#283eff":
+        return "#0066ff"
+    if hex_color == "#0013c8":
+        return "#0038b8"
+    return hex_color
+
+
+def _rect_clipped(draw, tw, th, x0, y0, x1, y1, color):
+    ix0 = 0 if x0 < 0 else x0
+    iy0 = 0 if y0 < 0 else y0
+    ix1 = tw if x1 > tw else x1
+    iy1 = th if y1 > th else y1
+    if ix1 > ix0 and iy1 > iy0:
+        draw.rectangle([ix0, iy0, ix1 - 1, iy1 - 1], fill=color)
+
+
+def generate_tiles():
+    """Bake ALL static level geometry (deco, solids, pits, spikes, portals) into opaque
+    horizontal world tiles. The game screen then moves 3-4 images per frame instead of
+    ~45 widgets (deco/solid divs + alpha images), cutting the Vela union-box redraw cost.
+    """
+    geom_path = os.path.join(ROOT, "tools", "level_geometry.json")
+    if not os.path.isfile(geom_path):
+        return 0, [0, 0]
+    data = json.load(open(geom_path, encoding="utf-8"))
+    combos_all = data.get("spikeCombos", {})
+    sprite_cache = {}
+
+    def spr(name):
+        if name not in sprite_cache:
+            sprite_cache[name] = Image.open(os.path.join(OUT, name)).convert("RGBA")
+        return sprite_cache[name]
+
+    level_meta = []
+    zones_count = []
+    total_tiles = 0
+    for li, lvl in enumerate(data["levels"]):
+        colors = lvl["colors"]
+        zone_bgs = [boost_bg(colors[i + 1]) for i in range(0, len(colors), 3)]
+        zones_count.append(len(zone_bgs))
+
+        # Build integer screen-reference draw ops: (x0, y0, x1, y1, kind, payload)
+        ops = []
+        for i in range(0, len(lvl["solids"]), 5):
+            x, y, w, h, kd = lvl["solids"][i:i + 5]
+            ops.append((int(round(x)), int(round(FLOOR_Y - (y + h))), int(round(x + w)), int(round(FLOOR_Y - y)), "solid", int(kd)))
+        for i in range(0, len(lvl["deco"]), 4):
+            x, y, w, h = lvl["deco"][i:i + 4]
+            ops.append((int(round(x)), int(round(FLOOR_Y - (y + h))), int(round(x + w)), int(round(FLOOR_Y - y)), "deco", 0))
+        pits = lvl["pits"]
+        for i in range(0, len(pits), 5):
+            px0, py0, pw, ph, flip = pits[i:i + 5]
+            cells = max(1, int(round(pw / 30)))
+            x = px0
+            flip = 1 if flip == 1 else 0
+            while cells > 0:
+                c = 32 if cells > 32 else cells
+                gy0 = int(round(FLOOR_Y - (py0 + 12)))
+                ops.append((int(round(x)), gy0, int(round(x)) + c * 30, gy0 + 12, "sprite", f"pit_{flip}_{c}.png"))
+                x += c * 30
+                cells -= c
+        sd = lvl["spikeDraw"]
+        for i in range(0, len(sd), 8):
+            left, topw, w, h, kind, flip, count, combo = sd[i:i + 8]
+            if combo >= 0:
+                name = f"scombo_{li}_{int(combo)}.png"
+            else:
+                if kind == 1:
+                    name = f"spike_short_{1 if flip == 1 else 0}_{int(count)}.png"
+                elif kind == 2:
+                    name = f"spike_mini_{1 if flip == 1 else 0}_{int(count)}.png"
+                elif flip == 2:
+                    name = "spike_full_2_1.png"
+                elif flip == 3:
+                    name = "spike_full_3_1.png"
+                else:
+                    name = f"spike_full_{1 if flip == 1 else 0}_{int(count)}.png"
+            gy0 = int(round(FLOOR_Y - topw))
+            ops.append((int(round(left)), gy0, int(round(left)) + int(round(w)), gy0 + int(round(h)), "sprite", name))
+        portals = lvl["portals"]
+        for i in range(0, len(portals), 4):
+            ptx, pty, mode, horiz = portals[i:i + 4]
+            sw = 90 if horiz else 34
+            sh = 34 if horiz else 90
+            if mode == 1:
+                name = "portal_ship_1.png" if horiz else "portal_ship_0.png"
+            else:
+                name = "portal_cube_0.png"
+            gx0 = int(round(ptx - sw / 2))
+            gy0 = int(round(FLOOR_Y - pty - sh / 2))
+            ops.append((gx0, gy0, gx0 + sw, gy0 + sh, "sprite", name))
+
+        ops.sort(key=lambda o: o[0])
+        if not ops:
+            level_meta.append([])
+            continue
+        min_ti = min(o[0] for o in ops) // TILE_W
+        max_ti = max(o[2] - 1 for o in ops) // TILE_W
+        flat_meta = []
+        tid = 0
+        for ti in range(min_ti, max_ti + 1):
+            tx0 = ti * TILE_W
+            tx1 = tx0 + TILE_W
+            tile_ops = [o for o in ops if o[0] < tx1 and o[2] > tx0]
+            if not tile_ops:
+                continue
+            y_top = min(o[1] for o in tile_ops)
+            y_bot = min(FLOOR_Y, max(o[3] for o in tile_ops))
+            th = y_bot - y_top
+            if th <= 0 or TILE_W * th * 4 > 390000:
+                continue
+            # Render one opaque variant per color zone (sky color baked so no alpha blending)
+            for zi, bg_hex in enumerate(zone_bgs):
+                rgb = hex_to_rgb(bg_hex)
+                img = Image.new("RGBA", (TILE_W, th), rgb + (255,))
+                d = ImageDraw.Draw(img)
+                for o in tile_ops:
+                    ox0 = o[0] - tx0
+                    oy0 = o[1] - y_top
+                    ox1 = o[2] - tx0
+                    oy1 = o[3] - y_top
+                    if o[4] == "solid" or o[4] == "deco":
+                        if o[4] == "solid":
+                            kd = o[5]
+                            bg = (12, 32, 88) if kd == 1 else ((2, 4, 10) if kd == 2 else (1, 3, 10))
+                            bc = (158, 244, 255) if kd == 1 else ((84, 136, 255) if kd == 2 else (255, 255, 255))
+                        else:
+                            bg = (8, 24, 68)
+                            bc = None
+                        _rect_clipped(d, TILE_W, th, ox0, oy0, ox1, oy1, bg + (255,))
+                        if bc is not None:
+                            _rect_clipped(d, TILE_W, th, ox0, oy0, ox1, oy0 + 2, bc + (255,))
+                            _rect_clipped(d, TILE_W, th, ox0, oy1 - 2, ox1, oy1, bc + (255,))
+                            _rect_clipped(d, TILE_W, th, ox0, oy0, ox0 + 2, oy1, bc + (255,))
+                            _rect_clipped(d, TILE_W, th, ox1 - 2, oy0, ox1, oy1, bc + (255,))
+                    else:
+                        s = spr(o[5])
+                        # crop sprite to tile bounds and vertical clip
+                        dx0 = max(ox0, 0)
+                        dy0 = max(oy0, 0)
+                        dx1 = min(ox1, TILE_W)
+                        dy1 = min(oy1, th)
+                        if dx1 <= dx0 or dy1 <= dy0:
+                            continue
+                        crop = s.crop((dx0 - ox0, dy0 - oy0, dx1 - ox0, dy1 - oy0))
+                        img.paste(crop, (dx0, dy0), crop)
+                save_png8(img, f"tile_{li}_{zi}_{tid}.png", 64)
+                total_tiles += 1
+            flat_meta.extend([tx0, TILE_W, y_top, th, tid])
+            tid += 1
+        level_meta.append(flat_meta)
+
+    tiles_js = (
+        "// AUTO-GENERATED by tools/generate-assets.py — opaque world tile map\n"
+        "// tiles stride 5: [x, w, yTop, h, tileId]  (pixel: tile_<level>_<zone>_<tileId>.png)\n"
+        "/* eslint-disable */\n"
+        f"export const LEVEL_TILES = {json.dumps({'zones': zones_count, 'levels': level_meta})};\n"
+    )
+    open(os.path.join(ROOT, "src", "common", "tiles.js"), "w", encoding="utf-8").write(tiles_js)
+    return total_tiles, zones_count
+
+
 def main():
     for fn in os.listdir(OUT):
         if fn.endswith(".png"):
@@ -536,9 +691,10 @@ def main():
     generate_ui_icons()
     generate_logo()
     generate_icon()
+    tile_count, zones_count = generate_tiles()
     files = sorted(f for f in os.listdir(OUT) if f.endswith(".png"))
     total_bytes = sum(os.path.getsize(os.path.join(OUT, f)) for f in files)
-    print(f"[generate-assets] Generated {len(files)} strict 8-bit RGBA PNG files ({combo_count} spike combo sprites, {total_bytes / 1024:.1f} KB total)")
+    print(f"[generate-assets] Generated {len(files)} strict 8-bit RGBA PNG files ({combo_count} spike combos, {tile_count} tiles over zones {zones_count}, {total_bytes / 1024:.1f} KB total)")
 
 
 if __name__ == "__main__":
