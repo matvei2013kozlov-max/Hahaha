@@ -39,10 +39,9 @@ SKINS = {
 
 
 def save_png8(img, filename, max_colors=64):
-    """Save crisp transparent PNG8 (colorType=3 with tRNS) per Xiaomi Vela optimization guide."""
-    rgba = img.convert("RGBA")
-    q = rgba.quantize(colors=max_colors, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
-    q.save(os.path.join(OUT, filename), format="PNG", optimize=True)
+    """Save strict 8-bit RGBA (colorType=6) — matches proven working v1.0.1/v2.0.0/v3.0.0 RW5 format.
+    (PNG8 ct=3 with short PLTE/tRNS caused a freeze/reboot on Redmi Watch 5 in v4.0.0.)"""
+    save_rgba(img, filename)
 
 
 def save_rgba(img, filename):
@@ -477,7 +476,6 @@ def main():
     generate_cubes()
     generate_ship()
     generate_spikes()
-    generate_ground_bevel()
     generate_portals()
     generate_coins()
     generate_ui_icons()
@@ -485,7 +483,7 @@ def main():
     generate_icon()
     files = sorted(f for f in os.listdir(OUT) if f.endswith(".png"))
     total_bytes = sum(os.path.getsize(os.path.join(OUT, f)) for f in files)
-    print(f"[generate-assets] Generated {len(files)} PNG files (1:1 30px/block, PNG8 sprites + RGBA icon, {total_bytes / 1024:.1f} KB total)")
+    print(f"[generate-assets] Generated {len(files)} strict 8-bit RGBA PNG files (1:1 30px/block, {total_bytes / 1024:.1f} KB total)")
 
 
 if __name__ == "__main__":

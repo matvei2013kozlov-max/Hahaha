@@ -3,19 +3,22 @@
     <!-- ==================== AUTHENTIC GEOMETRY DASH MAIN MENU (432x514) ==================== -->
     <stack if="{{screen === 'menu'}}" class="full menu-sky">
       <!-- Static classic GD geometric background square tiles (0ms per frame!) -->
-      <div static class="m-tile" style="left: 10px; top: 18px;"></div>
-      <div static class="m-tile" style="left: 158px; top: 18px;"></div>
-      <div static class="m-tile" style="left: 306px; top: 18px;"></div>
-      <div static class="m-tile-alt" style="left: 84px; top: 138px;"></div>
-      <div static class="m-tile-alt" style="left: 232px; top: 138px;"></div>
-      <div static class="m-tile" style="left: 10px; top: 262px;"></div>
-      <div static class="m-tile" style="left: 158px; top: 262px;"></div>
-      <div static class="m-tile" style="left: 306px; top: 262px;"></div>
+      <div class="m-tile" style="left: 10px; top: 18px;"></div>
+      <div class="m-tile" style="left: 158px; top: 18px;"></div>
+      <div class="m-tile" style="left: 306px; top: 18px;"></div>
+      <div class="m-tile-alt" style="left: 84px; top: 138px;"></div>
+      <div class="m-tile-alt" style="left: 232px; top: 138px;"></div>
+      <div class="m-tile" style="left: 10px; top: 262px;"></div>
+      <div class="m-tile" style="left: 158px; top: 262px;"></div>
+      <div class="m-tile" style="left: 306px; top: 262px;"></div>
 
       <!-- Authentic GD groundSquare_01 beveled floor -->
-      <div static class="menu-ground"></div>
-      <image static class="menu-ground-tex" src="/common/img/ground_bevel.png"></image>
-      <div static class="menu-horizon"></div>
+      <div class="menu-ground"></div>
+      <div class="mg-blk" style="left: 10px;"></div>
+      <div class="mg-blk" style="left: 118px;"></div>
+      <div class="mg-blk" style="left: 226px;"></div>
+      <div class="mg-blk" style="left: 334px;"></div>
+      <div class="menu-horizon"></div>
 
       <!-- Live jumping authentic GD Cube #1 (1:1 native 44x44 PNG8) -->
       <image class="menu-cube" style="left: {{menuCubeX}}px; top: {{menuCubeY}}px;" src="{{menuCubeSrc}}"></image>
@@ -26,47 +29,47 @@
       </div>
 
       <!-- Iconic GD green-to-gold 3D logo (1:1 native 360x88 PNG8) -->
-      <image static class="logo-img" src="/common/img/logo.png"></image>
+      <image class="logo-img" src="/common/img/logo.png"></image>
 
       <!-- Authentic GD horizontal 3-button arcade cluster: Icon Kit | PLAY | Settings -->
       <div class="gd-btn-side gd-btn-gold" style="left: 44px; top: 194px;" onclick="goIcons">
-        <div static class="gd-gloss-sm" style="background-color: #ffe45e;"></div>
+        <div class="gd-gloss-sm" style="background-color: #ffe45e;"></div>
         <image class="gd-ic-skin" src="{{activeSkinPreview}}"></image>
       </div>
 
       <div class="gd-btn-play" style="left: 152px; top: 174px;" onclick="goLevels">
-        <div static class="gd-gloss-lg"></div>
-        <image static class="gd-ic-play" src="/common/img/ui_play_lg.png"></image>
+        <div class="gd-gloss-lg"></div>
+        <image class="gd-ic-play" src="/common/img/ui_play_lg.png"></image>
       </div>
 
       <div class="gd-btn-side gd-btn-cyan" style="left: 300px; top: 194px;" onclick="goSettings">
-        <div static class="gd-gloss-sm" style="background-color: #5ee0ff;"></div>
-        <image static class="gd-ic-gear" src="/common/img/ui_gear_lg.png"></image>
+        <div class="gd-gloss-sm" style="background-color: #5ee0ff;"></div>
+        <image class="gd-ic-gear" src="/common/img/ui_gear_lg.png"></image>
       </div>
 
       <!-- Clean micro labels clear of jumping cube runway -->
-      <text static class="gd-lbl" style="left: 38px; top: 290px; width: 100px;">ICONS</text>
-      <text static class="gd-lbl-play" style="left: 152px; top: 308px; width: 128px;">PLAY</text>
+      <text class="gd-lbl" style="left: 38px; top: 290px; width: 100px;">ICONS</text>
+      <text class="gd-lbl-play" style="left: 152px; top: 308px; width: 128px;">PLAY</text>
       <text class="gd-lbl" style="left: 294px; top: 290px; width: 100px;">FPS: {{fps}}</text>
 
-      <text static class="menu-foot">Stereo Madness • v4.0</text>
+      <text class="menu-foot">Stereo Madness • v4.0.1</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
     <div if="{{screen === 'levels'}}" class="full panel-bg">
       <div class="top-bar">
         <div class="btn-back" onclick="goMenu">
-          <image static class="ic-back" src="/common/img/ui_back.png"></image>
+          <image class="ic-back" src="/common/img/ui_back.png"></image>
         </div>
-        <text static class="bar-title">LEVELS</text>
-        <div static class="bar-spacer"></div>
+        <text class="bar-title">LEVELS</text>
+        <div class="bar-spacer"></div>
       </div>
 
       <div class="lvl-card card-main">
         <div class="lvl-head">
           <div class="lvl-title-col">
             <text class="lvl-name">{{lvl0Name}}</text>
-            <text static class="lvl-diff">EASY 1★  •  Stereo Madness</text>
+            <text class="lvl-diff">EASY 1★  •  Stereo Madness</text>
           </div>
           <div class="coin-row">
             <image class="coin-slot" src="{{lvl0Coin0}}"></image>
@@ -76,7 +79,7 @@
         </div>
 
         <div class="prog-row">
-          <text static class="prog-lbl">NORMAL</text>
+          <text class="prog-lbl">NORMAL</text>
           <div class="prog-track">
             <div class="prog-fill-n" style="width: {{lvl0NormW}}px;"></div>
           </div>
@@ -84,7 +87,7 @@
         </div>
 
         <div class="prog-row">
-          <text static class="prog-lbl">PRACTICE</text>
+          <text class="prog-lbl">PRACTICE</text>
           <div class="prog-track">
             <div class="prog-fill-p" style="width: {{lvl0PracW}}px;"></div>
           </div>
@@ -93,10 +96,10 @@
 
         <div class="lvl-btns">
           <div class="btn-go-n" onclick="startStereoNormal">
-            <text static class="btn-go-txt">NORMAL</text>
+            <text class="btn-go-txt">NORMAL</text>
           </div>
           <div class="btn-go-p" onclick="startStereoPractice">
-            <text static class="btn-go-txt">PRACTICE</text>
+            <text class="btn-go-txt">PRACTICE</text>
           </div>
         </div>
       </div>
@@ -104,8 +107,8 @@
       <div class="lvl-card card-test">
         <div class="lvl-head">
           <div class="lvl-title-col">
-            <text static class="lvl-name-sm">Spike Practice</text>
-            <text static class="lvl-diff-sm">TEST  •  Physics &amp; FPS</text>
+            <text class="lvl-name-sm">Spike Practice</text>
+            <text class="lvl-diff-sm">TEST  •  Physics &amp; FPS</text>
           </div>
           <div class="coin-row">
             <image class="coin-slot" src="{{lvl1Coin0}}"></image>
@@ -115,7 +118,7 @@
         </div>
 
         <div class="prog-row">
-          <text static class="prog-lbl">NORMAL</text>
+          <text class="prog-lbl">NORMAL</text>
           <div class="prog-track">
             <div class="prog-fill-n" style="width: {{lvl1NormW}}px;"></div>
           </div>
@@ -123,7 +126,7 @@
         </div>
 
         <div class="prog-row">
-          <text static class="prog-lbl">PRACTICE</text>
+          <text class="prog-lbl">PRACTICE</text>
           <div class="prog-track">
             <div class="prog-fill-p" style="width: {{lvl1PracW}}px;"></div>
           </div>
@@ -132,10 +135,10 @@
 
         <div class="lvl-btns">
           <div class="btn-go-n" onclick="startTestNormal">
-            <text static class="btn-go-txt">PLAY TEST</text>
+            <text class="btn-go-txt">PLAY TEST</text>
           </div>
           <div class="btn-go-p" onclick="startTestPractice">
-            <text static class="btn-go-txt">PRACTICE</text>
+            <text class="btn-go-txt">PRACTICE</text>
           </div>
         </div>
       </div>
@@ -145,43 +148,43 @@
     <div if="{{screen === 'icons'}}" class="full panel-bg">
       <div class="top-bar">
         <div class="btn-back" onclick="goMenu">
-          <image static class="ic-back" src="/common/img/ui_back.png"></image>
+          <image class="ic-back" src="/common/img/ui_back.png"></image>
         </div>
-        <text static class="bar-title">ICON KIT</text>
-        <div static class="bar-spacer"></div>
+        <text class="bar-title">ICON KIT</text>
+        <div class="bar-spacer"></div>
       </div>
 
       <div class="icon-stage">
         <image class="icon-hero" src="{{activeSkinPreview}}"></image>
         <text class="icon-name">{{activeSkinName}}</text>
-        <text static class="icon-sub">Original GD style • watch crisp</text>
+        <text class="icon-sub">Original GD style • watch crisp</text>
       </div>
 
       <div class="skin-grid">
         <div class="skin-tile" style="border-color: {{skinIdx === 0 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin0">
-          <image static class="skin-img" src="/common/img/skin_preview_classic.png"></image>
-          <text static class="skin-lbl">Classic</text>
+          <image class="skin-img" src="/common/img/skin_preview_classic.png"></image>
+          <text class="skin-lbl">Classic</text>
         </div>
         <div class="skin-tile" style="border-color: {{skinIdx === 1 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin1">
-          <image static class="skin-img" src="/common/img/skin_preview_neon.png"></image>
-          <text static class="skin-lbl">Gold</text>
+          <image class="skin-img" src="/common/img/skin_preview_neon.png"></image>
+          <text class="skin-lbl">Gold</text>
         </div>
         <div class="skin-tile" style="border-color: {{skinIdx === 2 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin2">
-          <image static class="skin-img" src="/common/img/skin_preview_fire.png"></image>
-          <text static class="skin-lbl">Demon</text>
+          <image class="skin-img" src="/common/img/skin_preview_fire.png"></image>
+          <text class="skin-lbl">Demon</text>
         </div>
         <div class="skin-tile" style="border-color: {{skinIdx === 3 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin3">
-          <image static class="skin-img" src="/common/img/skin_preview_ice.png"></image>
-          <text static class="skin-lbl">Frost</text>
+          <image class="skin-img" src="/common/img/skin_preview_ice.png"></image>
+          <text class="skin-lbl">Frost</text>
         </div>
         <div class="skin-tile" style="border-color: {{skinIdx === 4 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin4">
-          <image static class="skin-img" src="/common/img/skin_preview_void.png"></image>
-          <text static class="skin-lbl">Void</text>
+          <image class="skin-img" src="/common/img/skin_preview_void.png"></image>
+          <text class="skin-lbl">Void</text>
         </div>
       </div>
 
       <div class="btn-done" onclick="goMenu">
-        <text static class="btn-go-txt">DONE</text>
+        <text class="btn-go-txt">DONE</text>
       </div>
     </div>
 
@@ -189,38 +192,38 @@
     <div if="{{screen === 'settings'}}" class="full panel-bg">
       <div class="top-bar">
         <div class="btn-back" onclick="goMenu">
-          <image static class="ic-back" src="/common/img/ui_back.png"></image>
+          <image class="ic-back" src="/common/img/ui_back.png"></image>
         </div>
-        <text static class="bar-title">SETTINGS</text>
-        <div static class="bar-spacer"></div>
+        <text class="bar-title">SETTINGS</text>
+        <div class="bar-spacer"></div>
       </div>
 
       <div class="set-card">
-        <text static class="set-title">FPS LIMIT</text>
-        <text static class="set-sub">Same dt physics at every FPS</text>
+        <text class="set-title">FPS LIMIT</text>
+        <text class="set-sub">Same dt physics at every FPS</text>
         <div class="fps-row">
           <div class="fps-btn" style="background-color: {{fps === 10 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 10 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps10">
-            <text static class="fps-txt">10</text>
+            <text class="fps-txt">10</text>
           </div>
           <div class="fps-btn" style="background-color: {{fps === 15 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 15 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps15">
-            <text static class="fps-txt">15</text>
+            <text class="fps-txt">15</text>
           </div>
           <div class="fps-btn" style="background-color: {{fps === 20 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 20 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps20">
-            <text static class="fps-txt">20</text>
+            <text class="fps-txt">20</text>
           </div>
           <div class="fps-btn" style="background-color: {{fps === 25 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 25 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps25">
-            <text static class="fps-txt">25</text>
+            <text class="fps-txt">25</text>
           </div>
           <div class="fps-btn" style="background-color: {{fps === 30 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 30 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps30">
-            <text static class="fps-txt">30</text>
+            <text class="fps-txt">30</text>
           </div>
         </div>
       </div>
 
       <div class="set-row" onclick="toggleAutoCp">
         <div class="set-row-l">
-          <text static class="set-title-sm">AUTO CHECKPOINT</text>
-          <text static class="set-sub">Auto-save in Practice Mode</text>
+          <text class="set-title-sm">AUTO CHECKPOINT</text>
+          <text class="set-sub">Auto-save in Practice Mode</text>
         </div>
         <div class="pill" style="background-color: {{autoCp ? '#38d820' : '#3a4668'}};">
           <text class="pill-txt">{{autoCp ? 'ON' : 'OFF'}}</text>
@@ -229,8 +232,8 @@
 
       <div class="set-row" onclick="toggleShowFps">
         <div class="set-row-l">
-          <text static class="set-title-sm">SHOW LIVE FPS</text>
-          <text static class="set-sub">Yellow FPS counter in top HUD</text>
+          <text class="set-title-sm">SHOW LIVE FPS</text>
+          <text class="set-sub">Yellow FPS counter in top HUD</text>
         </div>
         <div class="pill" style="background-color: {{showFps ? '#38d820' : '#3a4668'}};">
           <text class="pill-txt">{{showFps ? 'ON' : 'OFF'}}</text>
@@ -241,7 +244,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text static class="set-foot">Watch Dash v4.0 • PNG8 + Dirty-Rect</text>
+      <text class="set-foot">Watch Dash v4.0.1 • RGBA + Dirty-Rect</text>
     </div>
 
     <!-- ==================== GAMEPLAY (Partial dirty-rect LVGL renderer — ZERO full-screen redraw!) ==================== -->
@@ -256,80 +259,83 @@
       <div class="grid-v" style="left: 288px; background-color: {{bgGridColor}};"></div>
 
       <!-- Borderless Deco Interior Chunks (10 stable ID-pinned slots, hidden via show) -->
-      <div show="{{d0v}}" class="deco-box" style="left: {{d0x}}px; top: {{d0y}}px; width: {{d0w}}px; height: {{d0h}}px;"></div>
-      <div show="{{d1v}}" class="deco-box" style="left: {{d1x}}px; top: {{d1y}}px; width: {{d1w}}px; height: {{d1h}}px;"></div>
-      <div show="{{d2v}}" class="deco-box" style="left: {{d2x}}px; top: {{d2y}}px; width: {{d2w}}px; height: {{d2h}}px;"></div>
-      <div show="{{d3v}}" class="deco-box" style="left: {{d3x}}px; top: {{d3y}}px; width: {{d3w}}px; height: {{d3h}}px;"></div>
-      <div show="{{d4v}}" class="deco-box" style="left: {{d4x}}px; top: {{d4y}}px; width: {{d4w}}px; height: {{d4h}}px;"></div>
-      <div show="{{d5v}}" class="deco-box" style="left: {{d5x}}px; top: {{d5y}}px; width: {{d5w}}px; height: {{d5h}}px;"></div>
-      <div show="{{d6v}}" class="deco-box" style="left: {{d6x}}px; top: {{d6y}}px; width: {{d6w}}px; height: {{d6h}}px;"></div>
-      <div show="{{d7v}}" class="deco-box" style="left: {{d7x}}px; top: {{d7y}}px; width: {{d7w}}px; height: {{d7h}}px;"></div>
-      <div show="{{d8v}}" class="deco-box" style="left: {{d8x}}px; top: {{d8y}}px; width: {{d8w}}px; height: {{d8h}}px;"></div>
-      <div show="{{d9v}}" class="deco-box" style="left: {{d9x}}px; top: {{d9y}}px; width: {{d9w}}px; height: {{d9h}}px;"></div>
+      <div class="deco-box" style="left: {{d0x}}px; top: {{d0y}}px; width: {{d0w}}px; height: {{d0h}}px;"></div>
+      <div class="deco-box" style="left: {{d1x}}px; top: {{d1y}}px; width: {{d1w}}px; height: {{d1h}}px;"></div>
+      <div class="deco-box" style="left: {{d2x}}px; top: {{d2y}}px; width: {{d2w}}px; height: {{d2h}}px;"></div>
+      <div class="deco-box" style="left: {{d3x}}px; top: {{d3y}}px; width: {{d3w}}px; height: {{d3h}}px;"></div>
+      <div class="deco-box" style="left: {{d4x}}px; top: {{d4y}}px; width: {{d4w}}px; height: {{d4h}}px;"></div>
+      <div class="deco-box" style="left: {{d5x}}px; top: {{d5y}}px; width: {{d5w}}px; height: {{d5h}}px;"></div>
+      <div class="deco-box" style="left: {{d6x}}px; top: {{d6y}}px; width: {{d6w}}px; height: {{d6h}}px;"></div>
+      <div class="deco-box" style="left: {{d7x}}px; top: {{d7y}}px; width: {{d7w}}px; height: {{d7h}}px;"></div>
+      <div class="deco-box" style="left: {{d8x}}px; top: {{d8y}}px; width: {{d8w}}px; height: {{d8h}}px;"></div>
+      <div class="deco-box" style="left: {{d9x}}px; top: {{d9y}}px; width: {{d9w}}px; height: {{d9h}}px;"></div>
 
       <!-- Classic GD 1.0 Solid Platforms & Half-Slabs (15 stable ID-pinned slots, 2px crisp rim) -->
-      <div show="{{s0v}}" class="solid-box" style="left: {{s0x}}px; top: {{s0y}}px; width: {{s0w}}px; height: {{s0h}}px; background-color: {{s0bg}}; border-color: {{s0bc}};"></div>
-      <div show="{{s1v}}" class="solid-box" style="left: {{s1x}}px; top: {{s1y}}px; width: {{s1w}}px; height: {{s1h}}px; background-color: {{s1bg}}; border-color: {{s1bc}};"></div>
-      <div show="{{s2v}}" class="solid-box" style="left: {{s2x}}px; top: {{s2y}}px; width: {{s2w}}px; height: {{s2h}}px; background-color: {{s2bg}}; border-color: {{s2bc}};"></div>
-      <div show="{{s3v}}" class="solid-box" style="left: {{s3x}}px; top: {{s3y}}px; width: {{s3w}}px; height: {{s3h}}px; background-color: {{s3bg}}; border-color: {{s3bc}};"></div>
-      <div show="{{s4v}}" class="solid-box" style="left: {{s4x}}px; top: {{s4y}}px; width: {{s4w}}px; height: {{s4h}}px; background-color: {{s4bg}}; border-color: {{s4bc}};"></div>
-      <div show="{{s5v}}" class="solid-box" style="left: {{s5x}}px; top: {{s5y}}px; width: {{s5w}}px; height: {{s5h}}px; background-color: {{s5bg}}; border-color: {{s5bc}};"></div>
-      <div show="{{s6v}}" class="solid-box" style="left: {{s6x}}px; top: {{s6y}}px; width: {{s6w}}px; height: {{s6h}}px; background-color: {{s6bg}}; border-color: {{s6bc}};"></div>
-      <div show="{{s7v}}" class="solid-box" style="left: {{s7x}}px; top: {{s7y}}px; width: {{s7w}}px; height: {{s7h}}px; background-color: {{s7bg}}; border-color: {{s7bc}};"></div>
-      <div show="{{s8v}}" class="solid-box" style="left: {{s8x}}px; top: {{s8y}}px; width: {{s8w}}px; height: {{s8h}}px; background-color: {{s8bg}}; border-color: {{s8bc}};"></div>
-      <div show="{{s9v}}" class="solid-box" style="left: {{s9x}}px; top: {{s9y}}px; width: {{s9w}}px; height: {{s9h}}px; background-color: {{s9bg}}; border-color: {{s9bc}};"></div>
-      <div show="{{s10v}}" class="solid-box" style="left: {{s10x}}px; top: {{s10y}}px; width: {{s10w}}px; height: {{s10h}}px; background-color: {{s10bg}}; border-color: {{s10bc}};"></div>
-      <div show="{{s11v}}" class="solid-box" style="left: {{s11x}}px; top: {{s11y}}px; width: {{s11w}}px; height: {{s11h}}px; background-color: {{s11bg}}; border-color: {{s11bc}};"></div>
-      <div show="{{s12v}}" class="solid-box" style="left: {{s12x}}px; top: {{s12y}}px; width: {{s12w}}px; height: {{s12h}}px; background-color: {{s12bg}}; border-color: {{s12bc}};"></div>
-      <div show="{{s13v}}" class="solid-box" style="left: {{s13x}}px; top: {{s13y}}px; width: {{s13w}}px; height: {{s13h}}px; background-color: {{s13bg}}; border-color: {{s13bc}};"></div>
-      <div show="{{s14v}}" class="solid-box" style="left: {{s14x}}px; top: {{s14y}}px; width: {{s14w}}px; height: {{s14h}}px; background-color: {{s14bg}}; border-color: {{s14bc}};"></div>
+      <div class="solid-box" style="left: {{s0x}}px; top: {{s0y}}px; width: {{s0w}}px; height: {{s0h}}px; background-color: {{s0bg}}; border-color: {{s0bc}};"></div>
+      <div class="solid-box" style="left: {{s1x}}px; top: {{s1y}}px; width: {{s1w}}px; height: {{s1h}}px; background-color: {{s1bg}}; border-color: {{s1bc}};"></div>
+      <div class="solid-box" style="left: {{s2x}}px; top: {{s2y}}px; width: {{s2w}}px; height: {{s2h}}px; background-color: {{s2bg}}; border-color: {{s2bc}};"></div>
+      <div class="solid-box" style="left: {{s3x}}px; top: {{s3y}}px; width: {{s3w}}px; height: {{s3h}}px; background-color: {{s3bg}}; border-color: {{s3bc}};"></div>
+      <div class="solid-box" style="left: {{s4x}}px; top: {{s4y}}px; width: {{s4w}}px; height: {{s4h}}px; background-color: {{s4bg}}; border-color: {{s4bc}};"></div>
+      <div class="solid-box" style="left: {{s5x}}px; top: {{s5y}}px; width: {{s5w}}px; height: {{s5h}}px; background-color: {{s5bg}}; border-color: {{s5bc}};"></div>
+      <div class="solid-box" style="left: {{s6x}}px; top: {{s6y}}px; width: {{s6w}}px; height: {{s6h}}px; background-color: {{s6bg}}; border-color: {{s6bc}};"></div>
+      <div class="solid-box" style="left: {{s7x}}px; top: {{s7y}}px; width: {{s7w}}px; height: {{s7h}}px; background-color: {{s7bg}}; border-color: {{s7bc}};"></div>
+      <div class="solid-box" style="left: {{s8x}}px; top: {{s8y}}px; width: {{s8w}}px; height: {{s8h}}px; background-color: {{s8bg}}; border-color: {{s8bc}};"></div>
+      <div class="solid-box" style="left: {{s9x}}px; top: {{s9y}}px; width: {{s9w}}px; height: {{s9h}}px; background-color: {{s9bg}}; border-color: {{s9bc}};"></div>
+      <div class="solid-box" style="left: {{s10x}}px; top: {{s10y}}px; width: {{s10w}}px; height: {{s10h}}px; background-color: {{s10bg}}; border-color: {{s10bc}};"></div>
+      <div class="solid-box" style="left: {{s11x}}px; top: {{s11y}}px; width: {{s11w}}px; height: {{s11h}}px; background-color: {{s11bg}}; border-color: {{s11bc}};"></div>
+      <div class="solid-box" style="left: {{s12x}}px; top: {{s12y}}px; width: {{s12w}}px; height: {{s12h}}px; background-color: {{s12bg}}; border-color: {{s12bc}};"></div>
+      <div class="solid-box" style="left: {{s13x}}px; top: {{s13y}}px; width: {{s13w}}px; height: {{s13h}}px; background-color: {{s13bg}}; border-color: {{s13bc}};"></div>
+      <div class="solid-box" style="left: {{s14x}}px; top: {{s14y}}px; width: {{s14w}}px; height: {{s14h}}px; background-color: {{s14bg}}; border-color: {{s14bc}};"></div>
 
       <!-- 1:1 Native PNG8 Sawtooth Pit Strips (8 stable slots, 1/2/4/8-cell strips!) -->
-      <image show="{{p0v}}" class="sprite" style="left: {{p0x}}px; top: {{p0y}}px; width: {{p0w}}px; height: {{p0h}}px;" src="{{p0src}}"></image>
-      <image show="{{p1v}}" class="sprite" style="left: {{p1x}}px; top: {{p1y}}px; width: {{p1w}}px; height: {{p1h}}px;" src="{{p1src}}"></image>
-      <image show="{{p2v}}" class="sprite" style="left: {{p2x}}px; top: {{p2y}}px; width: {{p2w}}px; height: {{p2h}}px;" src="{{p2src}}"></image>
-      <image show="{{p3v}}" class="sprite" style="left: {{p3x}}px; top: {{p3y}}px; width: {{p3w}}px; height: {{p3h}}px;" src="{{p3src}}"></image>
-      <image show="{{p4v}}" class="sprite" style="left: {{p4x}}px; top: {{p4y}}px; width: {{p4w}}px; height: {{p4h}}px;" src="{{p4src}}"></image>
-      <image show="{{p5v}}" class="sprite" style="left: {{p5x}}px; top: {{p5y}}px; width: {{p5w}}px; height: {{p5h}}px;" src="{{p5src}}"></image>
-      <image show="{{p6v}}" class="sprite" style="left: {{p6x}}px; top: {{p6y}}px; width: {{p6w}}px; height: {{p6h}}px;" src="{{p6src}}"></image>
-      <image show="{{p7v}}" class="sprite" style="left: {{p7x}}px; top: {{p7y}}px; width: {{p7w}}px; height: {{p7h}}px;" src="{{p7src}}"></image>
+      <image class="sprite" style="left: {{p0x}}px; top: {{p0y}}px; width: {{p0w}}px; height: {{p0h}}px;" src="{{p0src}}"></image>
+      <image class="sprite" style="left: {{p1x}}px; top: {{p1y}}px; width: {{p1w}}px; height: {{p1h}}px;" src="{{p1src}}"></image>
+      <image class="sprite" style="left: {{p2x}}px; top: {{p2y}}px; width: {{p2w}}px; height: {{p2h}}px;" src="{{p2src}}"></image>
+      <image class="sprite" style="left: {{p3x}}px; top: {{p3y}}px; width: {{p3w}}px; height: {{p3h}}px;" src="{{p3src}}"></image>
+      <image class="sprite" style="left: {{p4x}}px; top: {{p4y}}px; width: {{p4w}}px; height: {{p4h}}px;" src="{{p4src}}"></image>
+      <image class="sprite" style="left: {{p5x}}px; top: {{p5y}}px; width: {{p5w}}px; height: {{p5h}}px;" src="{{p5src}}"></image>
+      <image class="sprite" style="left: {{p6x}}px; top: {{p6y}}px; width: {{p6w}}px; height: {{p6h}}px;" src="{{p6src}}"></image>
+      <image class="sprite" style="left: {{p7x}}px; top: {{p7y}}px; width: {{p7w}}px; height: {{p7h}}px;" src="{{p7src}}"></image>
 
       <!-- 1:1 Native PNG8 Original GD Spikes (10 stable slots, object-fit: none!) -->
-      <image show="{{sp0v}}" class="sprite" style="left: {{sp0x}}px; top: {{sp0y}}px; width: {{sp0w}}px; height: {{sp0h}}px;" src="{{sp0src}}"></image>
-      <image show="{{sp1v}}" class="sprite" style="left: {{sp1x}}px; top: {{sp1y}}px; width: {{sp1w}}px; height: {{sp1h}}px;" src="{{sp1src}}"></image>
-      <image show="{{sp2v}}" class="sprite" style="left: {{sp2x}}px; top: {{sp2y}}px; width: {{sp2w}}px; height: {{sp2h}}px;" src="{{sp2src}}"></image>
-      <image show="{{sp3v}}" class="sprite" style="left: {{sp3x}}px; top: {{sp3y}}px; width: {{sp3w}}px; height: {{sp3h}}px;" src="{{sp3src}}"></image>
-      <image show="{{sp4v}}" class="sprite" style="left: {{sp4x}}px; top: {{sp4y}}px; width: {{sp4w}}px; height: {{sp4h}}px;" src="{{sp4src}}"></image>
-      <image show="{{sp5v}}" class="sprite" style="left: {{sp5x}}px; top: {{sp5y}}px; width: {{sp5w}}px; height: {{sp5h}}px;" src="{{sp5src}}"></image>
-      <image show="{{sp6v}}" class="sprite" style="left: {{sp6x}}px; top: {{sp6y}}px; width: {{sp6w}}px; height: {{sp6h}}px;" src="{{sp6src}}"></image>
-      <image show="{{sp7v}}" class="sprite" style="left: {{sp7x}}px; top: {{sp7y}}px; width: {{sp7w}}px; height: {{sp7h}}px;" src="{{sp7src}}"></image>
-      <image show="{{sp8v}}" class="sprite" style="left: {{sp8x}}px; top: {{sp8y}}px; width: {{sp8w}}px; height: {{sp8h}}px;" src="{{sp8src}}"></image>
-      <image show="{{sp9v}}" class="sprite" style="left: {{sp9x}}px; top: {{sp9y}}px; width: {{sp9w}}px; height: {{sp9h}}px;" src="{{sp9src}}"></image>
+      <image class="sprite" style="left: {{sp0x}}px; top: {{sp0y}}px; width: {{sp0w}}px; height: {{sp0h}}px;" src="{{sp0src}}"></image>
+      <image class="sprite" style="left: {{sp1x}}px; top: {{sp1y}}px; width: {{sp1w}}px; height: {{sp1h}}px;" src="{{sp1src}}"></image>
+      <image class="sprite" style="left: {{sp2x}}px; top: {{sp2y}}px; width: {{sp2w}}px; height: {{sp2h}}px;" src="{{sp2src}}"></image>
+      <image class="sprite" style="left: {{sp3x}}px; top: {{sp3y}}px; width: {{sp3w}}px; height: {{sp3h}}px;" src="{{sp3src}}"></image>
+      <image class="sprite" style="left: {{sp4x}}px; top: {{sp4y}}px; width: {{sp4w}}px; height: {{sp4h}}px;" src="{{sp4src}}"></image>
+      <image class="sprite" style="left: {{sp5x}}px; top: {{sp5y}}px; width: {{sp5w}}px; height: {{sp5h}}px;" src="{{sp5src}}"></image>
+      <image class="sprite" style="left: {{sp6x}}px; top: {{sp6y}}px; width: {{sp6w}}px; height: {{sp6h}}px;" src="{{sp6src}}"></image>
+      <image class="sprite" style="left: {{sp7x}}px; top: {{sp7y}}px; width: {{sp7w}}px; height: {{sp7h}}px;" src="{{sp7src}}"></image>
+      <image class="sprite" style="left: {{sp8x}}px; top: {{sp8y}}px; width: {{sp8w}}px; height: {{sp8h}}px;" src="{{sp8src}}"></image>
+      <image class="sprite" style="left: {{sp9x}}px; top: {{sp9y}}px; width: {{sp9w}}px; height: {{sp9h}}px;" src="{{sp9src}}"></image>
 
       <!-- 1:1 Native PNG8 Portals (2 stable slots) -->
-      <image show="{{pt0v}}" class="sprite" style="left: {{pt0x}}px; top: {{pt0y}}px; width: {{pt0w}}px; height: {{pt0h}}px;" src="{{pt0src}}"></image>
-      <image show="{{pt1v}}" class="sprite" style="left: {{pt1x}}px; top: {{pt1y}}px; width: {{pt1w}}px; height: {{pt1h}}px;" src="{{pt1src}}"></image>
+      <image class="sprite" style="left: {{pt0x}}px; top: {{pt0y}}px; width: {{pt0w}}px; height: {{pt0h}}px;" src="{{pt0src}}"></image>
+      <image class="sprite" style="left: {{pt1x}}px; top: {{pt1y}}px; width: {{pt1w}}px; height: {{pt1h}}px;" src="{{pt1src}}"></image>
 
       <!-- 1:1 Native PNG8 Secret Coins (2 stable slots) -->
-      <image show="{{c0v}}" class="sprite" style="left: {{c0x}}px; top: {{c0y}}px; width: {{c0w}}px; height: {{c0h}}px;" src="{{c0src}}"></image>
-      <image show="{{c1v}}" class="sprite" style="left: {{c1x}}px; top: {{c1y}}px; width: {{c1w}}px; height: {{c1h}}px;" src="{{c1src}}"></image>
+      <image class="sprite" style="left: {{c0x}}px; top: {{c0y}}px; width: {{c0w}}px; height: {{c0h}}px;" src="{{c0src}}"></image>
+      <image class="sprite" style="left: {{c1x}}px; top: {{c1y}}px; width: {{c1w}}px; height: {{c1h}}px;" src="{{c1src}}"></image>
 
       <!-- Checkpoint Marker -->
-      <div show="{{cpMarkV}}" class="cp-mark" style="left: {{cpMarkX}}px; top: {{cpMarkY}}px;"></div>
+      <div class="cp-mark" style="left: {{cpMarkX}}px; top: {{cpMarkY}}px;"></div>
 
       <!-- Finish Gate -->
-      <div show="{{finV}}" class="finish-gate" style="left: {{finishX}}px;"></div>
-      <div show="{{finV}}" class="finish-core" style="left: {{finishCoreX}}px;"></div>
+      <div class="finish-gate" style="left: {{finishX}}px;"></div>
+      <div class="finish-core" style="left: {{finishCoreX}}px;"></div>
 
       <!-- 1:1 Native PNG8 Player Sprite (GD Cube #1 44x44 / Ship 46x36, 8 cached frames!) -->
-      <image show="{{playerV}}" class="sprite" style="left: {{playerX}}px; top: {{playerY}}px; width: {{playerW}}px; height: {{playerH}}px;" src="{{playerSrc}}"></image>
+      <image class="sprite" style="left: {{playerX}}px; top: {{playerY}}px; width: {{playerW}}px; height: {{playerH}}px;" src="{{playerSrc}}"></image>
 
       <!-- Death Burst -->
-      <div show="{{burstV}}" class="burst-box" style="left: {{burstX}}px; top: {{burstY}}px; width: {{burstS}}px; height: {{burstS}}px; background-color: {{burstCol}};"></div>
+      <div class="burst-box" style="left: {{burstX}}px; top: {{burstY}}px; width: {{burstS}}px; height: {{burstS}}px; background-color: {{burstCol}};"></div>
 
       <!-- Authentic GD groundSquare_01 Floor (STATIC when camY=0 -> 0px redrawn!) -->
       <div class="ground" style="top: {{groundY}}px; background-color: {{groundColor}};"></div>
-      <image class="ground-tex" style="top: {{groundY}}px;" src="/common/img/ground_bevel.png"></image>
+      <div class="gg-blk" style="left: 10px; top: {{groundBlkY}}px; border-color: {{groundSeamColor}};"></div>
+      <div class="gg-blk" style="left: 118px; top: {{groundBlkY}}px; border-color: {{groundSeamColor}};"></div>
+      <div class="gg-blk" style="left: 226px; top: {{groundBlkY}}px; border-color: {{groundSeamColor}};"></div>
+      <div class="gg-blk" style="left: 334px; top: {{groundBlkY}}px; border-color: {{groundSeamColor}};"></div>
       <div class="ground-line" style="top: {{groundLineY}}px;"></div>
 
       <!-- Full-playfield Touch Overlay (separate sibling from HUD & Practice buttons) -->
@@ -341,14 +347,14 @@
       </div>
       <div if="{{practice}}" class="cp-bar">
         <div class="btn-cp-add" onclick="onAddCp">
-          <text static class="btn-cp-txt">+ CP</text>
+          <text class="btn-cp-txt">+ CP</text>
         </div>
         <div class="cp-stat">
           <text class="cp-lbl">CP {{cpCount}}</text>
           <text class="cp-att">ATT {{attempts}}</text>
         </div>
         <div class="btn-cp-del" onclick="onDelCp">
-          <text static class="btn-cp-txt">- CP</text>
+          <text class="btn-cp-txt">- CP</text>
         </div>
       </div>
 
@@ -362,31 +368,31 @@
           <text class="hud-fps-txt">{{hudTag}}</text>
         </div>
         <div class="btn-pause" onclick="onPause">
-          <image static class="ic-pause" src="/common/img/ui_pause.png"></image>
+          <image class="ic-pause" src="/common/img/ui_pause.png"></image>
         </div>
       </div>
 
       <!-- Pause Overlay -->
       <div if="{{paused}}" class="overlay-card">
-        <text static class="ov-title">PAUSED</text>
+        <text class="ov-title">PAUSED</text>
         <text class="ov-sub">{{levelName}} • {{pct}}%</text>
         <div class="ov-btn ov-green" onclick="onResume">
-          <text static class="ov-btn-txt">RESUME</text>
+          <text class="ov-btn-txt">RESUME</text>
         </div>
         <div class="ov-btn ov-blue" onclick="onRestart">
-          <text static class="ov-btn-txt">RESTART</text>
+          <text class="ov-btn-txt">RESTART</text>
         </div>
         <div class="ov-btn ov-cyan" onclick="onTogglePractice">
           <text class="ov-btn-txt">{{practice ? 'EXIT PRACTICE' : 'PRACTICE MODE'}}</text>
         </div>
         <div class="ov-btn ov-dark" onclick="onExitGame">
-          <text static class="ov-btn-txt">EXIT TO LEVELS</text>
+          <text class="ov-btn-txt">EXIT TO LEVELS</text>
         </div>
       </div>
 
       <!-- Victory Overlay -->
       <div if="{{won}}" class="overlay-card ov-win">
-        <text static class="ov-win-title">LEVEL COMPLETE!</text>
+        <text class="ov-win-title">LEVEL COMPLETE!</text>
         <text class="ov-sub">{{levelName}} • {{practice ? 'PRACTICE' : 'NORMAL'}}</text>
         <div class="win-coins">
           <image class="win-coin-img" src="{{winCoin0}}"></image>
@@ -396,22 +402,22 @@
         <div class="win-stats">
           <div class="stat-box">
             <text class="stat-num">{{attempts}}</text>
-            <text static class="stat-lbl">ATTEMPTS</text>
+            <text class="stat-lbl">ATTEMPTS</text>
           </div>
           <div class="stat-box">
             <text class="stat-num">{{jumps}}</text>
-            <text static class="stat-lbl">JUMPS</text>
+            <text class="stat-lbl">JUMPS</text>
           </div>
           <div class="stat-box">
             <text class="stat-num">{{winCoinCount}}/3</text>
-            <text static class="stat-lbl">COINS</text>
+            <text class="stat-lbl">COINS</text>
           </div>
         </div>
         <div class="ov-btn ov-green" onclick="onRestart">
-          <text static class="ov-btn-txt">PLAY AGAIN</text>
+          <text class="ov-btn-txt">PLAY AGAIN</text>
         </div>
         <div class="ov-btn ov-dark" onclick="onExitGame">
-          <text static class="ov-btn-txt">LEVELS</text>
+          <text class="ov-btn-txt">LEVELS</text>
         </div>
       </div>
     </stack>
@@ -471,13 +477,15 @@
   background-color: #0034ad;
 }
 
-.menu-ground-tex {
+.mg-blk {
   position: absolute;
-  left: 0px;
-  top: 398px;
-  width: 432px;
-  height: 86px;
-  object-fit: none;
+  top: 410px;
+  width: 88px;
+  height: 78px;
+  background-color: #002888;
+  border-width: 3px;
+  border-style: solid;
+  border-color: #2468f0;
 }
 
 .menu-horizon {
@@ -493,7 +501,6 @@
   position: absolute;
   width: 44px;
   height: 44px;
-  object-fit: none;
 }
 
 .menu-pill {
@@ -523,7 +530,6 @@
   top: 56px;
   width: 360px;
   height: 88px;
-  object-fit: none;
 }
 
 .gd-btn-side {
@@ -578,20 +584,17 @@
 .gd-ic-skin {
   width: 52px;
   height: 52px;
-  object-fit: none;
 }
 
 .gd-ic-play {
   width: 64px;
   height: 64px;
   margin-left: 6px;
-  object-fit: none;
 }
 
 .gd-ic-gear {
   width: 54px;
   height: 54px;
-  object-fit: none;
 }
 
 .gd-lbl {
@@ -646,7 +649,6 @@
 .ic-back {
   width: 28px;
   height: 28px;
-  object-fit: none;
 }
 
 .bar-title {
@@ -688,7 +690,7 @@
 .lvl-diff { font-size: 14px; font-weight: bold; color: #84ff4a; }
 .lvl-diff-sm { font-size: 13px; color: #a6d4ff; }
 .coin-row { flex-direction: row; align-items: center; }
-.coin-slot { width: 22px; height: 22px; margin-left: 5px; object-fit: none; }
+.coin-slot { width: 22px; height: 22px; margin-left: 5px; }
 
 .prog-row {
   width: 350px;
@@ -763,7 +765,7 @@
   margin-bottom: 16px;
 }
 
-.icon-hero { width: 52px; height: 52px; margin-bottom: 10px; object-fit: none; }
+.icon-hero { width: 52px; height: 52px; margin-bottom: 10px; }
 .icon-name { font-size: 24px; font-weight: bold; color: #ffe830; }
 .icon-sub { font-size: 14px; color: #cbe6ff; }
 
@@ -787,7 +789,7 @@
   flex-direction: column;
 }
 
-.skin-img { width: 52px; height: 52px; margin-bottom: 4px; object-fit: none; }
+.skin-img { width: 52px; height: 52px; margin-bottom: 4px; }
 .skin-lbl { font-size: 12px; font-weight: bold; color: #ffffff; }
 
 .btn-done {
@@ -925,7 +927,6 @@
 /* Explicit object-fit: none forces zero LVGL scaling path! */
 .sprite {
   position: absolute;
-  object-fit: none;
 }
 
 .cp-mark {
@@ -971,12 +972,12 @@
   height: 140px;
 }
 
-.ground-tex {
+.gg-blk {
   position: absolute;
-  left: 0px;
-  width: 432px;
-  height: 86px;
-  object-fit: none;
+  width: 88px;
+  height: 78px;
+  border-width: 3px;
+  border-style: solid;
 }
 
 .ground-line {
@@ -1097,7 +1098,7 @@
   justify-content: center;
 }
 
-.ic-pause { width: 22px; height: 22px; object-fit: none; }
+.ic-pause { width: 22px; height: 22px; }
 
 /* Overlays */
 .overlay-card {
@@ -1140,7 +1141,7 @@
 .ov-btn-txt { font-size: 19px; font-weight: bold; color: #ffffff; }
 
 .win-coins { flex-direction: row; justify-content: center; margin-bottom: 10px; }
-.win-coin-img { width: 22px; height: 22px; margin-left: 10px; margin-right: 10px; object-fit: none; }
+.win-coin-img { width: 22px; height: 22px; margin-left: 10px; margin-right: 10px; }
 
 .win-stats {
   width: 304px;
@@ -1316,7 +1317,9 @@ function buildFlatPrivate() {
     bgColor: '#0066ff',
     bgGridColor: '#187eff',
     groundColor: '#0038b8',
+    groundSeamColor: '#2058d8',
     groundY: FLOOR_Y,
+    groundBlkY: FLOOR_Y + 12,
     groundLineY: FLOOR_Y - 2,
 
     playerV: true,
@@ -1325,32 +1328,32 @@ function buildFlatPrivate() {
     playerW: 44,
     playerH: 44,
     playerSrc: '/common/img/cube_classic_0.png',
-    burstV: false, burstX: 0, burstY: 0, burstS: 0, burstCol: '#ffe033',
-    cpMarkV: false, cpMarkX: 0, cpMarkY: 0,
-    finV: false, finishX: 0, finishCoreX: 0,
+    burstX: -260, burstY: -260, burstS: 0, burstCol: '#ffe033',
+    cpMarkX: -260, cpMarkY: -260,
+    finishX: -260, finishCoreX: -260,
   };
 
   for (let i = 0; i < DECO_POOL_SIZE; i++) {
-    data[`d${i}v`] = false; data[`d${i}x`] = 0; data[`d${i}y`] = 0; data[`d${i}w`] = 0; data[`d${i}h`] = 0;
+    data[`d${i}v`] = false; data[`d${i}x`] = -260; data[`d${i}y`] = -260; data[`d${i}w`] = 0; data[`d${i}h`] = 0;
   }
   for (let i = 0; i < SOLID_POOL_SIZE; i++) {
-    data[`s${i}v`] = false; data[`s${i}x`] = 0; data[`s${i}y`] = 0; data[`s${i}w`] = 0; data[`s${i}h`] = 0;
+    data[`s${i}v`] = false; data[`s${i}x`] = -260; data[`s${i}y`] = -260; data[`s${i}w`] = 0; data[`s${i}h`] = 0;
     data[`s${i}bg`] = '#01030a'; data[`s${i}bc`] = '#ffffff';
   }
   for (let i = 0; i < PIT_POOL_SIZE; i++) {
-    data[`p${i}v`] = false; data[`p${i}x`] = 0; data[`p${i}y`] = 0; data[`p${i}w`] = 0; data[`p${i}h`] = 0;
+    data[`p${i}v`] = false; data[`p${i}x`] = -260; data[`p${i}y`] = -260; data[`p${i}w`] = 0; data[`p${i}h`] = 0;
     data[`p${i}src`] = '/common/img/pit_0_1.png';
   }
   for (let i = 0; i < SPIKE_POOL_SIZE; i++) {
-    data[`sp${i}v`] = false; data[`sp${i}x`] = 0; data[`sp${i}y`] = 0; data[`sp${i}w`] = 0; data[`sp${i}h`] = 0;
+    data[`sp${i}v`] = false; data[`sp${i}x`] = -260; data[`sp${i}y`] = -260; data[`sp${i}w`] = 0; data[`sp${i}h`] = 0;
     data[`sp${i}src`] = '/common/img/spike_full_0_1.png';
   }
   for (let i = 0; i < PORTAL_POOL_SIZE; i++) {
-    data[`pt${i}v`] = false; data[`pt${i}x`] = 0; data[`pt${i}y`] = 0; data[`pt${i}w`] = 0; data[`pt${i}h`] = 0;
+    data[`pt${i}v`] = false; data[`pt${i}x`] = -260; data[`pt${i}y`] = -260; data[`pt${i}w`] = 0; data[`pt${i}h`] = 0;
     data[`pt${i}src`] = '/common/img/portal_ship_0.png';
   }
   for (let i = 0; i < COIN_POOL_SIZE; i++) {
-    data[`c${i}v`] = false; data[`c${i}x`] = 0; data[`c${i}y`] = 0; data[`c${i}w`] = 0; data[`c${i}h`] = 0;
+    data[`c${i}v`] = false; data[`c${i}x`] = -260; data[`c${i}y`] = -260; data[`c${i}w`] = 0; data[`c${i}h`] = 0;
     data[`c${i}src`] = '/common/img/coin_0.png';
   }
   return data;
@@ -1385,12 +1388,13 @@ function commitStablePool(vm, prefix, sh, poolSize, count, hasColors, hasSrc) {
     }
   }
 
-  // Pass 3: hide slots no longer visible (once!)
+  // Pass 3: park slots no longer visible offscreen with w=0,h=0 (once!)
   for (let k = 0; k < poolSize; k++) {
     if (!sh.keep[k] && sh.v[k]) {
       sh.v[k] = false;
       sh.owner[k] = -1;
-      vm[`${prefix}${k}v`] = false;
+      sh.x[k] = -260; sh.y[k] = -260; sh.w[k] = 0; sh.h[k] = 0;
+      vm[`${prefix}${k}x`] = -260; vm[`${prefix}${k}y`] = -260; vm[`${prefix}${k}w`] = 0; vm[`${prefix}${k}h`] = 0;
     }
   }
 
@@ -1414,7 +1418,6 @@ function commitStablePool(vm, prefix, sh, poolSize, count, hasColors, hasSrc) {
     }
     if (!sh.v[k]) {
       sh.v[k] = true;
-      vm[`${prefix}${k}v`] = true;
     }
   }
 }
@@ -1600,7 +1603,7 @@ export default {
       sh.owner[i] = -1; sh.keep[i] = false; sh.v[i] = false;
       sh.x[i] = -999; sh.y[i] = -999; sh.w[i] = 0; sh.h[i] = 0;
       sh.bg[i] = ''; sh.bc[i] = ''; sh.src[i] = '';
-      this[`${prefix}${i}v`] = false;
+      this[`${prefix}${i}x`] = -260; this[`${prefix}${i}y`] = -260; this[`${prefix}${i}w`] = 0; this[`${prefix}${i}h`] = 0;
     }
   },
 
@@ -1613,11 +1616,12 @@ export default {
     this.resetShadow('c', shCo, COIN_POOL_SIZE);
     shGroundY = FLOOR_Y;
     this.groundY = FLOOR_Y;
+    this.groundBlkY = FLOOR_Y + 12;
     this.groundLineY = FLOOR_Y - 2;
-    shCpV = false; this.cpMarkV = false;
-    shFinV = false; this.finV = false;
-    shBrV = false; this.burstV = false;
-    shPlV = true; this.playerV = true;
+    shCpV = false; shCpX = -260; this.cpMarkX = -260; this.cpMarkY = -260;
+    shFinV = false; shFinX = -260; this.finishX = -260; this.finishCoreX = -260;
+    shBrV = false; shBrX = -260; shBrS = 0; this.burstX = -260; this.burstY = -260; this.burstS = 0;
+    shPlV = true;
   },
 
   startGameLoop() {
@@ -1714,6 +1718,7 @@ export default {
       this.bgColor = st.bgColor;
       this.bgGridColor = st.bgGridColor;
       this.groundColor = st.groundColor;
+      this.groundSeamColor = st.groundSeamColor;
       st.colorDirty = false;
     }
 
@@ -1722,6 +1727,7 @@ export default {
     if (groundY !== shGroundY) {
       shGroundY = groundY;
       this.groundY = groundY;
+      this.groundBlkY = groundY + 12;
       this.groundLineY = groundY - 2;
     }
 
@@ -1869,7 +1875,8 @@ export default {
         if (shCpY !== cpy) { shCpY = cpy; this.cpMarkY = cpy; }
       }
     }
-    if (shCpV !== cpV) { shCpV = cpV; this.cpMarkV = cpV; }
+    if (!cpV && shCpV) { shCpX = -260; this.cpMarkX = -260; this.cpMarkY = -260; }
+    shCpV = cpV;
 
     const finX = Math.round((lvl.finishX - camX) * SCALE);
     const finV = finX >= -16 && finX <= 448;
@@ -1878,11 +1885,12 @@ export default {
       this.finishX = finX;
       this.finishCoreX = finX + 3;
     }
-    if (shFinV !== finV) { shFinV = finV; this.finV = finV; }
+    if (!finV && shFinV) { shFinX = -260; this.finishX = -260; this.finishCoreX = -260; }
+    shFinV = finV;
 
     // 10. Player sprite (8 cached cube frames / 5 ship frames)
     if (st.dead) {
-      if (shPlV) { shPlV = false; this.playerV = false; }
+      if (shPlV) { shPlV = false; shPlX = -260; this.playerX = -260; }
       const expand = Math.round((0.20 - Math.max(0, st.deathTimer)) * 110);
       const bs = 28 + expand;
       const bx = PLAYER_SCREEN_X + 15 - Math.round(bs / 2);
@@ -1892,10 +1900,10 @@ export default {
       if (shBrX !== bx) { shBrX = bx; this.burstX = bx; }
       if (shBrY !== by) { shBrY = by; this.burstY = by; }
       if (shBrCol !== bc) { shBrCol = bc; this.burstCol = bc; }
-      if (!shBrV) { shBrV = true; this.burstV = true; }
+      shBrV = true;
     } else {
-      if (shBrV) { shBrV = false; this.burstV = false; }
-      if (!shPlV) { shPlV = true; this.playerV = true; }
+      if (shBrV) { shBrV = false; shBrX = -260; shBrS = 0; this.burstX = -260; this.burstY = -260; this.burstS = 0; }
+      shPlV = true;
       if (st.mode === 0) {
         const skId = SKIN_IDS[gSave.skin] || 'classic';
         const frame = getCubeFrameIndex(st);

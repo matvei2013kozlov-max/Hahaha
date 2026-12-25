@@ -128,8 +128,8 @@ def main():
             rgba_map[fn] = rgba
             if rgba > 390_000:
                 fail(f"{rel} decoded RGBA {rgba:,}B exceeds 390,000B Watch 5 limit")
-            if ct not in (3, 6):
-                fail(f"{rel} expected PNG8 (colorType=3) or 8-bit RGBA (colorType=6), got {ct}")
+            if ct != 6:
+                fail(f"{rel} expected strict 8-bit RGBA (colorType=6), got {ct}")
 
         menu_rgba = (
             rgba_map["logo.png"]
@@ -137,17 +137,12 @@ def main():
             + rgba_map["skin_preview_classic.png"]
             + rgba_map["ui_play_lg.png"]
             + rgba_map["ui_gear_lg.png"]
-            + rgba_map["ground_bevel.png"]
         )
         if menu_rgba > 390_000:
             fail(f"Menu screen combined RGBA {menu_rgba:,}B exceeds 390,000B")
-        png8_count = sum(
-            1 for fn in expected_pngs
-            if struct.unpack_from(">B", zf.read(f"common/img/{fn}"), 25)[0] == 3
-        )
         print(
-            f"[OK]   All {len(expected_pngs)} PNGs valid & <= 390 KB "
-            f"(PNG8={png8_count}, RGBA={len(expected_pngs) - png8_count}, logo={rgba_map['logo.png']:,}B, menu_total={menu_rgba:,}B)"
+            f"[OK]   All {len(expected_pngs)} PNGs are strict 8-bit RGBA (ct=6) & <= 390 KB "
+            f"(logo={rgba_map['logo.png']:,}B, menu_total={menu_rgba:,}B)"
         )
 
         # Report compiled JS sizes

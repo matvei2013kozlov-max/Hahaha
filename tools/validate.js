@@ -236,10 +236,10 @@ function checkImageAssets() {
       if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) { err(`Missing pit strip: ${p}`); missing++; }
     }
   }
-  for (const extra of ['spike_full_2_1.png', 'spike_full_3_1.png', 'ground_bevel.png', 'ui_play_lg.png', 'ui_gear_lg.png', 'ui_back.png', 'ui_pause.png', 'logo.png']) {
+  for (const extra of ['spike_full_2_1.png', 'spike_full_3_1.png', 'ui_play_lg.png', 'ui_gear_lg.png', 'ui_back.png', 'ui_pause.png', 'logo.png']) {
     if (!fs.existsSync(path.join(SRC, 'common', 'img', extra))) { err(`Missing asset: ${extra}`); missing++; }
   }
-  if (missing === 0) ok(`All ${refs.size} static refs + 40 cubes + 5 ships + 26 spike clusters + 8 pit strips + ground bevel + UI icons exist`);
+  if (missing === 0) ok(`All ${refs.size} static refs + 40 cubes + 5 ships + 26 spike clusters + 8 pit strips + UI icons exist`);
 }
 
 function checkPhysicsDeterminism() {
