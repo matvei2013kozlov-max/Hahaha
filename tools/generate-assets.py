@@ -375,8 +375,10 @@ def generate_menu_bg():
     d.line([(0, 412), (w, 412)], fill=(235, 248, 255, 255), width=3)
 
     img = Image.alpha_composite(img, ov)
-    q = img.convert("P", palette=Image.Palette.ADAPTIVE, colors=64)
-    save_opt(q, "menu_bg.png")
+    # Downscale to 216x257 8-bit RGBA (222 KB decoded RGBA vs 888 KB at 432x514)
+    # so Redmi Watch 5/6 stays safely under its 390 KB image-decode ceiling.
+    small = img.resize((216, 257), Image.Resampling.LANCZOS).convert("RGBA")
+    save_opt(small, "menu_bg.png")
 
 
 def generate_logo():
@@ -441,7 +443,7 @@ def generate_logo():
 def generate_icon():
     ov = raw_override("icon.png")
     if ov is not None:
-        save_opt(ov.resize((192, 192), Image.Resampling.LANCZOS), "icon.png")
+        save_opt(ov.resize((192, 192), Image.Resampling.LANCZOS).convert("RGBA"), "icon.png")
         return
 
     s = 192
@@ -449,11 +451,12 @@ def generate_icon():
     d = ImageDraw.Draw(img)
 
     # Subtle diagonal grid lines
+    ov_l = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov_l)
     for i in range(-s, s * 2, 48):
-        d.line([(i, 0), (i + s, s)], fill=(90, 165, 255, 45), width=3)
-
-    # Glossy rounded frame border
-    d.rounded_rectangle([4, 4, s - 5, s - 5], radius=34, outline=(0, 230, 255, 200), width=6)
+        od.line([(i, 0), (i + s, s)], fill=(90, 165, 255, 50), width=3)
+    od.rounded_rectangle([4, 4, s - 5, s - 5], radius=34, outline=(0, 230, 255, 215), width=6)
+    img = Image.alpha_composite(img, ov_l)
 
     # Heroic tilted classic cube in center
     cube = draw_cube_master("classic", 116)
@@ -462,7 +465,13 @@ def generate_icon():
     py = (s - cube_rot.height) // 2 - 4
     img.paste(cube_rot, (px, py), cube_rot)
 
-    save_opt(img.convert("RGB"), "icon.png")
+    # Apply rounded-square alpha mask and keep 8-bit RGBA (colorType=6)
+    mask = Image.new("L", (s, s), 0)
+    md = ImageDraw.Draw(mask)
+    md.rounded_rectangle([0, 0, s - 1, s - 1], radius=36, fill=255)
+    img.putalpha(mask)
+
+    save_opt(img.convert("RGBA"), "icon.png")
 
 
 def main():

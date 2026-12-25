@@ -7,10 +7,10 @@
     "assets": "python3 tools/generate-assets.py",
     "import": "node tools/import-gmd.js",
     "validate": "node tools/validate.js",
-    "build": "aiot build",
+    "build": "node tools/build-rpk.cjs",
     "release": "aiot release",
     "verify": "python3 tools/verify-rpk.py",
-    "rebuild": "node tools/import-gmd.js && node tools/validate.js && aiot build && python3 tools/verify-rpk.py"
+    "rebuild": "python3 tools/generate-assets.py && node tools/import-gmd.js && node tools/validate.js && node tools/build-rpk.cjs && python3 tools/verify-rpk.py"
   },
   "devDependencies": {
     "aiot-toolkit": "1.1.4"

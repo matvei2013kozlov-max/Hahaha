@@ -1,0 +1,11 @@
+{
+  "device": {
+    "name": "REDMI Watch 5",
+    "screenWidth": 432,
+    "screenHeight": 514,
+    "shape": "rect"
+  },
+  "save": {
+    "storageKey": "wd_save_v1"
+  }
+}
