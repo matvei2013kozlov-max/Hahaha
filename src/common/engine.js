@@ -1,11 +1,11 @@
-// Watch Dash v3.0 — Zoomed 36px/block dt-independent GD physics engine
-// Added smooth vertical camera tracking (camY) for tight authentic Geometry Dash framing.
+// Watch Dash v4.0 — 1:1 GD scale (30px/block) dt-independent physics engine
+// Optimized for Redmi Watch 5 / 6 LVGL partial-dirty rendering & image cache warmth.
 import { LEVELS } from './levels.js';
 
 export const VIEW_W = 432;
 export const FLOOR_Y = 398;
-export const SCALE = 1.2; // 30 GD units -> 36 px (12 blocks wide, tight classic GD zoom!)
-export const PLAYER_SCREEN_X = 84;
+export const SCALE = 1.0; // 30 GD units -> 30 px (1:1 classic GD, 31% fewer px than v3.0, 1.44x larger than v2.0!)
+export const PLAYER_SCREEN_X = 80;
 export const PLAYER_SIZE = 30;
 
 const SPEED_X = 311.58;
@@ -452,7 +452,7 @@ export function getProgressPct(st) {
 }
 
 export function getCubeFrameIndex(st) {
-  return Math.floor(((st.rotDeg % 360) + 360) % 360 / 30) % 12;
+  return Math.floor((((st.rotDeg % 360) + 360) % 360) / 45) % 8;
 }
 
 export function getShipFrameIndex(st) {
