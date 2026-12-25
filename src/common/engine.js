@@ -1,13 +1,12 @@
-// Watch Dash v2.0 — Pure dt-independent Geometry Dash physics & culling engine
-// Fixed internal 1/60s substep guarantees identical arcs at 10/15/20/25/30 FPS.
+// Watch Dash v3.0 — Zoomed 36px/block dt-independent GD physics engine
+// Added smooth vertical camera tracking (camY) for tight authentic Geometry Dash framing.
 import { LEVELS } from './levels.js';
 
 export const VIEW_W = 432;
-export const PLAY_H = 410;
-export const FLOOR_Y = 410;
-export const SCALE = 0.8; // 30 GD units -> 24 px
-export const PLAYER_SCREEN_X = 96;
-export const PLAYER_SIZE = 30; // GD units
+export const FLOOR_Y = 398;
+export const SCALE = 1.2; // 30 GD units -> 36 px (12 blocks wide, tight classic GD zoom!)
+export const PLAYER_SCREEN_X = 84;
+export const PLAYER_SIZE = 30;
 
 const SPEED_X = 311.58;
 const CUBE_GRAV = -2820;
@@ -19,10 +18,10 @@ const SHIP_MIN_V = -380;
 const FIXED_DT = 1 / 60;
 const MAX_FRAME_DT = 0.1;
 const AUTO_CP_DIST = 1800;
-const JUMP_BUF_SEC = 0.12; // prevents stale phantom jumps
+const JUMP_BUF_SEC = 0.12;
 
 function adjustHex(hex, delta) {
-  if (!hex || hex.length !== 7) return '#2848b8';
+  if (!hex || hex.length !== 7) return '#2868ff';
   const r = Math.max(0, Math.min(255, parseInt(hex.slice(1, 3), 16) + delta));
   const g = Math.max(0, Math.min(255, parseInt(hex.slice(3, 5), 16) + delta));
   const b = Math.max(0, Math.min(255, parseInt(hex.slice(5, 7), 16) + delta));
@@ -34,16 +33,26 @@ function adjustHex(hex, delta) {
   );
 }
 
+// Brighten muted level-header colors into vibrant OLED Geometry Dash palette
+function boostColor(hex, isBg) {
+  if (hex === '#283eff') return isBg ? '#0066ff' : '#0038b8';
+  if (hex === '#0013c8') return '#0038b8';
+  return hex;
+}
+
 export function createState(levelIdx) {
   const lvl = LEVELS[levelIdx] || LEVELS[0];
+  const bg = boostColor(lvl.colors[1] || '#0066ff', true);
+  const g = boostColor(lvl.colors[2] || '#0038b8', false);
   return {
     levelIdx: levelIdx || 0,
     level: lvl,
     px: 0,
     py: 0,
     vy: 0,
+    camY: 0,
     onGround: true,
-    mode: 0, // 0 = cube, 1 = ship
+    mode: 0,
     shipCeil: 300,
     rotDeg: 0,
     hold: false,
@@ -59,7 +68,6 @@ export function createState(levelIdx) {
     checkpoints: [],
     lastAutoCpX: 0,
     acc: 0,
-    // Sliding-window cursors
     cSolid: 0,
     cDeco: 0,
     cPit: 0,
@@ -67,11 +75,10 @@ export function createState(levelIdx) {
     cPortal: 0,
     cCoin: 0,
     cColor: 0,
-    // Color zone cache
-    bgColor: lvl.colors[1] || '#283eff',
-    bgGridColor: adjustHex(lvl.colors[1] || '#283eff', 24),
-    groundColor: lvl.colors[2] || '#0013c8',
-    groundSeamColor: adjustHex(lvl.colors[2] || '#0013c8', 30),
+    bgColor: bg,
+    bgGridColor: adjustHex(bg, 24),
+    groundColor: g,
+    groundSeamColor: adjustHex(g, 32),
     colorDirty: true,
     animTime: 0,
   };
@@ -111,13 +118,13 @@ export function seekCursors(st, minX) {
 
 function applyColorZone(st, zi) {
   const cols = st.level.colors;
-  const bg = cols[zi + 1] || '#283eff';
-  const g = cols[zi + 2] || '#0013c8';
+  const bg = boostColor(cols[zi + 1] || '#0066ff', true);
+  const g = boostColor(cols[zi + 2] || '#0038b8', false);
   if (bg !== st.bgColor || g !== st.groundColor) {
     st.bgColor = bg;
     st.bgGridColor = adjustHex(bg, 24);
     st.groundColor = g;
-    st.groundSeamColor = adjustHex(g, 30);
+    st.groundSeamColor = adjustHex(g, 32);
     st.colorDirty = true;
   }
 }
@@ -142,10 +149,12 @@ export function resetRun(st, keepPracticeCps) {
     st.runCoins[1] = cp.coins[1];
     st.runCoins[2] = cp.coins[2];
     st.lastAutoCpX = cp.px;
+    st.camY = Math.max(0, Math.min(200, cp.py - 165));
   } else {
     st.px = 0;
     st.py = 0;
     st.vy = 0;
+    st.camY = 0;
     st.mode = 0;
     st.shipCeil = 300;
     st.rotDeg = 0;
@@ -245,6 +254,10 @@ function stepFixed(st, dt) {
     if (st.vy > 0) st.vy = 0;
   }
 
+  // Smooth vertical camera follow when jumping high or flying in Coin 3 corridor
+  const targetCamY = Math.max(0, Math.min(200, st.py - 155));
+  st.camY += (targetCamY - st.camY) * Math.min(1, dt * 8);
+
   const camLeft = st.px - PLAYER_SCREEN_X / SCALE - 60;
   while (st.cSolid < lvl.solids.length && lvl.solids[st.cSolid] + lvl.solids[st.cSolid + 2] < camLeft) st.cSolid += 5;
   while (st.cDeco < lvl.deco.length && lvl.deco[st.cDeco] + lvl.deco[st.cDeco + 2] < camLeft) st.cDeco += 4;
@@ -258,7 +271,6 @@ function stepFixed(st, dt) {
   const pB = st.py;
   const pT = st.py + PLAYER_SIZE;
 
-  // 1. Portals
   const portals = lvl.portals;
   for (let i = st.cPortal; i < portals.length; i += 4) {
     const ptX = portals[i];
@@ -285,7 +297,6 @@ function stepFixed(st, dt) {
     }
   }
 
-  // 2. Solid blocks
   const solids = lvl.solids;
   for (let i = st.cSolid; i < solids.length; i += 5) {
     const bx = solids[i];
@@ -321,13 +332,11 @@ function stepFixed(st, dt) {
     }
   }
 
-  // 3. Shrunken hazard hitbox
   const hL = st.px + 6;
   const hR = st.px + PLAYER_SIZE - 6;
   const hB = st.py + 5;
   const hT = st.py + PLAYER_SIZE - 5;
 
-  // 4. Pit spike strips
   const pits = lvl.pits;
   for (let i = st.cPit; i < pits.length; i += 5) {
     const px0 = pits[i];
@@ -342,14 +351,12 @@ function stepFixed(st, dt) {
     }
   }
 
-  // 5. Clustered spikes (exact per-spike shrunken GD hitboxes!)
   const spikes = lvl.spikes;
   for (let i = st.cSpike; i < spikes.length; i += 5) {
     const baseX = spikes[i];
     if (baseX - 12 > hR) break;
     const count = spikes[i + 4];
-    const endX = baseX + (count - 1) * 30;
-    if (endX + 12 < hL) continue;
+    if (baseX + (count - 1) * 30 + 12 < hL) continue;
 
     const sy = spikes[i + 1];
     const kind = spikes[i + 2];
@@ -383,7 +390,6 @@ function stepFixed(st, dt) {
     }
   }
 
-  // 6. Secret coins
   const coins = lvl.coins;
   for (let i = st.cCoin; i < coins.length; i += 3) {
     const cx = coins[i];
@@ -396,7 +402,6 @@ function stepFixed(st, dt) {
     }
   }
 
-  // 7. Cube spin
   if (st.mode === 0) {
     if (st.onGround) {
       st.rotDeg = (Math.round(st.rotDeg / 90) * 90) % 360;
@@ -405,14 +410,12 @@ function stepFixed(st, dt) {
     }
   }
 
-  // 8. Practice auto-checkpoint
   if (st.practice && st.autoCp && st.px - st.lastAutoCpX >= AUTO_CP_DIST) {
     if (st.onGround || (st.mode === 1 && Math.abs(st.vy) < 180)) {
       addCheckpoint(st);
     }
   }
 
-  // 9. Victory
   if (st.px >= lvl.finishX) {
     st.won = true;
     st.px = lvl.finishX;

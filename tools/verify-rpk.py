@@ -135,8 +135,8 @@ def main():
             rgba_map["logo.png"]
             + rgba_map["cube_classic_0.png"]
             + rgba_map["skin_preview_classic.png"]
-            + rgba_map["ui_play.png"]
-            + rgba_map["ui_gear.png"]
+            + rgba_map["ui_play_lg.png"]
+            + rgba_map["ui_gear_lg.png"]
         )
         if menu_rgba > 390_000:
             fail(f"Menu screen combined RGBA {menu_rgba:,}B exceeds 390,000B")

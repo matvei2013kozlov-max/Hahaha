@@ -1,51 +1,59 @@
 <template>
   <stack class="root">
-    <!-- ==================== MAIN MENU (Sharp native GD geometric sky!) ==================== -->
+    <!-- ==================== AUTHENTIC GEOMETRY DASH MAIN MENU (432x514) ==================== -->
     <stack if="{{screen === 'menu'}}" class="full menu-sky">
-      <!-- Crisp layered GD geometric square tiles (0 KB bitmap RAM, razor sharp at 432x514!) -->
-      <div class="m-tile" style="left: 14px; top: 14px;"></div>
-      <div class="m-tile" style="left: 158px; top: 14px;"></div>
-      <div class="m-tile" style="left: 302px; top: 14px;"></div>
-      <div class="m-tile-alt" style="left: 86px; top: 130px;"></div>
-      <div class="m-tile-alt" style="left: 230px; top: 130px;"></div>
-      <div class="m-tile" style="left: 14px; top: 248px;"></div>
-      <div class="m-tile" style="left: 158px; top: 248px;"></div>
-      <div class="m-tile" style="left: 302px; top: 248px;"></div>
-      <!-- Deep horizon ground strip -->
-      <div class="menu-ground"></div>
-      <div class="menu-horizon"></div>
-      <!-- Subtle ground blocks -->
-      <div class="mg-blk" style="left: 16px;"></div>
-      <div class="mg-blk" style="left: 120px;"></div>
-      <div class="mg-blk" style="left: 224px;"></div>
-      <div class="mg-blk" style="left: 328px;"></div>
+      <!-- Classic GD geometric background square tiles -->
+      <div class="m-tile" style="left: 10px; top: 18px;"></div>
+      <div class="m-tile" style="left: 158px; top: 18px;"></div>
+      <div class="m-tile" style="left: 306px; top: 18px;"></div>
+      <div class="m-tile-alt" style="left: 84px; top: 138px;"></div>
+      <div class="m-tile-alt" style="left: 232px; top: 138px;"></div>
+      <div class="m-tile" style="left: 10px; top: 262px;"></div>
+      <div class="m-tile" style="left: 158px; top: 262px;"></div>
+      <div class="m-tile" style="left: 306px; top: 262px;"></div>
 
-      <!-- Animated hero cube -->
+      <!-- Classic GD scrolling floor & white horizon line -->
+      <div class="menu-ground"></div>
+      <div class="mg-blk" style="left: 14px;"></div>
+      <div class="mg-blk" style="left: 122px;"></div>
+      <div class="mg-blk" style="left: 230px;"></div>
+      <div class="mg-blk" style="left: 338px;"></div>
+      <div class="menu-horizon"></div>
+
+      <!-- Live jumping hero cube (1:1 native 52x52 sprite, zero scaling) -->
       <image class="menu-cube" style="left: {{menuCubeX}}px; top: {{menuCubeY}}px;" src="{{menuCubeSrc}}"></image>
 
-      <!-- Glossy Logo -->
+      <!-- Top safe-area status pill -->
+      <div class="menu-pill">
+        <text class="menu-pill-txt">BEST {{stereoBest}}%  •  {{fps}} FPS</text>
+      </div>
+
+      <!-- Iconic GD green-to-gold 3D extruded title logo (1:1 native 360x88) -->
       <image class="logo-img" src="/common/img/logo.png"></image>
-      <text class="subtitle">REDMI WATCH 5 / 6</text>
 
-      <!-- Big Play Button with real Play icon -->
-      <div class="btn-play" onclick="goLevels">
-        <image class="btn-play-ic" src="/common/img/ui_play.png"></image>
-        <text class="btn-play-txt">PLAY</text>
+      <!-- Authentic GD horizontal 3-button arcade cluster: Icon Kit | PLAY | Settings -->
+      <div class="gd-btn-side gd-btn-gold" style="left: 44px; top: 194px;" onclick="goIcons">
+        <div class="gd-gloss-sm" style="background-color: #ffe45e;"></div>
+        <image class="gd-ic-skin" src="{{activeSkinPreview}}"></image>
       </div>
 
-      <!-- Secondary Row: Icons & Settings -->
-      <div class="menu-row">
-        <div class="btn-sec btn-icons" onclick="goIcons">
-          <image class="btn-mini-icon" src="{{activeSkinPreview}}"></image>
-          <text class="btn-sec-txt">ICONS</text>
-        </div>
-        <div class="btn-sec btn-settings" onclick="goSettings">
-          <image class="btn-gear-ic" src="/common/img/ui_gear.png"></image>
-          <text class="btn-sec-txt">{{fps}} FPS</text>
-        </div>
+      <div class="gd-btn-play" style="left: 152px; top: 174px;" onclick="goLevels">
+        <div class="gd-gloss-lg"></div>
+        <image class="gd-ic-play" src="/common/img/ui_play_lg.png"></image>
       </div>
 
-      <text class="menu-foot">Stereo Madness • Best {{stereoBest}}%</text>
+      <div class="gd-btn-side gd-btn-cyan" style="left: 300px; top: 194px;" onclick="goSettings">
+        <div class="gd-gloss-sm" style="background-color: #5ee0ff;"></div>
+        <image class="gd-ic-gear" src="/common/img/ui_gear_lg.png"></image>
+      </div>
+
+      <!-- Clean micro labels directly under arcade buttons (clear of jumping cube runway) -->
+      <text class="gd-lbl" style="left: 38px; top: 290px; width: 100px;">ICONS</text>
+      <text class="gd-lbl-play" style="left: 152px; top: 308px; width: 128px;">PLAY</text>
+      <text class="gd-lbl" style="left: 294px; top: 290px; width: 100px;">FPS: {{fps}}</text>
+
+      <!-- Safe-area ground footer -->
+      <text class="menu-foot">Stereo Madness • v3.0</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -54,7 +62,7 @@
         <div class="btn-back" onclick="goMenu">
           <image class="ic-back" src="/common/img/ui_back.png"></image>
         </div>
-        <text class="bar-title">SELECT LEVEL</text>
+        <text class="bar-title">LEVELS</text>
         <div class="bar-spacer"></div>
       </div>
 
@@ -63,7 +71,7 @@
         <div class="lvl-head">
           <div class="lvl-title-col">
             <text class="lvl-name">{{lvl0Name}}</text>
-            <text class="lvl-diff">EASY 1★  •  RobTop</text>
+            <text class="lvl-diff">EASY 1★  •  Stereo Madness</text>
           </div>
           <div class="coin-row">
             <image class="coin-slot" src="{{lvl0Coin0}}"></image>
@@ -156,23 +164,23 @@
       </div>
 
       <div class="skin-grid">
-        <div class="skin-tile" style="border-color: {{skinIdx === 0 ? '#ffd800' : '#3355aa'}};" onclick="pickSkin0">
+        <div class="skin-tile" style="border-color: {{skinIdx === 0 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin0">
           <image class="skin-img" src="/common/img/skin_preview_classic.png"></image>
           <text class="skin-lbl">Classic</text>
         </div>
-        <div class="skin-tile" style="border-color: {{skinIdx === 1 ? '#ffd800' : '#3355aa'}};" onclick="pickSkin1">
+        <div class="skin-tile" style="border-color: {{skinIdx === 1 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin1">
           <image class="skin-img" src="/common/img/skin_preview_neon.png"></image>
           <text class="skin-lbl">Neon</text>
         </div>
-        <div class="skin-tile" style="border-color: {{skinIdx === 2 ? '#ffd800' : '#3355aa'}};" onclick="pickSkin2">
+        <div class="skin-tile" style="border-color: {{skinIdx === 2 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin2">
           <image class="skin-img" src="/common/img/skin_preview_fire.png"></image>
           <text class="skin-lbl">Fire</text>
         </div>
-        <div class="skin-tile" style="border-color: {{skinIdx === 3 ? '#ffd800' : '#3355aa'}};" onclick="pickSkin3">
+        <div class="skin-tile" style="border-color: {{skinIdx === 3 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin3">
           <image class="skin-img" src="/common/img/skin_preview_ice.png"></image>
           <text class="skin-lbl">Ice</text>
         </div>
-        <div class="skin-tile" style="border-color: {{skinIdx === 4 ? '#ffd800' : '#3355aa'}};" onclick="pickSkin4">
+        <div class="skin-tile" style="border-color: {{skinIdx === 4 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin4">
           <image class="skin-img" src="/common/img/skin_preview_void.png"></image>
           <text class="skin-lbl">Void</text>
         </div>
@@ -195,21 +203,21 @@
 
       <div class="set-card">
         <text class="set-title">FPS LIMIT</text>
-        <text class="set-sub">Lower = smoother touch • same dt physics</text>
+        <text class="set-sub">Same dt physics at every FPS</text>
         <div class="fps-row">
-          <div class="fps-btn" style="background-color: {{fps === 10 ? '#28c746' : '#132458'}}; border-color: {{fps === 10 ? '#e4ffe8' : '#3f63b8'}};" onclick="setFps10">
+          <div class="fps-btn" style="background-color: {{fps === 10 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 10 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps10">
             <text class="fps-txt">10</text>
           </div>
-          <div class="fps-btn" style="background-color: {{fps === 15 ? '#28c746' : '#132458'}}; border-color: {{fps === 15 ? '#e4ffe8' : '#3f63b8'}};" onclick="setFps15">
+          <div class="fps-btn" style="background-color: {{fps === 15 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 15 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps15">
             <text class="fps-txt">15</text>
           </div>
-          <div class="fps-btn" style="background-color: {{fps === 20 ? '#28c746' : '#132458'}}; border-color: {{fps === 20 ? '#e4ffe8' : '#3f63b8'}};" onclick="setFps20">
+          <div class="fps-btn" style="background-color: {{fps === 20 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 20 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps20">
             <text class="fps-txt">20</text>
           </div>
-          <div class="fps-btn" style="background-color: {{fps === 25 ? '#28c746' : '#132458'}}; border-color: {{fps === 25 ? '#e4ffe8' : '#3f63b8'}};" onclick="setFps25">
+          <div class="fps-btn" style="background-color: {{fps === 25 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 25 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps25">
             <text class="fps-txt">25</text>
           </div>
-          <div class="fps-btn" style="background-color: {{fps === 30 ? '#28c746' : '#132458'}}; border-color: {{fps === 30 ? '#e4ffe8' : '#3f63b8'}};" onclick="setFps30">
+          <div class="fps-btn" style="background-color: {{fps === 30 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 30 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps30">
             <text class="fps-txt">30</text>
           </div>
         </div>
@@ -220,7 +228,7 @@
           <text class="set-title-sm">AUTO CHECKPOINT</text>
           <text class="set-sub">Auto-save in Practice Mode</text>
         </div>
-        <div class="pill" style="background-color: {{autoCp ? '#28c746' : '#3a4668'}};">
+        <div class="pill" style="background-color: {{autoCp ? '#38d820' : '#3a4668'}};">
           <text class="pill-txt">{{autoCp ? 'ON' : 'OFF'}}</text>
         </div>
       </div>
@@ -228,9 +236,9 @@
       <div class="set-row" onclick="toggleShowFps">
         <div class="set-row-l">
           <text class="set-title-sm">SHOW LIVE FPS</text>
-          <text class="set-sub">Show FPS counter in game HUD</text>
+          <text class="set-sub">Yellow FPS counter in top HUD</text>
         </div>
-        <div class="pill" style="background-color: {{showFps ? '#28c746' : '#3a4668'}};">
+        <div class="pill" style="background-color: {{showFps ? '#38d820' : '#3a4668'}};">
           <text class="pill-txt">{{showFps ? 'ON' : 'OFF'}}</text>
         </div>
       </div>
@@ -239,62 +247,106 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot">Watch Dash v2.0 • 432×514</text>
+      <text class="set-foot">Watch Dash v3.0 • 432×514</text>
     </div>
 
-    <!-- ==================== GAMEPLAY (Ultra-light pooled LVGL renderer!) ==================== -->
+    <!-- ==================== GAMEPLAY (Flat unrolled 1:1 LVGL renderer — ZERO for-loop proxy overhead!) ==================== -->
     <stack if="{{screen === 'game'}}" class="full">
-      <!-- Dynamic Sky Background -->
+      <!-- Vibrant GD Electric Blue Sky -->
       <div class="sky" style="background-color: {{bgColor}};"></div>
 
-      <!-- Minimal background grid: ONLY 2 static H + 2 scrolling V (down from 14 moving bars!) -->
+      <!-- Minimal Parallax Grid: 2 static H + 2 scrolling V -->
       <div class="grid-h" style="top: 132px; background-color: {{bgGridColor}};"></div>
-      <div class="grid-h" style="top: 274px; background-color: {{bgGridColor}};"></div>
-      <div class="grid-v" for="{{gridV}}" tid="id" style="left: {{$item.x}}px; background-color: {{bgGridColor}};"></div>
+      <div class="grid-h" style="top: 266px; background-color: {{bgGridColor}};"></div>
+      <div class="grid-v" style="left: {{g0x}}px; background-color: {{bgGridColor}};"></div>
+      <div class="grid-v" style="left: {{g1x}}px; background-color: {{bgGridColor}};"></div>
 
-      <!-- Non-solid interior deco chunks (pool 8, zeroed w/h when inactive!) -->
-      <div class="deco-box" for="{{decoPool}}" tid="id" style="left: {{$item.x}}px; top: {{$item.y}}px; width: {{$item.w}}px; height: {{$item.h}}px;"></div>
+      <!-- Deco Interior Chunks (10 flat slots, clipped to [0,432]) -->
+      <div class="deco-box" style="left: {{d0x}}px; top: {{d0y}}px; width: {{d0w}}px; height: {{d0h}}px;"></div>
+      <div class="deco-box" style="left: {{d1x}}px; top: {{d1y}}px; width: {{d1w}}px; height: {{d1h}}px;"></div>
+      <div class="deco-box" style="left: {{d2x}}px; top: {{d2y}}px; width: {{d2w}}px; height: {{d2h}}px;"></div>
+      <div class="deco-box" style="left: {{d3x}}px; top: {{d3y}}px; width: {{d3w}}px; height: {{d3h}}px;"></div>
+      <div class="deco-box" style="left: {{d4x}}px; top: {{d4y}}px; width: {{d4w}}px; height: {{d4h}}px;"></div>
+      <div class="deco-box" style="left: {{d5x}}px; top: {{d5y}}px; width: {{d5w}}px; height: {{d5h}}px;"></div>
+      <div class="deco-box" style="left: {{d6x}}px; top: {{d6y}}px; width: {{d6w}}px; height: {{d6h}}px;"></div>
+      <div class="deco-box" style="left: {{d7x}}px; top: {{d7y}}px; width: {{d7w}}px; height: {{d7h}}px;"></div>
+      <div class="deco-box" style="left: {{d8x}}px; top: {{d8y}}px; width: {{d8w}}px; height: {{d8h}}px;"></div>
+      <div class="deco-box" style="left: {{d9x}}px; top: {{d9y}}px; width: {{d9w}}px; height: {{d9h}}px;"></div>
 
-      <!-- Solid chunked platforms & half-slabs (pool 20, zeroed w/h = ZERO ghost blocks!) -->
-      <div class="solid-box" for="{{solidPool}}" tid="id" style="left: {{$item.x}}px; top: {{$item.y}}px; width: {{$item.w}}px; height: {{$item.h}}px; background-color: {{$item.bg}}; border-color: {{$item.bc}};"></div>
+      <!-- Solid Beveled GD Platforms & Slabs (15 flat slots, clipped to [0,432]) -->
+      <div class="solid-box" style="left: {{s0x}}px; top: {{s0y}}px; width: {{s0w}}px; height: {{s0h}}px; background-color: {{s0bg}}; border-color: {{s0bc}};"></div>
+      <div class="solid-box" style="left: {{s1x}}px; top: {{s1y}}px; width: {{s1w}}px; height: {{s1h}}px; background-color: {{s1bg}}; border-color: {{s1bc}};"></div>
+      <div class="solid-box" style="left: {{s2x}}px; top: {{s2y}}px; width: {{s2w}}px; height: {{s2h}}px; background-color: {{s2bg}}; border-color: {{s2bc}};"></div>
+      <div class="solid-box" style="left: {{s3x}}px; top: {{s3y}}px; width: {{s3w}}px; height: {{s3h}}px; background-color: {{s3bg}}; border-color: {{s3bc}};"></div>
+      <div class="solid-box" style="left: {{s4x}}px; top: {{s4y}}px; width: {{s4w}}px; height: {{s4h}}px; background-color: {{s4bg}}; border-color: {{s4bc}};"></div>
+      <div class="solid-box" style="left: {{s5x}}px; top: {{s5y}}px; width: {{s5w}}px; height: {{s5h}}px; background-color: {{s5bg}}; border-color: {{s5bc}};"></div>
+      <div class="solid-box" style="left: {{s6x}}px; top: {{s6y}}px; width: {{s6w}}px; height: {{s6h}}px; background-color: {{s6bg}}; border-color: {{s6bc}};"></div>
+      <div class="solid-box" style="left: {{s7x}}px; top: {{s7y}}px; width: {{s7w}}px; height: {{s7h}}px; background-color: {{s7bg}}; border-color: {{s7bc}};"></div>
+      <div class="solid-box" style="left: {{s8x}}px; top: {{s8y}}px; width: {{s8w}}px; height: {{s8h}}px; background-color: {{s8bg}}; border-color: {{s8bc}};"></div>
+      <div class="solid-box" style="left: {{s9x}}px; top: {{s9y}}px; width: {{s9w}}px; height: {{s9h}}px; background-color: {{s9bg}}; border-color: {{s9bc}};"></div>
+      <div class="solid-box" style="left: {{s10x}}px; top: {{s10y}}px; width: {{s10w}}px; height: {{s10h}}px; background-color: {{s10bg}}; border-color: {{s10bc}};"></div>
+      <div class="solid-box" style="left: {{s11x}}px; top: {{s11y}}px; width: {{s11w}}px; height: {{s11h}}px; background-color: {{s11bg}}; border-color: {{s11bc}};"></div>
+      <div class="solid-box" style="left: {{s12x}}px; top: {{s12y}}px; width: {{s12w}}px; height: {{s12h}}px; background-color: {{s12bg}}; border-color: {{s12bc}};"></div>
+      <div class="solid-box" style="left: {{s13x}}px; top: {{s13y}}px; width: {{s13w}}px; height: {{s13h}}px; background-color: {{s13bg}}; border-color: {{s13bc}};"></div>
+      <div class="solid-box" style="left: {{s14x}}px; top: {{s14y}}px; width: {{s14w}}px; height: {{s14h}}px; background-color: {{s14bg}}; border-color: {{s14bc}};"></div>
 
-      <!-- Crisp sawtooth pit hazard sprites (pool 6, down from plain pink bars!) -->
-      <image class="pit-img" for="{{pitPool}}" tid="id" style="left: {{$item.x}}px; top: {{$item.y}}px; width: {{$item.w}}px; height: {{$item.h}}px;" src="{{$item.src}}"></image>
+      <!-- 1:1 Native Sawtooth Pit Tiles (10 flat slots, ZERO CPU stretching!) -->
+      <image class="sprite" style="left: {{p0x}}px; top: {{p0y}}px; width: {{p0w}}px; height: {{p0h}}px;" src="{{p0src}}"></image>
+      <image class="sprite" style="left: {{p1x}}px; top: {{p1y}}px; width: {{p1w}}px; height: {{p1h}}px;" src="{{p1src}}"></image>
+      <image class="sprite" style="left: {{p2x}}px; top: {{p2y}}px; width: {{p2w}}px; height: {{p2h}}px;" src="{{p2src}}"></image>
+      <image class="sprite" style="left: {{p3x}}px; top: {{p3y}}px; width: {{p3w}}px; height: {{p3h}}px;" src="{{p3src}}"></image>
+      <image class="sprite" style="left: {{p4x}}px; top: {{p4y}}px; width: {{p4w}}px; height: {{p4h}}px;" src="{{p4src}}"></image>
+      <image class="sprite" style="left: {{p5x}}px; top: {{p5y}}px; width: {{p5w}}px; height: {{p5h}}px;" src="{{p5src}}"></image>
+      <image class="sprite" style="left: {{p6x}}px; top: {{p6y}}px; width: {{p6w}}px; height: {{p6h}}px;" src="{{p6src}}"></image>
+      <image class="sprite" style="left: {{p7x}}px; top: {{p7y}}px; width: {{p7w}}px; height: {{p7h}}px;" src="{{p7src}}"></image>
+      <image class="sprite" style="left: {{p8x}}px; top: {{p8y}}px; width: {{p8w}}px; height: {{p8h}}px;" src="{{p8src}}"></image>
+      <image class="sprite" style="left: {{p9x}}px; top: {{p9y}}px; width: {{p9w}}px; height: {{p9h}}px;" src="{{p9src}}"></image>
 
-      <!-- Clustered GD spike sprites (pool 12, down from 30 -> 60% fewer LVGL image widgets!) -->
-      <image class="spike-img" for="{{spikePool}}" tid="id" style="left: {{$item.x}}px; top: {{$item.y}}px; width: {{$item.w}}px; height: {{$item.h}}px;" src="{{$item.src}}"></image>
+      <!-- 1:1 Native Clustered Spikes (10 flat slots, ZERO CPU scaling!) -->
+      <image class="sprite" style="left: {{sp0x}}px; top: {{sp0y}}px; width: {{sp0w}}px; height: {{sp0h}}px;" src="{{sp0src}}"></image>
+      <image class="sprite" style="left: {{sp1x}}px; top: {{sp1y}}px; width: {{sp1w}}px; height: {{sp1h}}px;" src="{{sp1src}}"></image>
+      <image class="sprite" style="left: {{sp2x}}px; top: {{sp2y}}px; width: {{sp2w}}px; height: {{sp2h}}px;" src="{{sp2src}}"></image>
+      <image class="sprite" style="left: {{sp3x}}px; top: {{sp3y}}px; width: {{sp3w}}px; height: {{sp3h}}px;" src="{{sp3src}}"></image>
+      <image class="sprite" style="left: {{sp4x}}px; top: {{sp4y}}px; width: {{sp4w}}px; height: {{sp4h}}px;" src="{{sp4src}}"></image>
+      <image class="sprite" style="left: {{sp5x}}px; top: {{sp5y}}px; width: {{sp5w}}px; height: {{sp5h}}px;" src="{{sp5src}}"></image>
+      <image class="sprite" style="left: {{sp6x}}px; top: {{sp6y}}px; width: {{sp6w}}px; height: {{sp6h}}px;" src="{{sp6src}}"></image>
+      <image class="sprite" style="left: {{sp7x}}px; top: {{sp7y}}px; width: {{sp7w}}px; height: {{sp7h}}px;" src="{{sp7src}}"></image>
+      <image class="sprite" style="left: {{sp8x}}px; top: {{sp8y}}px; width: {{sp8w}}px; height: {{sp8h}}px;" src="{{sp8src}}"></image>
+      <image class="sprite" style="left: {{sp9x}}px; top: {{sp9y}}px; width: {{sp9w}}px; height: {{sp9h}}px;" src="{{sp9src}}"></image>
 
-      <!-- Portals (pool 2) -->
-      <image class="portal-img" for="{{portalPool}}" tid="id" style="left: {{$item.x}}px; top: {{$item.y}}px; width: {{$item.w}}px; height: {{$item.h}}px;" src="{{$item.src}}"></image>
+      <!-- 1:1 Native Portals (2 flat slots) -->
+      <image class="sprite" style="left: {{pt0x}}px; top: {{pt0y}}px; width: {{pt0w}}px; height: {{pt0h}}px;" src="{{pt0src}}"></image>
+      <image class="sprite" style="left: {{pt1x}}px; top: {{pt1y}}px; width: {{pt1w}}px; height: {{pt1h}}px;" src="{{pt1src}}"></image>
 
-      <!-- Secret coins (pool 2) -->
-      <image class="coin-img" for="{{coinPool}}" tid="id" style="left: {{$item.x}}px; top: {{$item.y}}px; width: {{$item.w}}px; height: {{$item.h}}px;" src="{{$item.src}}"></image>
+      <!-- 1:1 Native Secret Coins (2 flat slots) -->
+      <image class="sprite" style="left: {{c0x}}px; top: {{c0y}}px; width: {{c0w}}px; height: {{c0h}}px;" src="{{c0src}}"></image>
+      <image class="sprite" style="left: {{c1x}}px; top: {{c1y}}px; width: {{c1w}}px; height: {{c1h}}px;" src="{{c1src}}"></image>
 
-      <!-- Checkpoint marker -->
+      <!-- Checkpoint Marker -->
       <div class="cp-mark" style="left: {{cpMarkX}}px; top: {{cpMarkY}}px;"></div>
 
-      <!-- Finish gate (uniform border + bright inner stripe) -->
+      <!-- Finish Gate -->
       <div class="finish-gate" style="left: {{finishX}}px;"></div>
       <div class="finish-core" style="left: {{finishCoreX}}px;"></div>
 
-      <!-- Player Sprite (pre-rotated PNGs, NO CSS transform) -->
-      <image class="player-img" style="left: {{playerX}}px; top: {{playerY}}px; width: {{playerW}}px; height: {{playerH}}px;" src="{{playerSrc}}"></image>
+      <!-- 1:1 Native Player Sprite (Cube 52x52 / Ship 54x42, NO transform: rotate) -->
+      <image class="sprite" style="left: {{playerX}}px; top: {{playerY}}px; width: {{playerW}}px; height: {{playerH}}px;" src="{{playerSrc}}"></image>
 
-      <!-- Death burst indicator -->
+      <!-- Death Burst -->
       <div class="burst-box" style="left: {{burstX}}px; top: {{burstY}}px; width: {{burstS}}px; height: {{burstS}}px; background-color: {{burstCol}};"></div>
 
-      <!-- Ground Strip (y=410..514, ONLY 3 scrolling seams!) -->
-      <div class="ground" style="background-color: {{groundColor}};"></div>
-      <div class="ground-seam" for="{{groundSeams}}" tid="id" style="left: {{$item.x}}px; background-color: {{groundSeamColor}};"></div>
-      <div class="ground-line"></div>
+      <!-- Dynamic Camera Ground Strip (only 2 seams!) -->
+      <div class="ground" style="top: {{groundY}}px; background-color: {{groundColor}};"></div>
+      <div class="ground-seam" style="left: {{gs0x}}px; top: {{groundSeamY}}px; background-color: {{groundSeamColor}};"></div>
+      <div class="ground-seam" style="left: {{gs1x}}px; top: {{groundSeamY}}px; background-color: {{groundSeamColor}};"></div>
+      <div class="ground-line" style="top: {{groundLineY}}px;"></div>
 
-      <!-- Full-playfield Touch Overlay (separate sibling from HUD & Practice buttons) -->
-      <div class="touch-zone" ontouchstart="onTapDown" ontouchend="onTapUp" ontouchcancel="onTapUp"></div>
+      <!-- Separate Playfield Touch Zone (does not overlap Top HUD or Practice Bar) -->
+      <div class="touch-zone" style="height: {{touchH}}px;" ontouchstart="onTapDown" ontouchend="onTapUp" ontouchcancel="onTapUp"></div>
 
-      <!-- Ground Info / Practice Controls -->
+      <!-- Safe-Area Ground Info / Practice Controls -->
       <div if="{{!practice}}" class="ground-info" ontouchstart="onTapDown" ontouchend="onTapUp" ontouchcancel="onTapUp">
-        <text class="attempt-txt">ATTEMPT {{attempts}}</text>
-        <text class="hint-txt">{{modeLabel === 'SHIP' ? 'HOLD TO FLY' : 'TAP / HOLD TO JUMP'}}</text>
+        <text class="attempt-txt">ATTEMPT {{attempts}}  •  {{modeLabel}}</text>
       </div>
       <div if="{{practice}}" class="cp-bar">
         <div class="btn-cp-add" onclick="onAddCp">
@@ -309,22 +361,19 @@
         </div>
       </div>
 
-      <!-- Top HUD Bar -->
+      <!-- Safe-Area Top HUD (inset 44px horizontally, 14px down -> 100% clear of rounded corners!) -->
       <div class="hud">
-        <div class="hud-left">
-          <text class="hud-badge">{{hudLeftText}}</text>
+        <div class="hud-track">
+          <div class="hud-fill" style="width: {{hudFillW}}px; background-color: {{practice ? '#00e5ff' : '#44ff33'}};"></div>
         </div>
-        <div class="hud-bar-wrap">
-          <div class="hud-track">
-            <div class="hud-fill" style="width: {{hudFillW}}px; background-color: {{practice ? '#00e5ff' : '#38f052'}};"></div>
-          </div>
-          <text class="hud-pct">{{pct}}%</text>
+        <text class="hud-pct">{{pct}}%</text>
+        <div class="hud-fps">
+          <text class="hud-fps-txt">{{hudTag}}</text>
         </div>
         <div class="btn-pause" onclick="onPause">
           <image class="ic-pause" src="/common/img/ui_pause.png"></image>
         </div>
       </div>
-      <div class="hud-sep"></div>
 
       <!-- Pause Overlay -->
       <div if="{{paused}}" class="overlay-card">
@@ -382,7 +431,7 @@
 .root {
   width: 432px;
   height: 514px;
-  background-color: #0b1a4a;
+  background-color: #0038b8;
 }
 
 .full {
@@ -392,189 +441,201 @@
 }
 
 .panel-bg {
-  background-color: #0d2268;
+  background-color: #0042c4;
   align-items: center;
-  padding-top: 10px;
+  padding-top: 20px;
 }
 
-/* Main Menu (pure crisp native tiles, 0 KB blurry bitmap!) */
+/* ==================== AUTHENTIC GD MAIN MENU ==================== */
 .menu-sky {
-  background-color: #1344c7;
+  background-color: #0066ff;
 }
 
 .m-tile {
   position: absolute;
-  width: 112px;
-  height: 112px;
-  background-color: #1b52de;
+  width: 114px;
+  height: 114px;
+  background-color: #0c72ff;
   border-width: 2px;
   border-style: solid;
-  border-color: #2f6bff;
-  border-radius: 6px;
+  border-color: #298cff;
 }
 
 .m-tile-alt {
   position: absolute;
-  width: 112px;
-  height: 104px;
-  background-color: #0e38ab;
+  width: 114px;
+  height: 108px;
+  background-color: #0054db;
   border-width: 2px;
   border-style: solid;
-  border-color: #2558d6;
-  border-radius: 6px;
+  border-color: #1a6ef2;
 }
 
 .menu-ground {
   position: absolute;
   left: 0px;
-  top: 412px;
+  top: 398px;
   width: 432px;
-  height: 102px;
-  background-color: #081a66;
+  height: 116px;
+  background-color: #0034ad;
+}
+
+.mg-blk {
+  position: absolute;
+  top: 412px;
+  width: 82px;
+  height: 82px;
+  background-color: #0042cf;
+  border-width: 2px;
+  border-style: solid;
+  border-color: #2468f0;
 }
 
 .menu-horizon {
   position: absolute;
   left: 0px;
-  top: 410px;
+  top: 396px;
   width: 432px;
-  height: 3px;
-  background-color: #e8f8ff;
-}
-
-.mg-blk {
-  position: absolute;
-  top: 424px;
-  width: 84px;
-  height: 76px;
-  background-color: #0d2782;
-  border-width: 2px;
-  border-style: solid;
-  border-color: #2456c9;
-  border-radius: 6px;
+  height: 4px;
+  background-color: #ffffff;
 }
 
 .menu-cube {
   position: absolute;
-  width: 34px;
-  height: 34px;
-  object-fit: contain;
+  width: 52px;
+  height: 52px;
+}
+
+.menu-pill {
+  position: absolute;
+  left: 96px;
+  top: 16px;
+  width: 240px;
+  height: 28px;
+  background-color: #00369e;
+  border-width: 2px;
+  border-style: solid;
+  border-color: #5cc4ff;
+  border-radius: 14px;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-pill-txt {
+  font-size: 13px;
+  font-weight: bold;
+  color: #e8f8ff;
 }
 
 .logo-img {
   position: absolute;
-  left: 56px;
-  top: 40px;
-  width: 320px;
-  height: 64px;
-  object-fit: contain;
-}
-
-.subtitle {
-  position: absolute;
-  left: 0px;
-  top: 114px;
-  width: 432px;
-  text-align: center;
-  font-size: 16px;
-  font-weight: bold;
-  color: #a6eaff;
-}
-
-.btn-play {
-  position: absolute;
-  left: 96px;
-  top: 184px;
-  width: 240px;
-  height: 82px;
-  background-color: #27d43b;
-  border-width: 4px;
-  border-style: solid;
-  border-color: #ffffff;
-  border-radius: 18px;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-}
-
-.btn-play-ic {
-  width: 34px;
-  height: 34px;
-  margin-right: 10px;
-  object-fit: contain;
-}
-
-.btn-play-txt {
-  font-size: 34px;
-  font-weight: bold;
-  color: #ffffff;
-}
-
-.menu-row {
-  position: absolute;
   left: 36px;
-  top: 292px;
+  top: 56px;
   width: 360px;
-  height: 76px;
-  flex-direction: row;
-  justify-content: space-between;
+  height: 88px;
 }
 
-.btn-sec {
-  width: 170px;
-  height: 72px;
-  border-width: 3px;
+.gd-btn-side {
+  position: absolute;
+  width: 88px;
+  height: 88px;
+  border-width: 5px;
   border-style: solid;
-  border-color: #d0eeff;
-  border-radius: 14px;
-  flex-direction: row;
+  border-color: #0b1018;
+  border-radius: 18px;
   align-items: center;
   justify-content: center;
+  flex-direction: column;
 }
 
-.btn-icons {
-  background-color: #f59300;
+.gd-btn-gold {
+  background-color: #ffb800;
 }
 
-.btn-settings {
-  background-color: #008fd4;
+.gd-btn-cyan {
+  background-color: #00aeff;
 }
 
-.btn-mini-icon {
-  width: 36px;
-  height: 36px;
-  margin-right: 8px;
-  object-fit: contain;
+.gd-btn-play {
+  position: absolute;
+  width: 128px;
+  height: 128px;
+  background-color: #46e818;
+  border-width: 6px;
+  border-style: solid;
+  border-color: #0b1018;
+  border-radius: 26px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
 }
 
-.btn-gear-ic {
-  width: 30px;
-  height: 30px;
-  margin-right: 8px;
-  object-fit: contain;
+.gd-gloss-sm {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  width: 62px;
+  height: 14px;
+  border-radius: 6px;
 }
 
-.btn-sec-txt {
-  font-size: 21px;
+.gd-gloss-lg {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  width: 92px;
+  height: 20px;
+  background-color: #9eff40;
+  border-radius: 9px;
+}
+
+.gd-ic-skin {
+  width: 56px;
+  height: 56px;
+}
+
+.gd-ic-play {
+  width: 64px;
+  height: 64px;
+  margin-left: 6px;
+}
+
+.gd-ic-gear {
+  width: 54px;
+  height: 54px;
+}
+
+.gd-lbl {
+  position: absolute;
+  text-align: center;
+  font-size: 14px;
   font-weight: bold;
   color: #ffffff;
+}
+
+.gd-lbl-play {
+  position: absolute;
+  text-align: center;
+  font-size: 17px;
+  font-weight: bold;
+  color: #e8ff66;
 }
 
 .menu-foot {
   position: absolute;
-  left: 0px;
-  top: 448px;
-  width: 432px;
+  left: 76px;
+  top: 438px;
+  width: 280px;
   text-align: center;
-  font-size: 18px;
+  font-size: 15px;
   font-weight: bold;
-  color: #d6ecff;
+  color: #cfe8ff;
 }
 
-/* Shared Top Header */
+/* ==================== SHARED SAFE-AREA HEADER ==================== */
 .top-bar {
-  width: 408px;
-  height: 50px;
+  width: 344px;
+  height: 46px;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
@@ -582,38 +643,37 @@
 }
 
 .btn-back {
-  width: 50px;
-  height: 44px;
-  background-color: #19388f;
-  border-width: 2px;
+  width: 48px;
+  height: 42px;
+  background-color: #0066ff;
+  border-width: 3px;
   border-style: solid;
-  border-color: #82bfff;
+  border-color: #0b1018;
   border-radius: 12px;
   align-items: center;
   justify-content: center;
 }
 
 .ic-back {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
+  width: 28px;
+  height: 28px;
 }
 
 .bar-title {
-  font-size: 23px;
+  font-size: 22px;
   font-weight: bold;
-  color: #ffd83b;
+  color: #ffe830;
 }
 
 .bar-spacer {
-  width: 50px;
-  height: 44px;
+  width: 48px;
+  height: 42px;
 }
 
-/* Level Select */
+/* ==================== LEVEL SELECT ==================== */
 .lvl-card {
-  width: 404px;
-  border-width: 3px;
+  width: 382px;
+  border-width: 4px;
   border-style: solid;
   border-radius: 16px;
   padding: 12px;
@@ -622,17 +682,17 @@
 }
 
 .card-main {
-  background-color: #163b9e;
-  border-color: #4cc9ff;
+  background-color: #0060ea;
+  border-color: #0b1018;
 }
 
 .card-test {
-  background-color: #1d2f6f;
-  border-color: #6b88d8;
+  background-color: #163b96;
+  border-color: #0b1018;
 }
 
 .lvl-head {
-  width: 374px;
+  width: 350px;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
@@ -644,26 +704,26 @@
 }
 
 .lvl-name {
-  font-size: 23px;
+  font-size: 22px;
   font-weight: bold;
   color: #ffffff;
 }
 
 .lvl-name-sm {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: bold;
-  color: #e4efff;
+  color: #e8f2ff;
 }
 
 .lvl-diff {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: bold;
-  color: #66f0ff;
+  color: #84ff4a;
 }
 
 .lvl-diff-sm {
-  font-size: 14px;
-  color: #b2ccff;
+  font-size: 13px;
+  color: #a6d4ff;
 }
 
 .coin-row {
@@ -672,14 +732,13 @@
 }
 
 .coin-slot {
-  width: 22px;
-  height: 22px;
-  margin-left: 5px;
-  object-fit: contain;
+  width: 24px;
+  height: 24px;
+  margin-left: 4px;
 }
 
 .prog-row {
-  width: 374px;
+  width: 350px;
   height: 22px;
   flex-direction: row;
   align-items: center;
@@ -688,37 +747,37 @@
 }
 
 .prog-lbl {
-  width: 82px;
-  font-size: 13px;
+  width: 78px;
+  font-size: 12px;
   font-weight: bold;
-  color: #d8eaff;
+  color: #e0f2ff;
 }
 
 .prog-track {
-  width: 224px;
+  width: 210px;
   height: 14px;
-  background-color: #08153d;
-  border-width: 1px;
+  background-color: #041540;
+  border-width: 2px;
   border-style: solid;
-  border-color: #5b88e0;
+  border-color: #0b1018;
   border-radius: 7px;
   flex-direction: row;
 }
 
 .prog-fill-n {
-  height: 12px;
-  background-color: #38f052;
-  border-radius: 6px;
+  height: 10px;
+  background-color: #46ff30;
+  border-radius: 5px;
 }
 
 .prog-fill-p {
-  height: 12px;
-  background-color: #00e5ff;
-  border-radius: 6px;
+  height: 10px;
+  background-color: #00e8ff;
+  border-radius: 5px;
 }
 
 .prog-pct {
-  width: 54px;
+  width: 50px;
   text-align: right;
   font-size: 14px;
   font-weight: bold;
@@ -726,7 +785,7 @@
 }
 
 .lvl-btns {
-  width: 374px;
+  width: 350px;
   height: 48px;
   flex-direction: row;
   justify-content: space-between;
@@ -734,81 +793,79 @@
 }
 
 .btn-go-n {
-  width: 180px;
+  width: 168px;
   height: 46px;
-  background-color: #26c942;
-  border-width: 2px;
+  background-color: #3ed818;
+  border-width: 3px;
   border-style: solid;
-  border-color: #e4ffe8;
+  border-color: #0b1018;
   border-radius: 12px;
   align-items: center;
   justify-content: center;
 }
 
 .btn-go-p {
-  width: 180px;
+  width: 168px;
   height: 46px;
-  background-color: #00a8d6;
-  border-width: 2px;
+  background-color: #00b0ea;
+  border-width: 3px;
   border-style: solid;
-  border-color: #d8f8ff;
+  border-color: #0b1018;
   border-radius: 12px;
   align-items: center;
   justify-content: center;
 }
 
 .btn-go-txt {
-  font-size: 19px;
+  font-size: 18px;
   font-weight: bold;
   color: #ffffff;
 }
 
-/* Icon Kit */
+/* ==================== ICON KIT ==================== */
 .icon-stage {
-  width: 380px;
-  height: 158px;
-  background-color: #132d7d;
-  border-width: 3px;
+  width: 356px;
+  height: 152px;
+  background-color: #005ce0;
+  border-width: 4px;
   border-style: solid;
-  border-color: #4cc9ff;
+  border-color: #0b1018;
   border-radius: 18px;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .icon-hero {
-  width: 72px;
-  height: 72px;
-  object-fit: contain;
-  margin-bottom: 8px;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 10px;
 }
 
 .icon-name {
   font-size: 24px;
   font-weight: bold;
-  color: #ffd83b;
+  color: #ffe830;
 }
 
 .icon-sub {
   font-size: 14px;
-  color: #b4d8ff;
+  color: #cbe6ff;
 }
 
 .skin-grid {
-  width: 404px;
-  height: 112px;
+  width: 384px;
   flex-direction: row;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 24px;
+  margin-bottom: 14px;
 }
 
 .skin-tile {
-  width: 74px;
-  height: 98px;
-  background-color: #102460;
+  width: 72px;
+  height: 92px;
+  background-color: #0c2b80;
   border-width: 3px;
   border-style: solid;
   border-radius: 12px;
@@ -818,99 +875,98 @@
 }
 
 .skin-img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-  margin-bottom: 4px;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 2px;
 }
 
 .skin-lbl {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: bold;
   color: #ffffff;
 }
 
 .btn-done {
-  width: 200px;
-  height: 54px;
-  background-color: #26c942;
-  border-width: 3px;
+  width: 196px;
+  height: 48px;
+  background-color: #3ed818;
+  border-width: 4px;
   border-style: solid;
-  border-color: #ffffff;
+  border-color: #0b1018;
   border-radius: 14px;
   align-items: center;
   justify-content: center;
 }
 
-/* Settings */
+/* ==================== SETTINGS ==================== */
 .set-card {
-  width: 404px;
-  background-color: #142c78;
-  border-width: 2px;
+  width: 376px;
+  background-color: #005ad6;
+  border-width: 4px;
   border-style: solid;
-  border-color: #4b78d6;
+  border-color: #0b1018;
   border-radius: 16px;
-  padding: 14px;
+  padding: 12px;
   flex-direction: column;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .set-title {
-  font-size: 20px;
+  font-size: 19px;
   font-weight: bold;
-  color: #ffd83b;
-  margin-bottom: 4px;
+  color: #ffe830;
+  margin-bottom: 2px;
 }
 
 .set-title-sm {
-  font-size: 19px;
+  font-size: 17px;
   font-weight: bold;
   color: #ffffff;
 }
 
 .set-sub {
-  font-size: 14px;
-  color: #adcaff;
+  font-size: 13px;
+  color: #cde8ff;
 }
 
 .fps-row {
-  width: 372px;
-  height: 54px;
+  width: 344px;
+  height: 48px;
   flex-direction: row;
   justify-content: space-between;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 
 .fps-btn {
-  width: 68px;
-  height: 52px;
-  border-width: 2px;
+  width: 62px;
+  height: 46px;
+  border-width: 3px;
   border-style: solid;
-  border-radius: 12px;
+  border-radius: 10px;
   align-items: center;
   justify-content: center;
 }
 
 .fps-txt {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: bold;
   color: #ffffff;
 }
 
 .set-row {
-  width: 404px;
-  height: 76px;
-  background-color: #142c78;
-  border-width: 2px;
+  width: 376px;
+  height: 66px;
+  background-color: #0f2f8a;
+  border-width: 3px;
   border-style: solid;
-  border-color: #4b78d6;
-  border-radius: 16px;
+  border-color: #0b1018;
+  border-radius: 14px;
   padding-left: 14px;
   padding-right: 14px;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .set-row-l {
@@ -918,61 +974,54 @@
 }
 
 .pill {
-  width: 72px;
-  height: 40px;
-  border-radius: 20px;
+  width: 66px;
+  height: 34px;
   border-width: 2px;
   border-style: solid;
-  border-color: #e2f2ff;
+  border-color: #0b1018;
+  border-radius: 17px;
   align-items: center;
   justify-content: center;
 }
 
 .pill-txt {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: bold;
   color: #ffffff;
 }
 
 .btn-reset {
-  width: 404px;
-  height: 50px;
-  background-color: #5e1d36;
-  border-width: 2px;
+  width: 296px;
+  height: 44px;
+  background-color: #9e2234;
+  border-width: 3px;
   border-style: solid;
-  border-color: #ff6e88;
+  border-color: #0b1018;
   border-radius: 12px;
   align-items: center;
   justify-content: center;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .btn-reset-txt {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: bold;
-  color: #ffdce4;
+  color: #ffffff;
 }
 
 .set-foot {
-  margin-top: 14px;
+  margin-top: 10px;
   font-size: 13px;
-  color: #88aef5;
+  color: #b4d8ff;
 }
 
-/* Gameplay Layers (uniform borders, minimal node count!) */
+/* ==================== GAMEPLAY ==================== */
 .sky {
   position: absolute;
   left: 0px;
   top: 0px;
   width: 432px;
-  height: 410px;
-}
-
-.grid-v {
-  position: absolute;
-  top: 0px;
-  width: 2px;
-  height: 410px;
+  height: 514px;
 }
 
 .grid-h {
@@ -982,70 +1031,59 @@
   height: 2px;
 }
 
+.grid-v {
+  position: absolute;
+  top: 0px;
+  width: 2px;
+  height: 460px;
+}
+
 .deco-box {
   position: absolute;
-  background-color: #0b132b;
+  background-color: #0c1f5c;
   border-width: 1px;
   border-style: solid;
-  border-color: #1f3366;
+  border-color: #2f54b8;
 }
 
 .solid-box {
   position: absolute;
-  border-width: 2px;
+  border-width: 3px;
   border-style: solid;
 }
 
-.pit-img {
+.sprite {
   position: absolute;
-  object-fit: fill;
-}
-
-.spike-img {
-  position: absolute;
-  object-fit: fill;
-}
-
-.portal-img {
-  position: absolute;
-  object-fit: fill;
-}
-
-.coin-img {
-  position: absolute;
-  object-fit: contain;
 }
 
 .cp-mark {
   position: absolute;
   width: 14px;
   height: 14px;
-  background-color: #2aff66;
+  background-color: #00ff9c;
   border-width: 2px;
   border-style: solid;
   border-color: #ffffff;
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 .finish-gate {
   position: absolute;
   top: 0px;
-  width: 10px;
-  height: 410px;
-  background-color: #ffd830;
+  width: 14px;
+  height: 400px;
+  background-color: #00e5ff;
+  border-width: 2px;
+  border-style: solid;
+  border-color: #ffffff;
 }
 
 .finish-core {
   position: absolute;
   top: 0px;
-  width: 4px;
-  height: 410px;
-  background-color: #ffffff;
-}
-
-.player-img {
-  position: absolute;
-  object-fit: contain;
+  width: 8px;
+  height: 400px;
+  background-color: #e8ff66;
 }
 
 .burst-box {
@@ -1056,169 +1094,127 @@
   border-radius: 8px;
 }
 
-/* Ground */
 .ground {
   position: absolute;
   left: 0px;
-  top: 410px;
   width: 432px;
-  height: 104px;
+  height: 140px;
 }
 
 .ground-seam {
   position: absolute;
-  top: 413px;
-  width: 2px;
-  height: 101px;
+  width: 4px;
+  height: 120px;
 }
 
 .ground-line {
   position: absolute;
   left: 0px;
-  top: 410px;
   width: 432px;
-  height: 3px;
-  background-color: #eef9ff;
+  height: 4px;
+  background-color: #ffffff;
 }
 
-/* Touch Overlay */
 .touch-zone {
   position: absolute;
   left: 0px;
-  top: 44px;
+  top: 58px;
   width: 432px;
-  height: 366px;
 }
 
 .ground-info {
   position: absolute;
-  left: 0px;
-  top: 414px;
-  width: 432px;
-  height: 100px;
-  flex-direction: column;
+  left: 66px;
+  top: 436px;
+  width: 300px;
+  height: 40px;
   align-items: center;
   justify-content: center;
 }
 
 .attempt-txt {
-  font-size: 21px;
+  font-size: 16px;
   font-weight: bold;
   color: #ffffff;
-  margin-bottom: 4px;
-}
-
-.hint-txt {
-  font-size: 14px;
-  font-weight: bold;
-  color: #9be8ff;
 }
 
 .cp-bar {
   position: absolute;
-  left: 16px;
-  top: 428px;
-  width: 400px;
-  height: 68px;
+  left: 56px;
+  top: 424px;
+  width: 320px;
+  height: 54px;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
 }
 
 .btn-cp-add {
-  width: 126px;
-  height: 62px;
-  background-color: #1fc74e;
+  width: 108px;
+  height: 48px;
+  background-color: #00a878;
   border-width: 3px;
   border-style: solid;
-  border-color: #e4ffe8;
-  border-radius: 14px;
+  border-color: #0b1018;
+  border-radius: 12px;
   align-items: center;
   justify-content: center;
 }
 
 .btn-cp-del {
-  width: 126px;
-  height: 62px;
-  background-color: #d63652;
+  width: 108px;
+  height: 48px;
+  background-color: #c83e4d;
   border-width: 3px;
   border-style: solid;
-  border-color: #ffe0e6;
-  border-radius: 14px;
+  border-color: #0b1018;
+  border-radius: 12px;
   align-items: center;
   justify-content: center;
 }
 
 .btn-cp-txt {
-  font-size: 22px;
+  font-size: 18px;
   font-weight: bold;
   color: #ffffff;
 }
 
 .cp-stat {
-  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  flex-direction: column;
 }
 
 .cp-lbl {
-  font-size: 18px;
+  font-size: 15px;
   font-weight: bold;
-  color: #66f5ff;
+  color: #70fff0;
 }
 
 .cp-att {
-  font-size: 14px;
-  color: #d8e8ff;
+  font-size: 13px;
+  color: #e6f4ff;
 }
 
-/* Top HUD */
+/* Safe-area HUD: 48px horizontal / 20px top margin clears Redmi Watch 5 rounded corners! */
 .hud {
   position: absolute;
-  left: 0px;
-  top: 0px;
-  width: 432px;
-  height: 42px;
-  background-color: #08122e;
-  padding-left: 10px;
-  padding-right: 6px;
+  left: 48px;
+  top: 20px;
+  width: 336px;
+  height: 34px;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
 }
 
-.hud-sep {
-  position: absolute;
-  left: 0px;
-  top: 42px;
-  width: 432px;
-  height: 2px;
-  background-color: #2f55aa;
-}
-
-.hud-left {
-  width: 78px;
-  align-items: flex-start;
-  justify-content: center;
-}
-
-.hud-badge {
-  font-size: 14px;
-  font-weight: bold;
-  color: #82e8ff;
-}
-
-.hud-bar-wrap {
-  flex-direction: row;
-  align-items: center;
-}
-
 .hud-track {
-  width: 204px;
+  width: 120px;
   height: 14px;
-  background-color: #04091a;
+  background-color: #04102c;
   border-width: 2px;
   border-style: solid;
-  border-color: #b4d4ff;
+  border-color: #ffffff;
   border-radius: 7px;
   flex-direction: row;
 }
@@ -1229,88 +1225,101 @@
 }
 
 .hud-pct {
-  width: 52px;
-  text-align: right;
+  width: 48px;
+  text-align: center;
   font-size: 15px;
   font-weight: bold;
   color: #ffffff;
 }
 
-.btn-pause {
-  width: 44px;
-  height: 34px;
-  background-color: #163384;
+.hud-fps {
+  width: 82px;
+  height: 26px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: bold;
+  color: #f0ff22;
+  background-color: #041438;
   border-width: 2px;
   border-style: solid;
-  border-color: #9ad2ff;
+  border-color: #5ca8ff;
   border-radius: 8px;
+}
+
+.btn-pause {
+  width: 42px;
+  height: 34px;
+  background-color: #0c2666;
+  border-width: 2px;
+  border-style: solid;
+  border-color: #ffffff;
+  border-radius: 10px;
   align-items: center;
   justify-content: center;
 }
 
 .ic-pause {
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
+  width: 22px;
+  height: 22px;
 }
 
 /* Overlays */
 .overlay-card {
   position: absolute;
-  left: 46px;
-  top: 76px;
-  width: 340px;
-  background-color: #0c1d52;
+  left: 42px;
+  top: 64px;
+  width: 348px;
+  height: 386px;
+  background-color: #0c2468;
   border-width: 4px;
   border-style: solid;
-  border-color: #4cc9ff;
+  border-color: #0b1018;
   border-radius: 20px;
-  padding: 18px;
-  flex-direction: column;
   align-items: center;
+  flex-direction: column;
+  padding-top: 18px;
 }
 
 .ov-win {
-  top: 62px;
-  border-color: #ffd83b;
+  background-color: #10326e;
+  border-color: #ffe033;
 }
 
 .ov-title {
   font-size: 28px;
   font-weight: bold;
-  color: #ffd83b;
-  margin-bottom: 4px;
+  color: #ffe830;
 }
 
 .ov-win-title {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: bold;
-  color: #4aff6a;
-  margin-bottom: 4px;
+  color: #70ff58;
 }
 
 .ov-sub {
-  font-size: 16px;
-  color: #c2dcff;
-  margin-bottom: 14px;
+  font-size: 15px;
+  color: #d0ebff;
+  margin-top: 4px;
+  margin-bottom: 12px;
 }
 
 .ov-btn {
-  width: 280px;
+  width: 264px;
   height: 50px;
-  border-width: 2px;
+  border-width: 3px;
   border-style: solid;
-  border-color: #ffffff;
+  border-color: #0b1018;
   border-radius: 12px;
   align-items: center;
   justify-content: center;
-  margin-bottom: 10px;
+  margin-top: 10px;
 }
 
-.ov-green { background-color: #24c742; }
-.ov-blue { background-color: #1f64d8; }
-.ov-cyan { background-color: #009fc9; }
-.ov-dark { background-color: #253668; }
+.ov-green { background-color: #3ed818; }
+.ov-blue { background-color: #0077ee; }
+.ov-cyan { background-color: #00a8d6; }
+.ov-dark { background-color: #273759; }
 
 .ov-btn-txt {
   font-size: 19px;
@@ -1320,47 +1329,46 @@
 
 .win-coins {
   flex-direction: row;
-  margin-bottom: 12px;
+  justify-content: center;
+  margin-bottom: 10px;
 }
 
 .win-coin-img {
-  width: 34px;
-  height: 34px;
-  margin-left: 10px;
-  margin-right: 10px;
-  object-fit: contain;
+  width: 28px;
+  height: 28px;
+  margin-left: 8px;
+  margin-right: 8px;
 }
 
 .win-stats {
-  width: 292px;
+  width: 304px;
   flex-direction: row;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 8px;
 }
 
 .stat-box {
-  width: 90px;
-  height: 58px;
-  background-color: #081338;
+  width: 94px;
+  height: 62px;
+  background-color: #081844;
   border-width: 2px;
   border-style: solid;
-  border-color: #3f66c4;
+  border-color: #4a82ff;
   border-radius: 10px;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
+  flex-direction: column;
 }
 
 .stat-num {
   font-size: 20px;
   font-weight: bold;
-  color: #ffd83b;
+  color: #ffe830;
 }
 
 .stat-lbl {
   font-size: 11px;
-  font-weight: bold;
-  color: #a8caff;
+  color: #bfd8ff;
 }
 </style>
 
@@ -1375,24 +1383,24 @@ import {
   createState,
   resetRun,
   queueJump,
-  stepSimulation,
   addCheckpoint,
   removeCheckpoint,
+  stepSimulation,
   getProgressPct,
   getCubeFrameIndex,
   getShipFrameIndex,
 } from '../../common/engine.js';
 
-const STORAGE_KEY = 'wd_save_v1';
+const STORAGE_KEY = 'watch_dash_save_v1';
 const SKIN_IDS = ['classic', 'neon', 'fire', 'ice', 'void'];
 const SKIN_NAMES = ['Classic', 'Neon', 'Fire', 'Ice', 'Void'];
-const OFF = -220;
+const CELL = 36;
+const OFF = -260;
 
-// Optimized pool capacities verified against clustered Stereo Madness
 const DECO_POOL_SIZE = 10;
-const SOLID_POOL_SIZE = 20;
-const PIT_POOL_SIZE = 6;
-const SPIKE_POOL_SIZE = 12; // down from 30 via 1..4 cluster merging!
+const SOLID_POOL_SIZE = 15;
+const PIT_POOL_SIZE = 10;
+const SPIKE_POOL_SIZE = 10;
 const PORTAL_POOL_SIZE = 2;
 const COIN_POOL_SIZE = 2;
 
@@ -1402,34 +1410,65 @@ let gMenuTimer = null;
 let gLastTs = 0;
 let gFpsAcc = 0;
 let gFpsFrames = 0;
-let gLiveFps = 20;
+let gLiveFps = 30;
 let gMenuPhase = 0;
 let gRunning = false;
 let gSaveDirty = false;
+
 let gSave = {
-  fps: 20, // Smooth, responsive touch default on Redmi Watch 5 / 6
+  saveVer: 3,
+  fps: 30,
   skin: 0,
   autoCp: true,
-  showFps: false,
+  showFps: true,
   prog: {
     stereo_madness: { n: 0, p: 0, c: [0, 0, 0] },
     spike_practice: { n: 0, p: 0, c: [0, 0, 0] },
   },
 };
 
-function makePool(n, extra) {
-  const arr = [];
-  for (let i = 0; i < n; i++) {
-    arr.push(Object.assign({ id: i, x: OFF, y: OFF, w: 0, h: 0 }, extra));
-  }
-  return arr;
-}
+// Plain JS shadow caches so syncRender never reads reactive Vue getters per frame
+let shDecoX = new Array(DECO_POOL_SIZE).fill(OFF);
+let shDecoY = new Array(DECO_POOL_SIZE).fill(OFF);
+let shDecoW = new Array(DECO_POOL_SIZE).fill(0);
+let shDecoH = new Array(DECO_POOL_SIZE).fill(0);
 
-function makeGridLines(count, step) {
-  const arr = [];
-  for (let i = 0; i < count; i++) arr.push({ id: i, x: i * step });
-  return arr;
-}
+let shSolX = new Array(SOLID_POOL_SIZE).fill(OFF);
+let shSolY = new Array(SOLID_POOL_SIZE).fill(OFF);
+let shSolW = new Array(SOLID_POOL_SIZE).fill(0);
+let shSolH = new Array(SOLID_POOL_SIZE).fill(0);
+let shSolBg = new Array(SOLID_POOL_SIZE).fill('#050918');
+let shSolBc = new Array(SOLID_POOL_SIZE).fill('#ffffff');
+
+let shPitX = new Array(PIT_POOL_SIZE).fill(OFF);
+let shPitY = new Array(PIT_POOL_SIZE).fill(OFF);
+let shPitW = new Array(PIT_POOL_SIZE).fill(0);
+let shPitH = new Array(PIT_POOL_SIZE).fill(0);
+let shPitSrc = new Array(PIT_POOL_SIZE).fill('/common/img/pit_0_1.png');
+
+let shSpX = new Array(SPIKE_POOL_SIZE).fill(OFF);
+let shSpY = new Array(SPIKE_POOL_SIZE).fill(OFF);
+let shSpW = new Array(SPIKE_POOL_SIZE).fill(0);
+let shSpH = new Array(SPIKE_POOL_SIZE).fill(0);
+let shSpSrc = new Array(SPIKE_POOL_SIZE).fill('/common/img/spike_full_0_1.png');
+
+let shPtX = new Array(PORTAL_POOL_SIZE).fill(OFF);
+let shPtY = new Array(PORTAL_POOL_SIZE).fill(OFF);
+let shPtW = new Array(PORTAL_POOL_SIZE).fill(0);
+let shPtH = new Array(PORTAL_POOL_SIZE).fill(0);
+let shPtSrc = new Array(PORTAL_POOL_SIZE).fill('/common/img/portal_ship_0.png');
+
+let shCoX = new Array(COIN_POOL_SIZE).fill(OFF);
+let shCoY = new Array(COIN_POOL_SIZE).fill(OFF);
+let shCoW = new Array(COIN_POOL_SIZE).fill(0);
+let shCoH = new Array(COIN_POOL_SIZE).fill(0);
+let shCoSrc = new Array(COIN_POOL_SIZE).fill('/common/img/coin_0.png');
+
+let shG0 = 0;
+let shG1 = 216;
+let shGs0 = 0;
+let shGs1 = 216;
+let shGroundY = FLOOR_Y;
 
 function spikeClusterSprite(kind, flip, count) {
   const c = Math.max(1, Math.min(4, count || 1));
@@ -1440,18 +1479,18 @@ function spikeClusterSprite(kind, flip, count) {
   return `/common/img/spike_full_${flip === 1 ? 1 : 0}_${c}.png`;
 }
 
-export default {
-  private: {
+function buildFlatPrivate() {
+  const data = {
     screen: 'menu',
-    fps: 20,
+    fps: 30,
     skinIdx: 0,
     autoCp: true,
-    showFps: false,
+    showFps: true,
     resetConfirm: false,
 
     // Menu UI
-    menuCubeX: 40,
-    menuCubeY: 378,
+    menuCubeX: 56,
+    menuCubeY: 354,
     menuCubeSrc: '/common/img/cube_classic_0.png',
     activeSkinPreview: '/common/img/skin_preview_classic.png',
     activeSkinName: 'Classic',
@@ -1481,8 +1520,9 @@ export default {
     won: false,
     pct: 0,
     hudFillW: 0,
-    hudLeftText: 'CUBE',
+    hudTag: '30 FPS',
     modeLabel: 'CUBE',
+    touchH: 456,
     attempts: 1,
     jumps: 0,
     cpCount: 0,
@@ -1491,37 +1531,84 @@ export default {
     winCoin1: '/common/img/coin_slot_empty.png',
     winCoin2: '/common/img/coin_slot_empty.png',
 
-    // Zone colors
-    bgColor: '#283eff',
-    bgGridColor: '#4056ff',
-    groundColor: '#0013c8',
-    groundSeamColor: '#1e31e6',
+    // Zone colors (vibrant electric GD blue)
+    bgColor: '#0066ff',
+    bgGridColor: '#187eff',
+    groundColor: '#0038b8',
+    groundSeamColor: '#2058d8',
 
-    // Player & Markers
-    playerX: PLAYER_SCREEN_X - 5,
-    playerY: FLOOR_Y - 29,
-    playerW: 34,
-    playerH: 34,
+    // Camera-tracked ground & scrolling lines
+    groundY: FLOOR_Y,
+    groundLineY: FLOOR_Y - 2,
+    groundSeamY: FLOOR_Y + 12,
+    g0x: 0,
+    g1x: 216,
+    gs0x: 0,
+    gs1x: 216,
+
+    // Player & Markers (1:1 native 52x52 cube centered on 36x36 hitbox)
+    playerX: PLAYER_SCREEN_X - 8,
+    playerY: FLOOR_Y - 44,
+    playerW: 52,
+    playerH: 52,
     playerSrc: '/common/img/cube_classic_0.png',
     burstX: OFF,
     burstY: OFF,
     burstS: 0,
-    burstCol: '#ffaa00',
+    burstCol: '#ffe033',
     cpMarkX: OFF,
     cpMarkY: OFF,
     finishX: OFF,
     finishCoreX: OFF,
+  };
 
-    // Ultra-light persistent pools (zero ghost blocks: w/h zeroed when parked!)
-    gridV: makeGridLines(2, 216),
-    groundSeams: makeGridLines(3, 144),
-    decoPool: makePool(DECO_POOL_SIZE, {}),
-    solidPool: makePool(SOLID_POOL_SIZE, { bg: '#0b1433', bc: '#e6f4ff' }),
-    pitPool: makePool(PIT_POOL_SIZE, { src: '/common/img/pit_0.png' }),
-    spikePool: makePool(SPIKE_POOL_SIZE, { src: '/common/img/spike_full_0_1.png' }),
-    portalPool: makePool(PORTAL_POOL_SIZE, { src: '/common/img/portal_ship_0.png' }),
-    coinPool: makePool(COIN_POOL_SIZE, { src: '/common/img/coin_0.png' }),
-  },
+  for (let i = 0; i < DECO_POOL_SIZE; i++) {
+    data[`d${i}x`] = OFF;
+    data[`d${i}y`] = OFF;
+    data[`d${i}w`] = 0;
+    data[`d${i}h`] = 0;
+  }
+  for (let i = 0; i < SOLID_POOL_SIZE; i++) {
+    data[`s${i}x`] = OFF;
+    data[`s${i}y`] = OFF;
+    data[`s${i}w`] = 0;
+    data[`s${i}h`] = 0;
+    data[`s${i}bg`] = '#050918';
+    data[`s${i}bc`] = '#ffffff';
+  }
+  for (let i = 0; i < PIT_POOL_SIZE; i++) {
+    data[`p${i}x`] = OFF;
+    data[`p${i}y`] = OFF;
+    data[`p${i}w`] = 0;
+    data[`p${i}h`] = 0;
+    data[`p${i}src`] = '/common/img/pit_0_1.png';
+  }
+  for (let i = 0; i < SPIKE_POOL_SIZE; i++) {
+    data[`sp${i}x`] = OFF;
+    data[`sp${i}y`] = OFF;
+    data[`sp${i}w`] = 0;
+    data[`sp${i}h`] = 0;
+    data[`sp${i}src`] = '/common/img/spike_full_0_1.png';
+  }
+  for (let i = 0; i < PORTAL_POOL_SIZE; i++) {
+    data[`pt${i}x`] = OFF;
+    data[`pt${i}y`] = OFF;
+    data[`pt${i}w`] = 0;
+    data[`pt${i}h`] = 0;
+    data[`pt${i}src`] = '/common/img/portal_ship_0.png';
+  }
+  for (let i = 0; i < COIN_POOL_SIZE; i++) {
+    data[`c${i}x`] = OFF;
+    data[`c${i}y`] = OFF;
+    data[`c${i}w`] = 0;
+    data[`c${i}h`] = 0;
+    data[`c${i}src`] = '/common/img/coin_0.png';
+  }
+  return data;
+}
+
+export default {
+  private: buildFlatPrivate(),
 
   onInit() {
     this.loadSave();
@@ -1571,7 +1658,13 @@ export default {
             if ([10, 15, 20, 25, 30].indexOf(parsed.fps) >= 0) gSave.fps = parsed.fps;
             if (parsed.skin >= 0 && parsed.skin < SKIN_IDS.length) gSave.skin = parsed.skin;
             if (typeof parsed.autoCp === 'boolean') gSave.autoCp = parsed.autoCp;
-            if (typeof parsed.showFps === 'boolean') gSave.showFps = parsed.showFps;
+            // Ensure live FPS defaults ON after upgrade to v3.0
+            if (parsed.saveVer >= 3 && typeof parsed.showFps === 'boolean') {
+              gSave.showFps = parsed.showFps;
+            } else {
+              gSave.showFps = true;
+            }
+            gSave.saveVer = 3;
             if (parsed.prog) {
               if (parsed.prog.stereo_madness) gSave.prog.stereo_madness = parsed.prog.stereo_madness;
               if (parsed.prog.spike_practice) gSave.prog.spike_practice = parsed.prog.spike_practice;
@@ -1614,8 +1707,8 @@ export default {
     this.stereoBest = p0.n || 0;
     this.lvl0Norm = p0.n || 0;
     this.lvl0Prac = p0.p || 0;
-    this.lvl0NormW = Math.round(2.22 * this.lvl0Norm);
-    this.lvl0PracW = Math.round(2.22 * this.lvl0Prac);
+    this.lvl0NormW = Math.round(2.06 * this.lvl0Norm);
+    this.lvl0PracW = Math.round(2.06 * this.lvl0Prac);
     this.lvl0Coin0 = p0.c && p0.c[0] ? '/common/img/coin_slot_full.png' : '/common/img/coin_slot_empty.png';
     this.lvl0Coin1 = p0.c && p0.c[1] ? '/common/img/coin_slot_full.png' : '/common/img/coin_slot_empty.png';
     this.lvl0Coin2 = p0.c && p0.c[2] ? '/common/img/coin_slot_full.png' : '/common/img/coin_slot_empty.png';
@@ -1623,8 +1716,8 @@ export default {
     const p1 = gSave.prog.spike_practice || { n: 0, p: 0, c: [0, 0, 0] };
     this.lvl1Norm = p1.n || 0;
     this.lvl1Prac = p1.p || 0;
-    this.lvl1NormW = Math.round(2.22 * this.lvl1Norm);
-    this.lvl1PracW = Math.round(2.22 * this.lvl1Prac);
+    this.lvl1NormW = Math.round(2.06 * this.lvl1Norm);
+    this.lvl1PracW = Math.round(2.06 * this.lvl1Prac);
     this.lvl1Coin0 = p1.c && p1.c[0] ? '/common/img/coin_slot_full.png' : '/common/img/coin_slot_empty.png';
     this.lvl1Coin1 = p1.c && p1.c[1] ? '/common/img/coin_slot_full.png' : '/common/img/coin_slot_empty.png';
     this.lvl1Coin2 = p1.c && p1.c[2] ? '/common/img/coin_slot_full.png' : '/common/img/coin_slot_empty.png';
@@ -1635,16 +1728,17 @@ export default {
     const self = this;
     function step() {
       if (self.screen !== 'menu') return;
-      gMenuPhase = (gMenuPhase + 1) % 90;
-      const t = gMenuPhase / 90;
+      gMenuPhase = (gMenuPhase + 1) % 84;
+      const t = gMenuPhase / 84;
       const skId = SKIN_IDS[gSave.skin] || 'classic';
-      self.menuCubeX = Math.round(24 + t * 356);
+      self.menuCubeX = Math.round(24 + t * 332);
       const jumpWave = Math.abs(Math.sin(t * Math.PI * 3));
-      self.menuCubeY = Math.round(379 - jumpWave * 28);
+      // Cube sits flush on FLOOR_Y=398 (52px canvas with 8px pad -> base at y+44=398 => y=354)
+      self.menuCubeY = Math.round(354 - jumpWave * 24);
       self.menuCubeSrc = `/common/img/cube_${skId}_${gMenuPhase % 12}.png`;
-      gMenuTimer = setTimeout(step, 85); // calm 12 FPS menu animation
+      gMenuTimer = setTimeout(step, 90);
     }
-    gMenuTimer = setTimeout(step, 85);
+    gMenuTimer = setTimeout(step, 90);
   },
 
   /* Navigation */
@@ -1736,10 +1830,13 @@ export default {
 
     this.levelName = gState.level.name;
     this.practice = gState.practice;
+    this.touchH = this.practice ? 362 : 456;
     this.paused = false;
     this.won = false;
     this.pct = 0;
     this.hudFillW = 0;
+    this.hudTag = gSave.showFps ? `${gSave.fps} FPS` : 'CUBE';
+    this.modeLabel = 'CUBE';
     this.attempts = 1;
     this.jumps = 0;
     this.cpCount = 0;
@@ -1757,25 +1854,34 @@ export default {
   },
 
   clearPools() {
-    const pools = [this.decoPool, this.solidPool, this.pitPool, this.spikePool, this.portalPool, this.coinPool];
-    for (let p = 0; p < pools.length; p++) {
-      const arr = pools[p];
-      for (let i = 0; i < arr.length; i++) {
-        arr[i].x = OFF;
-        arr[i].y = OFF;
-        arr[i].w = 0;
-        arr[i].h = 0;
-      }
+    for (let i = 0; i < DECO_POOL_SIZE; i++) {
+      shDecoX[i] = OFF; shDecoY[i] = OFF; shDecoW[i] = 0; shDecoH[i] = 0;
+      this[`d${i}x`] = OFF; this[`d${i}y`] = OFF; this[`d${i}w`] = 0; this[`d${i}h`] = 0;
     }
-  },
-
-  parkSlot(s) {
-    if (s.x !== OFF) {
-      s.x = OFF;
-      s.y = OFF;
-      s.w = 0;
-      s.h = 0;
+    for (let i = 0; i < SOLID_POOL_SIZE; i++) {
+      shSolX[i] = OFF; shSolY[i] = OFF; shSolW[i] = 0; shSolH[i] = 0;
+      this[`s${i}x`] = OFF; this[`s${i}y`] = OFF; this[`s${i}w`] = 0; this[`s${i}h`] = 0;
     }
+    for (let i = 0; i < PIT_POOL_SIZE; i++) {
+      shPitX[i] = OFF; shPitY[i] = OFF; shPitW[i] = 0; shPitH[i] = 0;
+      this[`p${i}x`] = OFF; this[`p${i}y`] = OFF; this[`p${i}w`] = 0; this[`p${i}h`] = 0;
+    }
+    for (let i = 0; i < SPIKE_POOL_SIZE; i++) {
+      shSpX[i] = OFF; shSpY[i] = OFF; shSpW[i] = 0; shSpH[i] = 0;
+      this[`sp${i}x`] = OFF; this[`sp${i}y`] = OFF; this[`sp${i}w`] = 0; this[`sp${i}h`] = 0;
+    }
+    for (let i = 0; i < PORTAL_POOL_SIZE; i++) {
+      shPtX[i] = OFF; shPtY[i] = OFF; shPtW[i] = 0; shPtH[i] = 0;
+      this[`pt${i}x`] = OFF; this[`pt${i}y`] = OFF; this[`pt${i}w`] = 0; this[`pt${i}h`] = 0;
+    }
+    for (let i = 0; i < COIN_POOL_SIZE; i++) {
+      shCoX[i] = OFF; shCoY[i] = OFF; shCoW[i] = 0; shCoH[i] = 0;
+      this[`c${i}x`] = OFF; this[`c${i}y`] = OFF; this[`c${i}w`] = 0; this[`c${i}h`] = 0;
+    }
+    shGroundY = FLOOR_Y;
+    this.groundY = FLOOR_Y;
+    this.groundLineY = FLOOR_Y - 2;
+    this.groundSeamY = FLOOR_Y + 12;
   },
 
   startGameLoop() {
@@ -1787,7 +1893,7 @@ export default {
     gLiveFps = gSave.fps;
     const self = this;
 
-    // Strictly setTimeout AFTER frame finishes with >= 12ms yield for LVGL & touch IRQ!
+    // Strictly setTimeout AFTER render finishes (never accumulates queued frames)
     function tick() {
       if (!gRunning || self.screen !== 'game' || self.paused || !gState) return;
       const startTs = Date.now();
@@ -1796,7 +1902,7 @@ export default {
 
       gFpsAcc += rawDt;
       gFpsFrames++;
-      if (gFpsAcc >= 0.6) {
+      if (gFpsAcc >= 0.5) {
         gLiveFps = Math.round(gFpsFrames / gFpsAcc);
         gFpsAcc = 0;
         gFpsFrames = 0;
@@ -1804,7 +1910,7 @@ export default {
 
       stepSimulation(gState, rawDt);
 
-      // Update best % in memory ONLY — zero flash storage.set() during gameplay!
+      // Memory-only best tracking — zero flash I/O mid-run
       const curPct = getProgressPct(gState);
       if (curPct > self.pct) {
         self.recordBestMem(curPct, false);
@@ -1821,11 +1927,11 @@ export default {
 
       const targetMs = Math.round(1000 / gSave.fps);
       const elapsed = Date.now() - startTs;
-      const waitMs = Math.max(12, targetMs - elapsed);
+      const waitMs = Math.max(6, targetMs - elapsed);
       gTimer = setTimeout(tick, waitMs);
     }
 
-    gTimer = setTimeout(tick, 20);
+    gTimer = setTimeout(tick, 16);
   },
 
   recordBestMem(pctVal, completed) {
@@ -1852,7 +1958,7 @@ export default {
     this.stopAllTimers();
     this.won = true;
     this.pct = 100;
-    this.hudFillW = 200;
+    this.hudFillW = 116;
     this.attempts = gState.attempts;
     this.jumps = gState.jumps;
     let cnt = 0;
@@ -1868,9 +1974,10 @@ export default {
     if (!st) return;
     const lvl = st.level;
     const camX = st.px - PLAYER_SCREEN_X / SCALE;
-    const winR = camX + 432 / SCALE + 30;
+    const camY = st.camY;
+    const winR = camX + 432 / SCALE + 24;
 
-    // 1. Color zones (only on transition)
+    // 1. Color zones (only on zone change)
     if (st.colorDirty) {
       this.bgColor = st.bgColor;
       this.bgGridColor = st.bgGridColor;
@@ -1879,82 +1986,133 @@ export default {
       st.colorDirty = false;
     }
 
-    // 2. Minimal scrolling sky lines (2) & ground seams (3)
-    const skyOff = ((Math.round(camX * 0.14) % 216) + 216) % 216;
-    for (let i = 0; i < 2; i++) {
-      const gx = i * 216 - skyOff + 216;
-      const clamped = gx >= 432 ? gx - 432 : gx;
-      if (this.gridV[i].x !== clamped) this.gridV[i].x = clamped;
-    }
-    const grdOff = ((Math.round(camX * SCALE) % 144) + 144) % 144;
-    for (let i = 0; i < 3; i++) {
-      const sx = i * 144 - grdOff + 144;
-      const clamped = sx >= 432 ? sx - 432 : sx;
-      if (this.groundSeams[i].x !== clamped) this.groundSeams[i].x = clamped;
+    // 2. Smooth vertical camera ground offset
+    const groundY = Math.min(514, Math.round(FLOOR_Y + camY * SCALE));
+    if (groundY !== shGroundY) {
+      shGroundY = groundY;
+      this.groundY = groundY;
+      this.groundLineY = groundY - 2;
+      this.groundSeamY = groundY + 12;
     }
 
-    // 3. Deco filler chunks (pool 8, zeroed w/h when parked!)
+    // 3. Minimal scrolling sky lines (2) & ground seams (2)
+    const skyOff = ((Math.round(camX * 0.16) % 216) + 216) % 216;
+    const ng0 = 216 - skyOff;
+    const ng1 = ng0 >= 216 ? ng0 - 216 : ng0 + 216;
+    if (ng0 !== shG0) { shG0 = ng0; this.g0x = ng0; }
+    if (ng1 !== shG1) { shG1 = ng1; this.g1x = ng1; }
+
+    const grdOff = ((Math.round(camX * SCALE) % 216) + 216) % 216;
+    const ns0 = 216 - grdOff;
+    const ns1 = ns0 >= 216 ? ns0 - 216 : ns0 + 216;
+    if (ns0 !== shGs0) { shGs0 = ns0; this.gs0x = ns0; }
+    if (ns1 !== shGs1) { shGs1 = ns1; this.gs1x = ns1; }
+
+    // 4. Deco chunks (10 flat slots, strictly clipped to [0,432] x [0,groundY])
     let slotIdx = 0;
     const deco = lvl.deco;
     for (let i = st.cDeco; i < deco.length && slotIdx < DECO_POOL_SIZE; i += 4) {
       const dx = deco[i];
       if (dx > winR) break;
-      const sx = Math.round((dx - camX) * SCALE);
-      const sw = Math.max(2, Math.round(deco[i + 2] * SCALE));
-      const sh = Math.max(2, Math.round(deco[i + 3] * SCALE));
-      const sy = Math.round(FLOOR_Y - (deco[i + 1] + deco[i + 3]) * SCALE);
-      const s = this.decoPool[slotIdx++];
-      if (s.x !== sx) s.x = sx;
-      if (s.y !== sy) s.y = sy;
-      if (s.w !== sw) s.w = sw;
-      if (s.h !== sh) s.h = sh;
+      const rawX = Math.round((dx - camX) * SCALE);
+      const rawW = Math.max(2, Math.round(deco[i + 2] * SCALE));
+      const c0 = rawX < 0 ? 0 : rawX;
+      const c1 = rawX + rawW > 432 ? 432 : rawX + rawW;
+      if (c1 <= c0) continue;
+      const rawY = Math.round(FLOOR_Y - (deco[i + 1] + deco[i + 3] - camY) * SCALE);
+      const rawH = Math.max(2, Math.round(deco[i + 3] * SCALE));
+      const v0 = rawY < 0 ? 0 : rawY;
+      const v1 = rawY + rawH > groundY ? groundY : rawY + rawH;
+      if (v1 <= v0) continue;
+      const k = slotIdx++;
+      const sw = c1 - c0;
+      const sh = v1 - v0;
+      if (shDecoX[k] !== c0) { shDecoX[k] = c0; this[`d${k}x`] = c0; }
+      if (shDecoY[k] !== v0) { shDecoY[k] = v0; this[`d${k}y`] = v0; }
+      if (shDecoW[k] !== sw) { shDecoW[k] = sw; this[`d${k}w`] = sw; }
+      if (shDecoH[k] !== sh) { shDecoH[k] = sh; this[`d${k}h`] = sh; }
     }
-    while (slotIdx < DECO_POOL_SIZE) this.parkSlot(this.decoPool[slotIdx++]);
+    while (slotIdx < DECO_POOL_SIZE) {
+      const k = slotIdx++;
+      if (shDecoX[k] !== OFF) {
+        shDecoX[k] = OFF; shDecoY[k] = OFF; shDecoW[k] = 0; shDecoH[k] = 0;
+        this[`d${k}x`] = OFF; this[`d${k}y`] = OFF; this[`d${k}w`] = 0; this[`d${k}h`] = 0;
+      }
+    }
 
-    // 4. Solid platforms & half-slabs (pool 20, zeroed w/h = NO ghost blocks!)
+    // 5. Solid platforms & half-slabs (15 flat slots, strictly clipped to [0,432] x [0,groundY])
     slotIdx = 0;
     const solids = lvl.solids;
     for (let i = st.cSolid; i < solids.length && slotIdx < SOLID_POOL_SIZE; i += 5) {
       const bx = solids[i];
       if (bx > winR) break;
-      const sx = Math.round((bx - camX) * SCALE);
-      const sw = Math.max(2, Math.round(solids[i + 2] * SCALE));
-      const sh = Math.max(2, Math.round(solids[i + 3] * SCALE));
-      const sy = Math.round(FLOOR_Y - (solids[i + 1] + solids[i + 3]) * SCALE);
+      const rawX = Math.round((bx - camX) * SCALE);
+      const rawW = Math.max(2, Math.round(solids[i + 2] * SCALE));
+      const c0 = rawX < 0 ? 0 : rawX;
+      const c1 = rawX + rawW > 432 ? 432 : rawX + rawW;
+      if (c1 <= c0) continue;
+      const rawY = Math.round(FLOOR_Y - (solids[i + 1] + solids[i + 3] - camY) * SCALE);
+      const rawH = Math.max(2, Math.round(solids[i + 3] * SCALE));
+      const v0 = rawY < 0 ? 0 : rawY;
+      const v1 = rawY + rawH > groundY ? groundY : rawY + rawH;
+      if (v1 <= v0) continue;
       const kind = solids[i + 4];
-      const bg = kind === 1 ? '#1c3a85' : kind === 2 ? '#050814' : '#0a1333';
-      const bc = kind === 1 ? '#8be8ff' : kind === 2 ? '#5072b0' : '#eef8ff';
-      const s = this.solidPool[slotIdx++];
-      if (s.x !== sx) s.x = sx;
-      if (s.y !== sy) s.y = sy;
-      if (s.w !== sw) s.w = sw;
-      if (s.h !== sh) s.h = sh;
-      if (s.bg !== bg) s.bg = bg;
-      if (s.bc !== bc) s.bc = bc;
+      const bg = kind === 1 ? '#0d2b78' : kind === 2 ? '#040710' : '#060c20';
+      const bc = kind === 1 ? '#7ef0ff' : kind === 2 ? '#4d76c9' : '#ffffff';
+      const k = slotIdx++;
+      const sw = c1 - c0;
+      const sh = v1 - v0;
+      if (shSolX[k] !== c0) { shSolX[k] = c0; this[`s${k}x`] = c0; }
+      if (shSolY[k] !== v0) { shSolY[k] = v0; this[`s${k}y`] = v0; }
+      if (shSolW[k] !== sw) { shSolW[k] = sw; this[`s${k}w`] = sw; }
+      if (shSolH[k] !== sh) { shSolH[k] = sh; this[`s${k}h`] = sh; }
+      if (shSolBg[k] !== bg) { shSolBg[k] = bg; this[`s${k}bg`] = bg; }
+      if (shSolBc[k] !== bc) { shSolBc[k] = bc; this[`s${k}bc`] = bc; }
     }
-    while (slotIdx < SOLID_POOL_SIZE) this.parkSlot(this.solidPool[slotIdx++]);
+    while (slotIdx < SOLID_POOL_SIZE) {
+      const k = slotIdx++;
+      if (shSolX[k] !== OFF) {
+        shSolX[k] = OFF; shSolY[k] = OFF; shSolW[k] = 0; shSolH[k] = 0;
+        this[`s${k}x`] = OFF; this[`s${k}y`] = OFF; this[`s${k}w`] = 0; this[`s${k}h`] = 0;
+      }
+    }
 
-    // 5. Sawtooth pit hazard sprites (pool 6)
+    // 6. 1:1 native sawtooth pit strips (10 flat slots, ZERO stretching!)
     slotIdx = 0;
     const pits = lvl.pits;
     for (let i = st.cPit; i < pits.length && slotIdx < PIT_POOL_SIZE; i += 5) {
       const px0 = pits[i];
       if (px0 > winR) break;
-      const sx = Math.round((px0 - camX) * SCALE);
-      const sw = Math.max(8, Math.round(pits[i + 2] * SCALE));
-      const sh = Math.max(8, Math.round(pits[i + 3] * SCALE));
-      const sy = Math.round(FLOOR_Y - (pits[i + 1] + pits[i + 3]) * SCALE);
-      const src = pits[i + 4] === 1 ? '/common/img/pit_1.png' : '/common/img/pit_0.png';
-      const s = this.pitPool[slotIdx++];
-      if (s.x !== sx) s.x = sx;
-      if (s.y !== sy) s.y = sy;
-      if (s.w !== sw) s.w = sw;
-      if (s.h !== sh) s.h = sh;
-      if (s.src !== src) s.src = src;
+      const py = Math.round(FLOOR_Y - (pits[i + 1] + pits[i + 3] - camY) * SCALE);
+      if (py >= 514 || py + 14 <= 0) continue;
+      const flip = pits[i + 4] === 1 ? 1 : 0;
+      let rx = Math.round((px0 - camX) * SCALE);
+      let cells = Math.max(1, Math.round(pits[i + 2] / 30));
+      while (cells > 0 && slotIdx < PIT_POOL_SIZE) {
+        const ch = cells >= 4 ? 4 : cells;
+        const cw = ch * CELL;
+        if (rx + cw > 0 && rx < 432) {
+          const k = slotIdx++;
+          const src = `/common/img/pit_${flip}_${ch}.png`;
+          if (shPitX[k] !== rx) { shPitX[k] = rx; this[`p${k}x`] = rx; }
+          if (shPitY[k] !== py) { shPitY[k] = py; this[`p${k}y`] = py; }
+          if (shPitW[k] !== cw) { shPitW[k] = cw; this[`p${k}w`] = cw; }
+          if (shPitH[k] !== 14) { shPitH[k] = 14; this[`p${k}h`] = 14; }
+          if (shPitSrc[k] !== src) { shPitSrc[k] = src; this[`p${k}src`] = src; }
+        }
+        rx += cw;
+        cells -= ch;
+      }
     }
-    while (slotIdx < PIT_POOL_SIZE) this.parkSlot(this.pitPool[slotIdx++]);
+    while (slotIdx < PIT_POOL_SIZE) {
+      const k = slotIdx++;
+      if (shPitX[k] !== OFF) {
+        shPitX[k] = OFF; shPitY[k] = OFF; shPitW[k] = 0; shPitH[k] = 0;
+        this[`p${k}x`] = OFF; this[`p${k}y`] = OFF; this[`p${k}w`] = 0; this[`p${k}h`] = 0;
+      }
+    }
 
-    // 6. Clustered GD spike sprites (pool 12, down from 30!)
+    // 7. 1:1 native clustered GD spikes (10 flat slots, ZERO scaling!)
     slotIdx = 0;
     const spikes = lvl.spikes;
     for (let i = st.cSpike; i < spikes.length && slotIdx < SPIKE_POOL_SIZE; i += 5) {
@@ -1963,45 +2121,60 @@ export default {
       const kind = spikes[i + 2];
       const flip = spikes[i + 3];
       const count = spikes[i + 4];
-      const sw = 24 * count;
-      const sh = kind === 1 ? 12 : kind === 2 ? 16 : 24;
-      const sx = Math.round((baseX - camX) * SCALE - 12);
-      const sy = Math.round(FLOOR_Y - spikes[i + 1] * SCALE - sh / 2);
+      const sw = CELL * count;
+      const sh = kind === 1 ? 18 : kind === 2 ? 24 : 36;
+      const sx = Math.round((baseX - camX) * SCALE - 18);
+      if (sx + sw <= 0 || sx >= 432) continue;
+      const sy = Math.round(FLOOR_Y - (spikes[i + 1] - camY) * SCALE - sh / 2);
+      if (sy + sh <= 0 || sy >= 514) continue;
       const src = spikeClusterSprite(kind, flip, count);
-      const s = this.spikePool[slotIdx++];
-      if (s.x !== sx) s.x = sx;
-      if (s.y !== sy) s.y = sy;
-      if (s.w !== sw) s.w = sw;
-      if (s.h !== sh) s.h = sh;
-      if (s.src !== src) s.src = src;
+      const k = slotIdx++;
+      if (shSpX[k] !== sx) { shSpX[k] = sx; this[`sp${k}x`] = sx; }
+      if (shSpY[k] !== sy) { shSpY[k] = sy; this[`sp${k}y`] = sy; }
+      if (shSpW[k] !== sw) { shSpW[k] = sw; this[`sp${k}w`] = sw; }
+      if (shSpH[k] !== sh) { shSpH[k] = sh; this[`sp${k}h`] = sh; }
+      if (shSpSrc[k] !== src) { shSpSrc[k] = src; this[`sp${k}src`] = src; }
     }
-    while (slotIdx < SPIKE_POOL_SIZE) this.parkSlot(this.spikePool[slotIdx++]);
+    while (slotIdx < SPIKE_POOL_SIZE) {
+      const k = slotIdx++;
+      if (shSpX[k] !== OFF) {
+        shSpX[k] = OFF; shSpY[k] = OFF; shSpW[k] = 0; shSpH[k] = 0;
+        this[`sp${k}x`] = OFF; this[`sp${k}y`] = OFF; this[`sp${k}w`] = 0; this[`sp${k}h`] = 0;
+      }
+    }
 
-    // 7. Portals (pool 2)
+    // 8. 1:1 native portals (2 flat slots)
     slotIdx = 0;
     const portals = lvl.portals;
     for (let i = st.cPortal; i < portals.length && slotIdx < PORTAL_POOL_SIZE; i += 4) {
       const ptX = portals[i];
-      if (ptX - 45 > winR) break;
+      if (ptX - 56 > winR) break;
       const ptMode = portals[i + 2];
       const ptHoriz = portals[i + 3];
-      const sw = ptHoriz ? 72 : 28;
-      const sh = ptHoriz ? 28 : 72;
+      const sw = ptHoriz ? 108 : 40;
+      const sh = ptHoriz ? 40 : 108;
       const sx = Math.round((ptX - camX) * SCALE - sw / 2);
-      const sy = Math.round(FLOOR_Y - portals[i + 1] * SCALE - sh / 2);
+      if (sx + sw <= 0 || sx >= 432) continue;
+      const sy = Math.round(FLOOR_Y - (portals[i + 1] - camY) * SCALE - sh / 2);
       const src = ptMode === 1
         ? (ptHoriz ? '/common/img/portal_ship_1.png' : '/common/img/portal_ship_0.png')
         : '/common/img/portal_cube_0.png';
-      const s = this.portalPool[slotIdx++];
-      if (s.x !== sx) s.x = sx;
-      if (s.y !== sy) s.y = sy;
-      if (s.w !== sw) s.w = sw;
-      if (s.h !== sh) s.h = sh;
-      if (s.src !== src) s.src = src;
+      const k = slotIdx++;
+      if (shPtX[k] !== sx) { shPtX[k] = sx; this[`pt${k}x`] = sx; }
+      if (shPtY[k] !== sy) { shPtY[k] = sy; this[`pt${k}y`] = sy; }
+      if (shPtW[k] !== sw) { shPtW[k] = sw; this[`pt${k}w`] = sw; }
+      if (shPtH[k] !== sh) { shPtH[k] = sh; this[`pt${k}h`] = sh; }
+      if (shPtSrc[k] !== src) { shPtSrc[k] = src; this[`pt${k}src`] = src; }
     }
-    while (slotIdx < PORTAL_POOL_SIZE) this.parkSlot(this.portalPool[slotIdx++]);
+    while (slotIdx < PORTAL_POOL_SIZE) {
+      const k = slotIdx++;
+      if (shPtX[k] !== OFF) {
+        shPtX[k] = OFF; shPtY[k] = OFF; shPtW[k] = 0; shPtH[k] = 0;
+        this[`pt${k}x`] = OFF; this[`pt${k}y`] = OFF; this[`pt${k}w`] = 0; this[`pt${k}h`] = 0;
+      }
+    }
 
-    // 8. Secret coins (pool 2)
+    // 9. 1:1 native secret coins (2 flat slots)
     slotIdx = 0;
     const coinSrc = (Math.floor(st.animTime * 4) % 2) === 0 ? '/common/img/coin_0.png' : '/common/img/coin_1.png';
     const coins = lvl.coins;
@@ -2009,22 +2182,29 @@ export default {
       const cx = coins[i];
       if (cx - 24 > winR) break;
       if (st.runCoins[coins[i + 2]]) continue;
-      const sx = Math.round((cx - camX) * SCALE - 12);
-      const sy = Math.round(FLOOR_Y - coins[i + 1] * SCALE - 12);
-      const s = this.coinPool[slotIdx++];
-      if (s.x !== sx) s.x = sx;
-      if (s.y !== sy) s.y = sy;
-      if (s.w !== 24) s.w = 24;
-      if (s.h !== 24) s.h = 24;
-      if (s.src !== coinSrc) s.src = coinSrc;
+      const sx = Math.round((cx - camX) * SCALE - 17);
+      if (sx + 34 <= 0 || sx >= 432) continue;
+      const sy = Math.round(FLOOR_Y - (coins[i + 1] - camY) * SCALE - 17);
+      const k = slotIdx++;
+      if (shCoX[k] !== sx) { shCoX[k] = sx; this[`c${k}x`] = sx; }
+      if (shCoY[k] !== sy) { shCoY[k] = sy; this[`c${k}y`] = sy; }
+      if (shCoW[k] !== 34) { shCoW[k] = 34; this[`c${k}w`] = 34; }
+      if (shCoH[k] !== 34) { shCoH[k] = 34; this[`c${k}h`] = 34; }
+      if (shCoSrc[k] !== coinSrc) { shCoSrc[k] = coinSrc; this[`c${k}src`] = coinSrc; }
     }
-    while (slotIdx < COIN_POOL_SIZE) this.parkSlot(this.coinPool[slotIdx++]);
+    while (slotIdx < COIN_POOL_SIZE) {
+      const k = slotIdx++;
+      if (shCoX[k] !== OFF) {
+        shCoX[k] = OFF; shCoY[k] = OFF; shCoW[k] = 0; shCoH[k] = 0;
+        this[`c${k}x`] = OFF; this[`c${k}y`] = OFF; this[`c${k}w`] = 0; this[`c${k}h`] = 0;
+      }
+    }
 
-    // 9. Checkpoint marker & Finish gate
+    // 10. Checkpoint marker & Finish gate
     if (st.practice && st.checkpoints.length > 0) {
       const cp = st.checkpoints[st.checkpoints.length - 1];
       const cpx = Math.round((cp.px - camX) * SCALE);
-      const cpy = Math.round(FLOOR_Y - (cp.py + 18) * SCALE);
+      const cpy = Math.round(FLOOR_Y - (cp.py + 18 - camY) * SCALE);
       if (cpx >= -16 && cpx <= 448) {
         if (this.cpMarkX !== cpx) this.cpMarkX = cpx;
         if (this.cpMarkY !== cpy) this.cpMarkY = cpy;
@@ -2046,17 +2226,17 @@ export default {
       this.finishCoreX = OFF;
     }
 
-    // 10. Player sprite
+    // 11. 1:1 native Player sprite (Cube 52x52 / Ship 54x42)
     if (st.dead) {
       if (this.playerX !== OFF) this.playerX = OFF;
-      const expand = Math.round((0.20 - Math.max(0, st.deathTimer)) * 110);
-      const bs = 26 + expand;
-      const bx = PLAYER_SCREEN_X + 12 - Math.round(bs / 2);
-      const by = Math.round(FLOOR_Y - (st.py + 15) * SCALE - bs / 2);
+      const expand = Math.round((0.20 - Math.max(0, st.deathTimer)) * 130);
+      const bs = 32 + expand;
+      const bx = PLAYER_SCREEN_X + 18 - Math.round(bs / 2);
+      const by = Math.round(FLOOR_Y - (st.py + 15 - camY) * SCALE - bs / 2);
       if (this.burstS !== bs) this.burstS = bs;
       if (this.burstX !== bx) this.burstX = bx;
       if (this.burstY !== by) this.burstY = by;
-      const bc = Math.floor(st.deathTimer * 25) % 2 === 0 ? '#ffe033' : '#ff4433';
+      const bc = Math.floor(st.deathTimer * 25) % 2 === 0 ? '#ffe033' : '#ff3838';
       if (this.burstCol !== bc) this.burstCol = bc;
     } else {
       if (this.burstS !== 0) {
@@ -2067,37 +2247,37 @@ export default {
       if (st.mode === 0) {
         const skId = SKIN_IDS[gSave.skin] || 'classic';
         const frame = getCubeFrameIndex(st);
-        const px = PLAYER_SCREEN_X - 5;
-        const py = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE) * SCALE - 5);
+        const px = PLAYER_SCREEN_X - 8;
+        const py = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE - camY) * SCALE - 8);
         const src = `/common/img/cube_${skId}_${frame}.png`;
-        if (this.playerW !== 34) this.playerW = 34;
-        if (this.playerH !== 34) this.playerH = 34;
+        if (this.playerW !== 52) this.playerW = 52;
+        if (this.playerH !== 52) this.playerH = 52;
         if (this.playerX !== px) this.playerX = px;
         if (this.playerY !== py) this.playerY = py;
         if (this.playerSrc !== src) this.playerSrc = src;
       } else {
         const frame = getShipFrameIndex(st);
-        const px = PLAYER_SCREEN_X - 8;
-        const py = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE) * SCALE - 4);
+        const px = PLAYER_SCREEN_X - 9;
+        const py = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE - camY) * SCALE - 3);
         const src = `/common/img/ship_${frame}.png`;
-        if (this.playerW !== 40) this.playerW = 40;
-        if (this.playerH !== 32) this.playerH = 32;
+        if (this.playerW !== 54) this.playerW = 54;
+        if (this.playerH !== 42) this.playerH = 42;
         if (this.playerX !== px) this.playerX = px;
         if (this.playerY !== py) this.playerY = py;
         if (this.playerSrc !== src) this.playerSrc = src;
       }
     }
 
-    // 11. HUD (dirty-checked!)
+    // 12. HUD (dirty-checked, 100% safe-area visible!)
     const pctVal = getProgressPct(st);
     if (this.pct !== pctVal) {
       this.pct = pctVal;
-      this.hudFillW = pctVal * 2;
+      this.hudFillW = Math.round(pctVal * 1.16);
     }
     const ml = st.mode === 1 ? 'SHIP' : 'CUBE';
     if (this.modeLabel !== ml) this.modeLabel = ml;
-    const hLeft = this.showFps ? `${gLiveFps} FPS` : ml;
-    if (this.hudLeftText !== hLeft) this.hudLeftText = hLeft;
+    const tag = this.showFps ? `${gLiveFps} FPS` : ml;
+    if (this.hudTag !== tag) this.hudTag = tag;
     if (this.attempts !== st.attempts) this.attempts = st.attempts;
     if (this.cpCount !== st.checkpoints.length) this.cpCount = st.checkpoints.length;
   },
@@ -2162,6 +2342,7 @@ export default {
     if (!gState) return;
     gState.practice = !gState.practice;
     this.practice = gState.practice;
+    this.touchH = this.practice ? 362 : 456;
     this.paused = false;
     resetRun(gState, false);
     this.clearPools();
