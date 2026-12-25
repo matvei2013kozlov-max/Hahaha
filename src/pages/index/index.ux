@@ -54,7 +54,7 @@
       <text class="gd-lbl-play" style="left: 152px; top: 308px; width: 128px;">PLAY</text>
       <text class="gd-lbl" style="left: 294px; top: 290px; width: 100px;">FPS: {{fps}}</text>
 
-      <text class="menu-foot">Stereo Madness • v5.0.0</text>
+      <text class="menu-foot">Stereo Madness • v5.0.1</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -246,7 +246,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot">Watch Dash v5.0.0 • RGBA + Dirty-Rect</text>
+      <text class="set-foot">Watch Dash v5.0.1 • Baked Tiles</text>
     </div>
 
     <!-- ==================== GAMEPLAY (Opaque baked world tiles: 3-4 moving images per frame!) ==================== -->
