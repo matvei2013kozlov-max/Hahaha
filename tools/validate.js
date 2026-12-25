@@ -223,21 +223,7 @@ function checkImageAssets() {
     const p = `/common/img/ship_${i}.png`;
     if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) { err(`Missing ship frame: ${p}`); missing++; }
   }
-  for (const kind of ['full', 'short', 'mini']) {
-    for (const flip of [0, 1]) {
-      for (let c = 1; c <= 16; c++) {
-        const p = `/common/img/spike_${kind}_${flip}_${c}.png`;
-        if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) { err(`Missing spike cluster: ${p}`); missing++; }
-      }
-    }
-  }
-  for (let c = 1; c <= 32; c++) {
-    for (const flip of [0, 1]) {
-      const p = `/common/img/pit_${flip}_${c}.png`;
-      if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) { err(`Missing pit strip: ${p}`); missing++; }
-    }
-  }
-  // Pre-composited spike combo sprites (scombo_<levelIdx>_<comboId>.png)
+  // Spike/pit/combo sprites are bake-only (build/bake_tmp), composited into world tiles.
   const levelsText = fs.readFileSync(path.join(SRC, 'common', 'levels.js'), 'utf8');
   const cm = levelsText.match(/export const SPIKE_COMBOS = (\{[\s\S]*?\});/);
   if (cm) {
@@ -249,7 +235,6 @@ function checkImageAssets() {
         if (!list[ci] || !(list[ci].w > 0) || !(list[ci].h > 0) || !Array.isArray(list[ci].glyphs)) {
           err(`Invalid spike combo metadata: ${lid}[${ci}]`);
         }
-        if (!fs.existsSync(path.join(SRC, p))) { err(`Missing spike combo sprite: ${p}`); missing++; }
       }
     });
   } else {
@@ -275,7 +260,7 @@ function checkImageAssets() {
           if (![x, w, yTop, h, id].every(Number.isFinite)) { err(`LEVEL_TILES[${li}][${i}] invalid number`); break; }
           if (x < prevX) { err(`LEVEL_TILES[${li}] not sorted at ${x}`); break; }
           prevX = x;
-          if (w * h * 4 > 390000) { err(`Tile ${li}/${id} decoded RGBA ${w * h * 4} > 390000`); }
+          if (w * h * 4 > 160000) { err(`Tile ${li}/${id} decoded RGBA ${w * h * 4} > 160000 (watch RAM safety cap)`); }
           for (let z = 0; z < zc; z++) {
             const p = `common/img/tile_${li}_${z}_${id}.png`;
             if (!fs.existsSync(path.join(SRC, p))) { err(`Missing tile sprite: ${p}`); missing++; }
@@ -284,10 +269,10 @@ function checkImageAssets() {
       }
     }
   }
-  for (const extra of ['spike_full_2_1.png', 'spike_full_3_1.png', 'ui_play_lg.png', 'ui_gear_lg.png', 'ui_back.png', 'ui_pause.png', 'logo.png']) {
+  for (const extra of ['ui_play_lg.png', 'ui_gear_lg.png', 'ui_back.png', 'ui_pause.png', 'logo.png', 'diff_easy.png', 'diff_normal.png']) {
     if (!fs.existsSync(path.join(SRC, 'common', 'img', extra))) { err(`Missing asset: ${extra}`); missing++; }
   }
-  if (missing === 0) ok(`All ${refs.size} static refs + 40 cubes + 5 ships + 98 spike clusters + 64 pit strips + combo sprites + baked world tiles + UI icons exist`);
+  if (missing === 0) ok(`All ${refs.size} static refs + 40 cubes + 5 ships + tight opaque world tiles + UI icons + difficulty faces exist`);
 }
 
 function checkPhysicsDeterminism() {

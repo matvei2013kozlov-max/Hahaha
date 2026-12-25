@@ -52,13 +52,20 @@
       <!-- Clean micro labels clear of jumping cube runway -->
       <text class="gd-lbl" style="left: 38px; top: 290px; width: 100px;">ICONS</text>
       <text class="gd-lbl-play" style="left: 152px; top: 308px; width: 128px;">PLAY</text>
-      <text class="gd-lbl" style="left: 294px; top: 290px; width: 100px;">FPS: {{fps}}</text>
+      <text class="gd-lbl" style="left: 294px; top: 290px; width: 100px;">SETTINGS</text>
 
-      <text class="menu-foot">Stereo Madness • v5.0.1</text>
+      <text class="menu-foot">Stereo Madness • v5.1.0</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
     <div if="{{screen === 'levels'}}" class="full panel-bg">
+      <div class="grid-h" style="top: 128px; background-color: #3a86ff;"></div>
+      <div class="grid-h" style="top: 256px; background-color: #3a86ff;"></div>
+      <div class="grid-h" style="top: 384px; background-color: #3a86ff;"></div>
+      <div class="grid-v" style="left: 108px; height: 514px; background-color: #3a86ff;"></div>
+      <div class="grid-v" style="left: 216px; height: 514px; background-color: #3a86ff;"></div>
+      <div class="grid-v" style="left: 324px; height: 514px; background-color: #3a86ff;"></div>
+
       <div class="top-bar">
         <div class="btn-back" onclick="goMenu">
           <image class="ic-back" src="/common/img/ui_back.png"></image>
@@ -69,9 +76,10 @@
 
       <div class="lvl-card card-main">
         <div class="lvl-head">
+          <image class="lvl-face" src="/common/img/diff_easy.png"></image>
           <div class="lvl-title-col">
             <text class="lvl-name">{{lvl0Name}}</text>
-            <text class="lvl-diff">EASY 1★  •  Stereo Madness</text>
+            <text class="lvl-diff">EASY 1★  •  RobTop</text>
           </div>
           <div class="coin-row">
             <image class="coin-slot" src="{{lvl0Coin0}}"></image>
@@ -108,9 +116,10 @@
 
       <div class="lvl-card card-test">
         <div class="lvl-head">
+          <image class="lvl-face" src="/common/img/diff_normal.png"></image>
           <div class="lvl-title-col">
             <text class="lvl-name-sm">Spike Practice</text>
-            <text class="lvl-diff-sm">TEST  •  Physics &amp; FPS</text>
+            <text class="lvl-diff-sm">NORMAL  •  Physics &amp; FPS</text>
           </div>
           <div class="coin-row">
             <image class="coin-slot" src="{{lvl1Coin0}}"></image>
@@ -148,6 +157,13 @@
 
     <!-- ==================== ICON KIT ==================== -->
     <div if="{{screen === 'icons'}}" class="full panel-bg">
+      <div class="grid-h" style="top: 128px; background-color: #3a86ff;"></div>
+      <div class="grid-h" style="top: 256px; background-color: #3a86ff;"></div>
+      <div class="grid-h" style="top: 384px; background-color: #3a86ff;"></div>
+      <div class="grid-v" style="left: 108px; height: 514px; background-color: #3a86ff;"></div>
+      <div class="grid-v" style="left: 216px; height: 514px; background-color: #3a86ff;"></div>
+      <div class="grid-v" style="left: 324px; height: 514px; background-color: #3a86ff;"></div>
+
       <div class="top-bar">
         <div class="btn-back" onclick="goMenu">
           <image class="ic-back" src="/common/img/ui_back.png"></image>
@@ -159,27 +175,26 @@
       <div class="icon-stage">
         <image class="icon-hero" src="{{activeSkinPreview}}"></image>
         <text class="icon-name">{{activeSkinName}}</text>
-        <text class="icon-sub">Original GD style • watch crisp</text>
       </div>
 
       <div class="skin-grid">
-        <div class="skin-tile" style="border-color: {{skinIdx === 0 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin0">
+        <div class="skin-tile" style="background-color: #27c93f; border-color: {{skinIdx === 0 ? '#ffe028' : '#0b1018'}};" onclick="pickSkin0">
           <image class="skin-img" src="/common/img/skin_preview_classic.png"></image>
           <text class="skin-lbl">Classic</text>
         </div>
-        <div class="skin-tile" style="border-color: {{skinIdx === 1 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin1">
+        <div class="skin-tile" style="background-color: #ffc21e; border-color: {{skinIdx === 1 ? '#ffffff' : '#0b1018'}};" onclick="pickSkin1">
           <image class="skin-img" src="/common/img/skin_preview_neon.png"></image>
           <text class="skin-lbl">Gold</text>
         </div>
-        <div class="skin-tile" style="border-color: {{skinIdx === 2 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin2">
+        <div class="skin-tile" style="background-color: #ff3b30; border-color: {{skinIdx === 2 ? '#ffe028' : '#0b1018'}};" onclick="pickSkin2">
           <image class="skin-img" src="/common/img/skin_preview_fire.png"></image>
           <text class="skin-lbl">Demon</text>
         </div>
-        <div class="skin-tile" style="border-color: {{skinIdx === 3 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin3">
+        <div class="skin-tile" style="background-color: #29c7ff; border-color: {{skinIdx === 3 ? '#ffe028' : '#0b1018'}};" onclick="pickSkin3">
           <image class="skin-img" src="/common/img/skin_preview_ice.png"></image>
           <text class="skin-lbl">Frost</text>
         </div>
-        <div class="skin-tile" style="border-color: {{skinIdx === 4 ? '#ffe028' : '#3566d6'}};" onclick="pickSkin4">
+        <div class="skin-tile" style="background-color: #a94bff; border-color: {{skinIdx === 4 ? '#ffe028' : '#0b1018'}};" onclick="pickSkin4">
           <image class="skin-img" src="/common/img/skin_preview_void.png"></image>
           <text class="skin-lbl">Void</text>
         </div>
@@ -192,6 +207,13 @@
 
     <!-- ==================== SETTINGS ==================== -->
     <div if="{{screen === 'settings'}}" class="full panel-bg">
+      <div class="grid-h" style="top: 128px; background-color: #3a86ff;"></div>
+      <div class="grid-h" style="top: 256px; background-color: #3a86ff;"></div>
+      <div class="grid-h" style="top: 384px; background-color: #3a86ff;"></div>
+      <div class="grid-v" style="left: 108px; height: 514px; background-color: #3a86ff;"></div>
+      <div class="grid-v" style="left: 216px; height: 514px; background-color: #3a86ff;"></div>
+      <div class="grid-v" style="left: 324px; height: 514px; background-color: #3a86ff;"></div>
+
       <div class="top-bar">
         <div class="btn-back" onclick="goMenu">
           <image class="ic-back" src="/common/img/ui_back.png"></image>
@@ -200,25 +222,26 @@
         <div class="bar-spacer"></div>
       </div>
 
-      <div class="set-card">
-        <text class="set-title">FPS LIMIT</text>
-        <text class="set-sub">Same dt physics at every FPS</text>
-        <div class="fps-row">
-          <div class="fps-btn" style="background-color: {{fps === 10 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 10 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps10">
-            <text class="fps-txt">10</text>
-          </div>
-          <div class="fps-btn" style="background-color: {{fps === 15 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 15 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps15">
-            <text class="fps-txt">15</text>
-          </div>
-          <div class="fps-btn" style="background-color: {{fps === 20 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 20 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps20">
-            <text class="fps-txt">20</text>
-          </div>
-          <div class="fps-btn" style="background-color: {{fps === 25 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 25 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps25">
-            <text class="fps-txt">25</text>
-          </div>
-          <div class="fps-btn" style="background-color: {{fps === 30 ? '#38d820' : '#0f266e'}}; border-color: {{fps === 30 ? '#f0ffe8' : '#4a7aff'}};" onclick="setFps30">
-            <text class="fps-txt">30</text>
-          </div>
+      <image class="set-gear" src="/common/img/ui_gear_lg.png"></image>
+      <text class="fps-big">FPS: {{fps}}</text>
+      <div class="fps-row">
+        <div class="fps-btn" style="background-color: {{fps === 5 ? '#38d820' : '#0f2f8a'}};" onclick="setFps5">
+          <text class="fps-txt">5</text>
+        </div>
+        <div class="fps-btn" style="background-color: {{fps === 10 ? '#38d820' : '#0f2f8a'}};" onclick="setFps10">
+          <text class="fps-txt">10</text>
+        </div>
+        <div class="fps-btn" style="background-color: {{fps === 15 ? '#38d820' : '#0f2f8a'}};" onclick="setFps15">
+          <text class="fps-txt">15</text>
+        </div>
+        <div class="fps-btn" style="background-color: {{fps === 20 ? '#38d820' : '#0f2f8a'}};" onclick="setFps20">
+          <text class="fps-txt">20</text>
+        </div>
+        <div class="fps-btn" style="background-color: {{fps === 25 ? '#38d820' : '#0f2f8a'}};" onclick="setFps25">
+          <text class="fps-txt">25</text>
+        </div>
+        <div class="fps-btn" style="background-color: {{fps === 30 ? '#38d820' : '#0f2f8a'}};" onclick="setFps30">
+          <text class="fps-txt">30</text>
         </div>
       </div>
 
@@ -246,7 +269,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot">Watch Dash v5.0.1 • Baked Tiles</text>
+      <text class="set-foot">Watch Dash v5.1.0</text>
     </div>
 
     <!-- ==================== GAMEPLAY (Opaque baked world tiles: 3-4 moving images per frame!) ==================== -->
@@ -256,19 +279,27 @@
 
       <!-- ISOLATED ZERO-TEXT PLAYFIELD LAYER -->
       <stack class="play-layer">
-      <!-- Opaque baked world tiles: deco + solids + pits + spikes + portals baked into ONE image each (6 slots) -->
+      <!-- STATIC GD Square Grid (screen-fixed, BELOW tiles so blocks/spikes cover it like real GD) -->
+      <div class="grid-h" style="top: 132px; background-color: {{bgGridColor}};"></div>
+      <div class="grid-h" style="top: 266px; background-color: {{bgGridColor}};"></div>
+      <div class="grid-v" style="left: 144px; background-color: {{bgGridColor}};"></div>
+      <div class="grid-v" style="left: 288px; background-color: {{bgGridColor}};"></div>
+
+      <!-- Opaque baked world tiles: tight rectangles (<=105 KB decoded each), 14 slots -->
       <image class="sprite" style="left: {{t0x}}px; top: {{t0y}}px; width: {{t0w}}px; height: {{t0h}}px;" src="{{t0src}}"></image>
       <image class="sprite" style="left: {{t1x}}px; top: {{t1y}}px; width: {{t1w}}px; height: {{t1h}}px;" src="{{t1src}}"></image>
       <image class="sprite" style="left: {{t2x}}px; top: {{t2y}}px; width: {{t2w}}px; height: {{t2h}}px;" src="{{t2src}}"></image>
       <image class="sprite" style="left: {{t3x}}px; top: {{t3y}}px; width: {{t3w}}px; height: {{t3h}}px;" src="{{t3src}}"></image>
       <image class="sprite" style="left: {{t4x}}px; top: {{t4y}}px; width: {{t4w}}px; height: {{t4h}}px;" src="{{t4src}}"></image>
       <image class="sprite" style="left: {{t5x}}px; top: {{t5y}}px; width: {{t5w}}px; height: {{t5h}}px;" src="{{t5src}}"></image>
-
-      <!-- STATIC GD Square Grid (screen-fixed, drawn above tiles) -->
-      <div class="grid-h" style="top: 132px; background-color: {{bgGridColor}};"></div>
-      <div class="grid-h" style="top: 266px; background-color: {{bgGridColor}};"></div>
-      <div class="grid-v" style="left: 144px; background-color: {{bgGridColor}};"></div>
-      <div class="grid-v" style="left: 288px; background-color: {{bgGridColor}};"></div>
+      <image class="sprite" style="left: {{t6x}}px; top: {{t6y}}px; width: {{t6w}}px; height: {{t6h}}px;" src="{{t6src}}"></image>
+      <image class="sprite" style="left: {{t7x}}px; top: {{t7y}}px; width: {{t7w}}px; height: {{t7h}}px;" src="{{t7src}}"></image>
+      <image class="sprite" style="left: {{t8x}}px; top: {{t8y}}px; width: {{t8w}}px; height: {{t8h}}px;" src="{{t8src}}"></image>
+      <image class="sprite" style="left: {{t9x}}px; top: {{t9y}}px; width: {{t9w}}px; height: {{t9h}}px;" src="{{t9src}}"></image>
+      <image class="sprite" style="left: {{t10x}}px; top: {{t10y}}px; width: {{t10w}}px; height: {{t10h}}px;" src="{{t10src}}"></image>
+      <image class="sprite" style="left: {{t11x}}px; top: {{t11y}}px; width: {{t11w}}px; height: {{t11h}}px;" src="{{t11src}}"></image>
+      <image class="sprite" style="left: {{t12x}}px; top: {{t12y}}px; width: {{t12w}}px; height: {{t12h}}px;" src="{{t12src}}"></image>
+      <image class="sprite" style="left: {{t13x}}px; top: {{t13y}}px; width: {{t13w}}px; height: {{t13h}}px;" src="{{t13src}}"></image>
 
       <!-- 1:1 Native PNG8 Secret Coins (2 stable slots) -->
       <image class="sprite" style="left: {{c0x}}px; top: {{c0y}}px; width: {{c0w}}px; height: {{c0h}}px;" src="{{c0src}}"></image>
@@ -322,7 +353,7 @@
       <!-- Safe-Area Top HUD (48px horizontal / 20px top margin clears curved corners!) -->
       <div class="hud">
         <div class="hud-track">
-          <div class="hud-fill" style="width: {{hudFillW}}px; background-color: {{practice ? '#00e5ff' : '#44ff33'}};"></div>
+          <div class="hud-fill" style="width: {{hudFillW}}px; background-color: #38e8ff;"></div>
         </div>
         <text class="hud-pct">{{pct}}%</text>
         <div class="hud-fps">
@@ -399,7 +430,7 @@
 }
 
 .panel-bg {
-  background-color: #0042c4;
+  background-color: #1264ff;
   align-items: center;
   padding-top: 20px;
 }
@@ -610,11 +641,11 @@
 .btn-back {
   width: 48px;
   height: 42px;
-  background-color: #0066ff;
+  background-color: #0b3aa8;
   border-width: 3px;
   border-style: solid;
   border-color: #0b1018;
-  border-radius: 12px;
+  border-radius: 10px;
   align-items: center;
   justify-content: center;
 }
@@ -627,7 +658,7 @@
 .bar-title {
   font-size: 22px;
   font-weight: bold;
-  color: #ffe830;
+  color: #ffffff;
 }
 
 .bar-spacer {
@@ -646,8 +677,8 @@
   margin-bottom: 12px;
 }
 
-.card-main { background-color: #0060ea; border-color: #0b1018; }
-.card-test { background-color: #163b96; border-color: #0b1018; }
+.card-main { background-color: #0b4bd8; border-color: #0b1018; }
+.card-test { background-color: #132e7a; border-color: #0b1018; }
 
 .lvl-head {
   width: 350px;
@@ -657,13 +688,14 @@
   margin-bottom: 8px;
 }
 
-.lvl-title-col { flex-direction: column; }
-.lvl-name { font-size: 22px; font-weight: bold; color: #ffffff; }
-.lvl-name-sm { font-size: 20px; font-weight: bold; color: #e8f2ff; }
-.lvl-diff { font-size: 14px; font-weight: bold; color: #84ff4a; }
-.lvl-diff-sm { font-size: 13px; color: #a6d4ff; }
+.lvl-face { width: 46px; height: 46px; margin-right: 4px; }
+.lvl-title-col { width: 176px; flex-direction: column; }
+.lvl-name { font-size: 19px; font-weight: bold; color: #ffffff; }
+.lvl-name-sm { font-size: 18px; font-weight: bold; color: #e8f2ff; }
+.lvl-diff { font-size: 12px; font-weight: bold; color: #84ff4a; }
+.lvl-diff-sm { font-size: 12px; color: #a6d4ff; }
 .coin-row { flex-direction: row; align-items: center; }
-.coin-slot { width: 22px; height: 22px; margin-left: 5px; }
+.coin-slot { width: 20px; height: 20px; margin-left: 4px; }
 
 .prog-row {
   width: 350px;
@@ -725,9 +757,9 @@
 
 /* ==================== ICON KIT ==================== */
 .icon-stage {
-  width: 356px;
-  height: 152px;
-  background-color: #005ce0;
+  width: 300px;
+  height: 132px;
+  background-color: #0b4bd8;
   border-width: 4px;
   border-style: solid;
   border-color: #0b1018;
@@ -735,34 +767,32 @@
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
-.icon-hero { width: 52px; height: 52px; margin-bottom: 10px; }
-.icon-name { font-size: 24px; font-weight: bold; color: #ffe830; }
-.icon-sub { font-size: 14px; color: #cbe6ff; }
+.icon-hero { width: 52px; height: 52px; margin-bottom: 8px; }
+.icon-name { font-size: 23px; font-weight: bold; color: #ffe830; }
 
 .skin-grid {
-  width: 384px;
+  width: 392px;
   flex-direction: row;
-  flex-wrap: wrap;
   justify-content: space-between;
   margin-bottom: 14px;
 }
 
 .skin-tile {
   width: 72px;
-  height: 92px;
-  background-color: #0c2b80;
-  border-width: 3px;
+  height: 86px;
+  border-width: 4px;
   border-style: solid;
-  border-radius: 12px;
+  border-color: #0b1018;
+  border-radius: 14px;
   align-items: center;
   justify-content: center;
   flex-direction: column;
 }
 
-.skin-img { width: 52px; height: 52px; margin-bottom: 4px; }
+.skin-img { width: 48px; height: 48px; margin-bottom: 2px; }
 .skin-lbl { font-size: 12px; font-weight: bold; color: #ffffff; }
 
 .btn-done {
@@ -778,52 +808,49 @@
 }
 
 /* ==================== SETTINGS ==================== */
-.set-card {
-  width: 376px;
-  background-color: #005ad6;
-  border-width: 4px;
-  border-style: solid;
-  border-color: #0b1018;
-  border-radius: 16px;
-  padding: 12px;
-  flex-direction: column;
-  margin-bottom: 10px;
+.set-gear {
+  width: 54px;
+  height: 54px;
+  margin-top: 2px;
+  margin-bottom: 2px;
 }
 
-.set-title { font-size: 19px; font-weight: bold; color: #ffe830; margin-bottom: 2px; }
-.set-title-sm { font-size: 17px; font-weight: bold; color: #ffffff; }
-.set-sub { font-size: 13px; color: #cde8ff; }
+.fps-big { font-size: 20px; font-weight: bold; color: #ffffff; margin-bottom: 6px; }
+.set-title-sm { font-size: 16px; font-weight: bold; color: #ffffff; }
+.set-sub { font-size: 12px; color: #cde8ff; }
 
 .fps-row {
-  width: 344px;
+  width: 336px;
   height: 48px;
   flex-direction: row;
   justify-content: space-between;
-  margin-top: 8px;
+  margin-bottom: 10px;
 }
 
 .fps-btn {
-  width: 62px;
-  height: 46px;
+  width: 48px;
+  height: 44px;
+  background-color: #0f2f8a;
   border-width: 3px;
   border-style: solid;
-  border-radius: 10px;
+  border-color: #ffffff;
+  border-radius: 8px;
   align-items: center;
   justify-content: center;
 }
 
-.fps-txt { font-size: 20px; font-weight: bold; color: #ffffff; }
+.fps-txt { font-size: 18px; font-weight: bold; color: #ffffff; }
 
 .set-row {
-  width: 376px;
-  height: 66px;
-  background-color: #0f2f8a;
+  width: 356px;
+  height: 58px;
+  background-color: #0b3596;
   border-width: 3px;
   border-style: solid;
   border-color: #0b1018;
-  border-radius: 14px;
-  padding-left: 14px;
-  padding-right: 14px;
+  border-radius: 12px;
+  padding-left: 12px;
+  padding-right: 12px;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
@@ -833,21 +860,21 @@
 .set-row-l { flex-direction: column; }
 
 .pill {
-  width: 66px;
-  height: 34px;
+  width: 62px;
+  height: 32px;
   border-width: 2px;
   border-style: solid;
   border-color: #0b1018;
-  border-radius: 17px;
+  border-radius: 16px;
   align-items: center;
   justify-content: center;
 }
 
-.pill-txt { font-size: 15px; font-weight: bold; color: #ffffff; }
+.pill-txt { font-size: 14px; font-weight: bold; color: #ffffff; }
 
 .btn-reset {
-  width: 296px;
-  height: 44px;
+  width: 276px;
+  height: 42px;
   background-color: #9e2234;
   border-width: 3px;
   border-style: solid;
@@ -855,11 +882,11 @@
   border-radius: 12px;
   align-items: center;
   justify-content: center;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .btn-reset-txt { font-size: 15px; font-weight: bold; color: #ffffff; }
-.set-foot { margin-top: 10px; font-size: 13px; color: #b4d8ff; }
+.set-foot { margin-top: 8px; font-size: 12px; color: #cfe4ff; }
 
 /* ==================== GAMEPLAY ==================== */
 .sky {
@@ -1050,7 +1077,7 @@
 }
 
 .hud-track {
-  width: 120px;
+  width: 150px;
   height: 14px;
   background-color: #04102c;
   border-width: 2px;
@@ -1060,12 +1087,12 @@
   flex-direction: row;
 }
 
-.hud-fill { height: 10px; border-radius: 5px; }
-.hud-pct { width: 48px; height: 24px; text-align: center; font-size: 15px; font-weight: bold; color: #ffffff; }
+.hud-fill { height: 10px; border-radius: 5px; background-color: #38e8ff; }
+.hud-pct { width: 44px; height: 24px; text-align: center; font-size: 15px; font-weight: bold; color: #ffffff; }
 
 .hud-fps {
-  width: 82px;
-  height: 28px;
+  width: 66px;
+  height: 26px;
   background-color: #041438;
   border-width: 2px;
   border-style: solid;
@@ -1075,12 +1102,12 @@
   justify-content: center;
 }
 
-.hud-fps-txt { width: 76px; height: 22px; text-align: center; font-size: 15px; font-weight: bold; color: #f0ff22; }
+.hud-fps-txt { width: 60px; height: 20px; text-align: center; font-size: 13px; font-weight: bold; color: #f0ff22; }
 
 .btn-pause {
-  width: 42px;
+  width: 40px;
   height: 34px;
-  background-color: #0c2666;
+  background-color: #0b3aa8;
   border-width: 2px;
   border-style: solid;
   border-color: #ffffff;
@@ -1089,7 +1116,7 @@
   justify-content: center;
 }
 
-.ic-pause { width: 22px; height: 22px; }
+.ic-pause { width: 20px; height: 20px; }
 
 /* Overlays */
 .overlay-card {
@@ -1098,17 +1125,17 @@
   top: 64px;
   width: 348px;
   height: 386px;
-  background-color: #0c2468;
+  background-color: #0b3aa8;
   border-width: 4px;
   border-style: solid;
-  border-color: #0b1018;
+  border-color: #ffffff;
   border-radius: 20px;
   align-items: center;
   flex-direction: column;
   padding-top: 18px;
 }
 
-.ov-win { background-color: #10326e; border-color: #ffe033; }
+.ov-win { background-color: #0b3aa8; border-color: #ffe033; }
 .ov-title { font-size: 28px; font-weight: bold; color: #ffe830; }
 .ov-win-title { font-size: 24px; font-weight: bold; color: #70ff58; }
 .ov-sub { font-size: 15px; color: #d0ebff; margin-top: 4px; margin-bottom: 12px; }
@@ -1183,7 +1210,7 @@ const SKIN_IDS = ['classic', 'neon', 'fire', 'ice', 'void'];
 const SKIN_NAMES = ['Classic', 'Gold', 'Demon', 'Frost', 'Void'];
 const CELL = 30;
 
-const TILE_POOL_SIZE = 6;
+const TILE_POOL_SIZE = 14;
 const COIN_POOL_SIZE = 2;
 const MIN_YIELD_MS = 6;
 
@@ -1269,15 +1296,15 @@ const shTile = makeShadow(TILE_POOL_SIZE);
 const shCo = makeShadow(COIN_POOL_SIZE);
 
 // Zero-allocation scratch arrays for stable ID-pinned slot assignment
-const visId = new Array(8).fill(0);
-const visX = new Array(8).fill(0);
-const visY = new Array(8).fill(0);
-const visW = new Array(8).fill(0);
-const visH = new Array(8).fill(0);
-const visBg = new Array(8).fill('');
-const visBc = new Array(8).fill('');
-const visSrc = new Array(8).fill('');
-const visAssigned = new Array(8).fill(-1);
+const visId = new Array(16).fill(0);
+const visX = new Array(16).fill(0);
+const visY = new Array(16).fill(0);
+const visW = new Array(16).fill(0);
+const visH = new Array(16).fill(0);
+const visBg = new Array(16).fill('');
+const visBc = new Array(16).fill('');
+const visSrc = new Array(16).fill('');
+const visAssigned = new Array(16).fill(-1);
 
 let shGroundY = FLOOR_Y;
 let shCpV = false, shCpX = -999, shCpY = -999;
@@ -1459,7 +1486,7 @@ export default {
         if (data) {
           try {
             const parsed = JSON.parse(data);
-            if ([10, 15, 20, 25, 30].indexOf(parsed.fps) >= 0) gSave.fps = parsed.fps;
+            if ([5, 10, 15, 20, 25, 30].indexOf(parsed.fps) >= 0) gSave.fps = parsed.fps;
             if (parsed.skin >= 0 && parsed.skin < SKIN_IDS.length) gSave.skin = parsed.skin;
             if (typeof parsed.autoCp === 'boolean') gSave.autoCp = parsed.autoCp;
             gSave.showFps = parsed.saveVer >= 3 && typeof parsed.showFps === 'boolean' ? parsed.showFps : true;
@@ -1551,6 +1578,7 @@ export default {
   pickSkin4() { this.pickSkin(4); },
 
   setFps(val) { gSave.fps = val; this.fps = val; this.persistSave(); },
+  setFps5() { this.setFps(5); },
   setFps10() { this.setFps(10); },
   setFps15() { this.setFps(15); },
   setFps20() { this.setFps(20); },
@@ -1695,7 +1723,7 @@ export default {
     this.stopAllTimers();
     this.won = true;
     this.pct = 100;
-    this.hudFillW = 116;
+    this.hudFillW = 146;
     this.attempts = gState.attempts;
     this.jumps = gState.jumps;
     let cnt = 0;
@@ -1843,7 +1871,7 @@ export default {
       const pctVal = getProgressPct(st);
       if (this.pct !== pctVal) {
         this.pct = pctVal;
-        this.hudFillW = Math.round(pctVal * 1.16);
+        this.hudFillW = Math.round(pctVal * 1.46);
       }
       const tag = this.showFps ? (FPS_LABELS[gLiveFps > 60 ? 60 : (gLiveFps < 0 ? 0 : gLiveFps)]) : ml;
       if (this.hudTag !== tag) this.hudTag = tag;
@@ -1866,7 +1894,7 @@ export default {
     if (!gState || this.won) return;
     gState.hold = false;
     const pVal = getProgressPct(gState);
-    if (this.pct !== pVal) { this.pct = pVal; this.hudFillW = Math.round(pVal * 1.16); }
+    if (this.pct !== pVal) { this.pct = pVal; this.hudFillW = Math.round(pVal * 1.46); }
     this.paused = true;
     this.stopAllTimers();
     this.flushSave();
