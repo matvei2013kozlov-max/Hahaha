@@ -112,7 +112,7 @@ function checkLevels() {
     checkNumericArray(lvl.solids, 5, `${lvl.id}.solids`, true);
     checkNumericArray(lvl.deco, 4, `${lvl.id}.deco`, true);
     checkNumericArray(lvl.pits, 5, `${lvl.id}.pits`, true);
-    checkNumericArray(lvl.spikes, 4, `${lvl.id}.spikes`, true);
+    checkNumericArray(lvl.spikes, 5, `${lvl.id}.spikes`, true);
     checkNumericArray(lvl.portals, 4, `${lvl.id}.portals`, true);
     checkNumericArray(lvl.coins, 3, `${lvl.id}.coins`, true);
 
@@ -137,19 +137,20 @@ function checkLevels() {
     const solidCount = lvl.solids.length / 5;
     const decoCount = lvl.deco.length / 4;
     const pitCount = lvl.pits.length / 5;
-    const spikeCount = lvl.spikes.length / 4;
+    const spikeClusterCount = lvl.spikes.length / 5;
+    let totalSpikes = 0;
+    for (let i = 0; i < lvl.spikes.length; i += 5) {
+      totalSpikes += lvl.spikes[i + 4];
+      if (lvl.spikes[i] > lvl.finishX) warn(`${lvl.id}: spike cluster at X=${lvl.spikes[i]} past finishX=${lvl.finishX}`);
+    }
     const coinCount = lvl.coins.length / 3;
     const zoneCount = lvl.colors.length / 3;
 
-    // Ensure no object lies past finishX + 200
-    for (let i = 0; i < lvl.spikes.length; i += 4) {
-      if (lvl.spikes[i] > lvl.finishX) warn(`${lvl.id}: spike at X=${lvl.spikes[i]} past finishX=${lvl.finishX}`);
-    }
     for (let i = 0; i < lvl.coins.length; i += 3) {
       if (lvl.coins[i] > lvl.finishX) err(`${lvl.id}: coin at X=${lvl.coins[i]} past finishX=${lvl.finishX}`);
     }
 
-    ok(`finishX=${lvl.finishX} | solids=${solidCount} chunks | deco=${decoCount} chunks | pits=${pitCount} strips | spikes=${spikeCount} | portals=${portalCount} (ship=${shipPortals}, cube=${cubePortals}) | coins=${coinCount} | zones=${zoneCount}`);
+    ok(`finishX=${lvl.finishX} | solids=${solidCount} chunks | deco=${decoCount} chunks | pits=${pitCount} strips | spikes=${totalSpikes} (${spikeClusterCount} clusters) | portals=${portalCount} (ship=${shipPortals}, cube=${cubePortals}) | coins=${coinCount} | zones=${zoneCount}`);
   }
 }
 
@@ -175,7 +176,6 @@ function checkForbiddenApis() {
   for (const f of files) {
     if (f.endsWith('levels.js')) continue;
     const raw = fs.readFileSync(f, 'utf8');
-    // Strip JS/HTML comments so explanatory notes don't trigger false positives
     const clean = raw
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -210,25 +210,30 @@ function checkImageAssets() {
       missing++;
     }
   }
-  // Check dynamically constructed cube frame paths (5 skins x 12 frames) and ship frames (5)
+  // Check dynamic cube frames (5 skins x 12), ship frames (5), spike clusters, pit teeth, UI icons
   const skins = ['classic', 'neon', 'fire', 'ice', 'void'];
   for (const sk of skins) {
     for (let i = 0; i < 12; i++) {
       const p = `/common/img/cube_${sk}_${i}.png`;
-      if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) {
-        err(`Missing cube sprite frame: ${p}`);
-        missing++;
-      }
+      if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) { err(`Missing cube frame: ${p}`); missing++; }
     }
   }
   for (let i = 0; i < 5; i++) {
     const p = `/common/img/ship_${i}.png`;
-    if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) {
-      err(`Missing ship sprite frame: ${p}`);
-      missing++;
+    if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) { err(`Missing ship frame: ${p}`); missing++; }
+  }
+  for (const kind of ['full', 'short', 'mini']) {
+    for (const flip of [0, 1]) {
+      for (let c = 1; c <= 4; c++) {
+        const p = `/common/img/spike_${kind}_${flip}_${c}.png`;
+        if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) { err(`Missing spike cluster: ${p}`); missing++; }
+      }
     }
   }
-  if (missing === 0) ok(`All ${refs.size} static refs + 60 cube frames + 5 ship frames exist`);
+  for (const extra of ['spike_full_2_1.png', 'spike_full_3_1.png', 'pit_0.png', 'pit_1.png', 'ui_play.png', 'ui_gear.png', 'ui_back.png', 'ui_pause.png']) {
+    if (!fs.existsSync(path.join(SRC, 'common', 'img', extra))) { err(`Missing asset: ${extra}`); missing++; }
+  }
+  if (missing === 0) ok(`All ${refs.size} static refs + 60 cubes + 5 ships + 26 spike clusters + pits + UI icons exist`);
 }
 
 function checkPhysicsDeterminism() {

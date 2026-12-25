@@ -132,16 +132,17 @@ def main():
                 fail(f"{rel} expected 8-bit RGBA (colorType=6), got {ct}")
 
         menu_rgba = (
-            rgba_map["menu_bg.png"]
-            + rgba_map["logo.png"]
+            rgba_map["logo.png"]
             + rgba_map["cube_classic_0.png"]
             + rgba_map["skin_preview_classic.png"]
+            + rgba_map["ui_play.png"]
+            + rgba_map["ui_gear.png"]
         )
         if menu_rgba > 390_000:
             fail(f"Menu screen combined RGBA {menu_rgba:,}B exceeds 390,000B")
         print(
             f"[OK]   All {len(expected_pngs)} PNGs are 8-bit RGBA & <= 390 KB "
-            f"(menu_bg={rgba_map['menu_bg.png']:,}B, menu_total={menu_rgba:,}B)"
+            f"(logo={rgba_map['logo.png']:,}B, menu_total={menu_rgba:,}B)"
         )
 
         # Report compiled JS sizes

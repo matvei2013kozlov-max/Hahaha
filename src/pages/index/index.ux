@@ -1,16 +1,35 @@
 <template>
   <stack class="root">
-    <!-- ==================== MAIN MENU ==================== -->
-    <stack if="{{screen === 'menu'}}" class="full">
-      <image class="bg-full" src="/common/img/menu_bg.png"></image>
-      <!-- Animated showcase cube on horizon -->
+    <!-- ==================== MAIN MENU (Sharp native GD geometric sky!) ==================== -->
+    <stack if="{{screen === 'menu'}}" class="full menu-sky">
+      <!-- Crisp layered GD geometric square tiles (0 KB bitmap RAM, razor sharp at 432x514!) -->
+      <div class="m-tile" style="left: 14px; top: 14px;"></div>
+      <div class="m-tile" style="left: 158px; top: 14px;"></div>
+      <div class="m-tile" style="left: 302px; top: 14px;"></div>
+      <div class="m-tile-alt" style="left: 86px; top: 130px;"></div>
+      <div class="m-tile-alt" style="left: 230px; top: 130px;"></div>
+      <div class="m-tile" style="left: 14px; top: 248px;"></div>
+      <div class="m-tile" style="left: 158px; top: 248px;"></div>
+      <div class="m-tile" style="left: 302px; top: 248px;"></div>
+      <!-- Deep horizon ground strip -->
+      <div class="menu-ground"></div>
+      <div class="menu-horizon"></div>
+      <!-- Subtle ground blocks -->
+      <div class="mg-blk" style="left: 16px;"></div>
+      <div class="mg-blk" style="left: 120px;"></div>
+      <div class="mg-blk" style="left: 224px;"></div>
+      <div class="mg-blk" style="left: 328px;"></div>
+
+      <!-- Animated hero cube -->
       <image class="menu-cube" style="left: {{menuCubeX}}px; top: {{menuCubeY}}px;" src="{{menuCubeSrc}}"></image>
-      <!-- Logo -->
+
+      <!-- Glossy Logo -->
       <image class="logo-img" src="/common/img/logo.png"></image>
       <text class="subtitle">REDMI WATCH 5 / 6</text>
 
-      <!-- Big Play Button -->
+      <!-- Big Play Button with real Play icon -->
       <div class="btn-play" onclick="goLevels">
+        <image class="btn-play-ic" src="/common/img/ui_play.png"></image>
         <text class="btn-play-txt">PLAY</text>
       </div>
 
@@ -21,19 +40,19 @@
           <text class="btn-sec-txt">ICONS</text>
         </div>
         <div class="btn-sec btn-settings" onclick="goSettings">
-          <text class="btn-gear">*</text>
-          <text class="btn-sec-txt">FPS {{fps}}</text>
+          <image class="btn-gear-ic" src="/common/img/ui_gear.png"></image>
+          <text class="btn-sec-txt">{{fps}} FPS</text>
         </div>
       </div>
 
-      <text class="menu-foot">Stereo Madness • {{stereoBest}}%</text>
+      <text class="menu-foot">Stereo Madness • Best {{stereoBest}}%</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
     <div if="{{screen === 'levels'}}" class="full panel-bg">
       <div class="top-bar">
         <div class="btn-back" onclick="goMenu">
-          <text class="btn-back-txt">&lt;</text>
+          <image class="ic-back" src="/common/img/ui_back.png"></image>
         </div>
         <text class="bar-title">SELECT LEVEL</text>
         <div class="bar-spacer"></div>
@@ -44,7 +63,7 @@
         <div class="lvl-head">
           <div class="lvl-title-col">
             <text class="lvl-name">{{lvl0Name}}</text>
-            <text class="lvl-diff">EASY  1★  •  RobTop</text>
+            <text class="lvl-diff">EASY 1★  •  RobTop</text>
           </div>
           <div class="coin-row">
             <image class="coin-slot" src="{{lvl0Coin0}}"></image>
@@ -84,7 +103,7 @@
         <div class="lvl-head">
           <div class="lvl-title-col">
             <text class="lvl-name-sm">Spike Practice</text>
-            <text class="lvl-diff-sm">TEST LEVEL  •  Physics &amp; FPS</text>
+            <text class="lvl-diff-sm">TEST  •  Physics &amp; FPS</text>
           </div>
           <div class="coin-row">
             <image class="coin-slot" src="{{lvl1Coin0}}"></image>
@@ -99,6 +118,14 @@
             <div class="prog-fill-n" style="width: {{lvl1NormW}}px;"></div>
           </div>
           <text class="prog-pct">{{lvl1Norm}}%</text>
+        </div>
+
+        <div class="prog-row">
+          <text class="prog-lbl">PRACTICE</text>
+          <div class="prog-track">
+            <div class="prog-fill-p" style="width: {{lvl1PracW}}px;"></div>
+          </div>
+          <text class="prog-pct">{{lvl1Prac}}%</text>
         </div>
 
         <div class="lvl-btns">
@@ -116,7 +143,7 @@
     <div if="{{screen === 'icons'}}" class="full panel-bg">
       <div class="top-bar">
         <div class="btn-back" onclick="goMenu">
-          <text class="btn-back-txt">&lt;</text>
+          <image class="ic-back" src="/common/img/ui_back.png"></image>
         </div>
         <text class="bar-title">ICON KIT</text>
         <div class="bar-spacer"></div>
@@ -125,7 +152,7 @@
       <div class="icon-stage">
         <image class="icon-hero" src="{{activeSkinPreview}}"></image>
         <text class="icon-name">{{activeSkinName}}</text>
-        <text class="icon-sub">Cube color • Saved automatically</text>
+        <text class="icon-sub">Selected cube skin</text>
       </div>
 
       <div class="skin-grid">
@@ -160,7 +187,7 @@
     <div if="{{screen === 'settings'}}" class="full panel-bg">
       <div class="top-bar">
         <div class="btn-back" onclick="goMenu">
-          <text class="btn-back-txt">&lt;</text>
+          <image class="ic-back" src="/common/img/ui_back.png"></image>
         </div>
         <text class="bar-title">SETTINGS</text>
         <div class="bar-spacer"></div>
@@ -168,21 +195,21 @@
 
       <div class="set-card">
         <text class="set-title">FPS LIMIT</text>
-        <text class="set-sub">dt physics stays identical at any FPS</text>
+        <text class="set-sub">Lower = smoother touch • same dt physics</text>
         <div class="fps-row">
-          <div class="fps-btn" style="background-color: {{fps === 10 ? '#28c746' : '#132458'}}; border-color: {{fps === 10 ? '#d8ffe0' : '#3f63b8'}};" onclick="setFps10">
+          <div class="fps-btn" style="background-color: {{fps === 10 ? '#28c746' : '#132458'}}; border-color: {{fps === 10 ? '#e4ffe8' : '#3f63b8'}};" onclick="setFps10">
             <text class="fps-txt">10</text>
           </div>
-          <div class="fps-btn" style="background-color: {{fps === 15 ? '#28c746' : '#132458'}}; border-color: {{fps === 15 ? '#d8ffe0' : '#3f63b8'}};" onclick="setFps15">
+          <div class="fps-btn" style="background-color: {{fps === 15 ? '#28c746' : '#132458'}}; border-color: {{fps === 15 ? '#e4ffe8' : '#3f63b8'}};" onclick="setFps15">
             <text class="fps-txt">15</text>
           </div>
-          <div class="fps-btn" style="background-color: {{fps === 20 ? '#28c746' : '#132458'}}; border-color: {{fps === 20 ? '#d8ffe0' : '#3f63b8'}};" onclick="setFps20">
+          <div class="fps-btn" style="background-color: {{fps === 20 ? '#28c746' : '#132458'}}; border-color: {{fps === 20 ? '#e4ffe8' : '#3f63b8'}};" onclick="setFps20">
             <text class="fps-txt">20</text>
           </div>
-          <div class="fps-btn" style="background-color: {{fps === 25 ? '#28c746' : '#132458'}}; border-color: {{fps === 25 ? '#d8ffe0' : '#3f63b8'}};" onclick="setFps25">
+          <div class="fps-btn" style="background-color: {{fps === 25 ? '#28c746' : '#132458'}}; border-color: {{fps === 25 ? '#e4ffe8' : '#3f63b8'}};" onclick="setFps25">
             <text class="fps-txt">25</text>
           </div>
-          <div class="fps-btn" style="background-color: {{fps === 30 ? '#28c746' : '#132458'}}; border-color: {{fps === 30 ? '#d8ffe0' : '#3f63b8'}};" onclick="setFps30">
+          <div class="fps-btn" style="background-color: {{fps === 30 ? '#28c746' : '#132458'}}; border-color: {{fps === 30 ? '#e4ffe8' : '#3f63b8'}};" onclick="setFps30">
             <text class="fps-txt">30</text>
           </div>
         </div>
@@ -191,7 +218,7 @@
       <div class="set-row" onclick="toggleAutoCp">
         <div class="set-row-l">
           <text class="set-title-sm">AUTO CHECKPOINT</text>
-          <text class="set-sub">Auto-save progress in Practice</text>
+          <text class="set-sub">Auto-save in Practice Mode</text>
         </div>
         <div class="pill" style="background-color: {{autoCp ? '#28c746' : '#3a4668'}};">
           <text class="pill-txt">{{autoCp ? 'ON' : 'OFF'}}</text>
@@ -201,7 +228,7 @@
       <div class="set-row" onclick="toggleShowFps">
         <div class="set-row-l">
           <text class="set-title-sm">SHOW LIVE FPS</text>
-          <text class="set-sub">Display FPS counter in HUD</text>
+          <text class="set-sub">Show FPS counter in game HUD</text>
         </div>
         <div class="pill" style="background-color: {{showFps ? '#28c746' : '#3a4668'}};">
           <text class="pill-txt">{{showFps ? 'ON' : 'OFF'}}</text>
@@ -212,60 +239,59 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot">Watch Dash • Vela OS 432×514 • setTimeout loop</text>
+      <text class="set-foot">Watch Dash v2.0 • 432×514</text>
     </div>
 
-    <!-- ==================== GAMEPLAY ==================== -->
+    <!-- ==================== GAMEPLAY (Ultra-light pooled LVGL renderer!) ==================== -->
     <stack if="{{screen === 'game'}}" class="full">
-      <!-- Dynamic Sky Background (zero alpha overlays!) -->
+      <!-- Dynamic Sky Background -->
       <div class="sky" style="background-color: {{bgColor}};"></div>
 
-      <!-- Subtle scrolling grid lines (zero CPU alpha blending) -->
+      <!-- Minimal background grid: ONLY 2 static H + 2 scrolling V (down from 14 moving bars!) -->
+      <div class="grid-h" style="top: 132px; background-color: {{bgGridColor}};"></div>
+      <div class="grid-h" style="top: 274px; background-color: {{bgGridColor}};"></div>
       <div class="grid-v" for="{{gridV}}" tid="id" style="left: {{$item.x}}px; background-color: {{bgGridColor}};"></div>
-      <div class="grid-h" style="top: 86px; background-color: {{bgGridColor}};"></div>
-      <div class="grid-h" style="top: 194px; background-color: {{bgGridColor}};"></div>
-      <div class="grid-h" style="top: 302px; background-color: {{bgGridColor}};"></div>
 
-      <!-- Object-pooled non-solid interior deco blocks (ID 5) -->
+      <!-- Non-solid interior deco chunks (pool 8, zeroed w/h when inactive!) -->
       <div class="deco-box" for="{{decoPool}}" tid="id" style="left: {{$item.x}}px; top: {{$item.y}}px; width: {{$item.w}}px; height: {{$item.h}}px;"></div>
 
-      <!-- Object-pooled solid chunked platforms & slabs -->
+      <!-- Solid chunked platforms & half-slabs (pool 20, zeroed w/h = ZERO ghost blocks!) -->
       <div class="solid-box" for="{{solidPool}}" tid="id" style="left: {{$item.x}}px; top: {{$item.y}}px; width: {{$item.w}}px; height: {{$item.h}}px; background-color: {{$item.bg}}; border-color: {{$item.bc}};"></div>
 
-      <!-- Object-pooled pit hazard strips (ID 9) -->
-      <div class="pit-box" for="{{pitPool}}" tid="id" style="left: {{$item.x}}px; top: {{$item.y}}px; width: {{$item.w}}px; height: {{$item.h}}px;"></div>
+      <!-- Crisp sawtooth pit hazard sprites (pool 6, down from plain pink bars!) -->
+      <image class="pit-img" for="{{pitPool}}" tid="id" style="left: {{$item.x}}px; top: {{$item.y}}px; width: {{$item.w}}px; height: {{$item.h}}px;" src="{{$item.src}}"></image>
 
-      <!-- Object-pooled crisp GD spike sprites (ID 8, 39, 103) -->
+      <!-- Clustered GD spike sprites (pool 12, down from 30 -> 60% fewer LVGL image widgets!) -->
       <image class="spike-img" for="{{spikePool}}" tid="id" style="left: {{$item.x}}px; top: {{$item.y}}px; width: {{$item.w}}px; height: {{$item.h}}px;" src="{{$item.src}}"></image>
 
-      <!-- Object-pooled portals (Ship / Cube) -->
+      <!-- Portals (pool 2) -->
       <image class="portal-img" for="{{portalPool}}" tid="id" style="left: {{$item.x}}px; top: {{$item.y}}px; width: {{$item.w}}px; height: {{$item.h}}px;" src="{{$item.src}}"></image>
 
-      <!-- Object-pooled secret coins -->
-      <image class="coin-img" for="{{coinPool}}" tid="id" style="left: {{$item.x}}px; top: {{$item.y}}px;" src="{{$item.src}}"></image>
+      <!-- Secret coins (pool 2) -->
+      <image class="coin-img" for="{{coinPool}}" tid="id" style="left: {{$item.x}}px; top: {{$item.y}}px; width: {{$item.w}}px; height: {{$item.h}}px;" src="{{$item.src}}"></image>
 
-      <!-- Last Practice checkpoint marker -->
+      <!-- Checkpoint marker -->
       <div class="cp-mark" style="left: {{cpMarkX}}px; top: {{cpMarkY}}px;"></div>
 
-      <!-- Finish line glowing gate -->
+      <!-- Finish gate (uniform border + bright inner stripe) -->
       <div class="finish-gate" style="left: {{finishX}}px;"></div>
+      <div class="finish-core" style="left: {{finishCoreX}}px;"></div>
 
       <!-- Player Sprite (pre-rotated PNGs, NO CSS transform) -->
       <image class="player-img" style="left: {{playerX}}px; top: {{playerY}}px; width: {{playerW}}px; height: {{playerH}}px;" src="{{playerSrc}}"></image>
 
-      <!-- Death burst indicator (cheap solid square flash, zero full-screen alpha) -->
-      <div class="burst-box" style="left: {{burstX}}px; top: {{burstY}}px; background-color: {{burstCol}};"></div>
+      <!-- Death burst indicator -->
+      <div class="burst-box" style="left: {{burstX}}px; top: {{burstY}}px; width: {{burstS}}px; height: {{burstS}}px; background-color: {{burstCol}};"></div>
 
-      <!-- Ground Strip (y=410..514) -->
-      <div class="ground" style="background-color: {{groundColor}};">
-        <div class="ground-seam" for="{{groundSeams}}" tid="id" style="left: {{$item.x}}px; background-color: {{groundSeamColor}};"></div>
-        <div class="ground-line"></div>
-      </div>
+      <!-- Ground Strip (y=410..514, ONLY 3 scrolling seams!) -->
+      <div class="ground" style="background-color: {{groundColor}};"></div>
+      <div class="ground-seam" for="{{groundSeams}}" tid="id" style="left: {{$item.x}}px; background-color: {{groundSeamColor}};"></div>
+      <div class="ground-line"></div>
 
-      <!-- Full-playfield Touch Overlay (sibling below buttons so Pause/+CP/-CP never trigger jump) -->
+      <!-- Full-playfield Touch Overlay (separate sibling from HUD & Practice buttons) -->
       <div class="touch-zone" ontouchstart="onTapDown" ontouchend="onTapUp" ontouchcancel="onTapUp"></div>
 
-      <!-- Ground Info / Practice Controls (siblings above touch-zone!) -->
+      <!-- Ground Info / Practice Controls -->
       <div if="{{!practice}}" class="ground-info" ontouchstart="onTapDown" ontouchend="onTapUp" ontouchcancel="onTapUp">
         <text class="attempt-txt">ATTEMPT {{attempts}}</text>
         <text class="hint-txt">{{modeLabel === 'SHIP' ? 'HOLD TO FLY' : 'TAP / HOLD TO JUMP'}}</text>
@@ -283,7 +309,7 @@
         </div>
       </div>
 
-      <!-- Top HUD Bar (sibling above touch-zone!) -->
+      <!-- Top HUD Bar -->
       <div class="hud">
         <div class="hud-left">
           <text class="hud-badge">{{hudLeftText}}</text>
@@ -295,9 +321,10 @@
           <text class="hud-pct">{{pct}}%</text>
         </div>
         <div class="btn-pause" onclick="onPause">
-          <text class="btn-pause-txt">II</text>
+          <image class="ic-pause" src="/common/img/ui_pause.png"></image>
         </div>
       </div>
+      <div class="hud-sep"></div>
 
       <!-- Pause Overlay -->
       <div if="{{paused}}" class="overlay-card">
@@ -370,16 +397,63 @@
   padding-top: 10px;
 }
 
-.bg-full {
-  position: absolute;
-  left: 0px;
-  top: 0px;
-  width: 432px;
-  height: 514px;
-  object-fit: fill;
+/* Main Menu (pure crisp native tiles, 0 KB blurry bitmap!) */
+.menu-sky {
+  background-color: #1344c7;
 }
 
-/* Main Menu */
+.m-tile {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  background-color: #1b52de;
+  border-width: 2px;
+  border-style: solid;
+  border-color: #2f6bff;
+  border-radius: 6px;
+}
+
+.m-tile-alt {
+  position: absolute;
+  width: 112px;
+  height: 104px;
+  background-color: #0e38ab;
+  border-width: 2px;
+  border-style: solid;
+  border-color: #2558d6;
+  border-radius: 6px;
+}
+
+.menu-ground {
+  position: absolute;
+  left: 0px;
+  top: 412px;
+  width: 432px;
+  height: 102px;
+  background-color: #081a66;
+}
+
+.menu-horizon {
+  position: absolute;
+  left: 0px;
+  top: 410px;
+  width: 432px;
+  height: 3px;
+  background-color: #e8f8ff;
+}
+
+.mg-blk {
+  position: absolute;
+  top: 424px;
+  width: 84px;
+  height: 76px;
+  background-color: #0d2782;
+  border-width: 2px;
+  border-style: solid;
+  border-color: #2456c9;
+  border-radius: 6px;
+}
+
 .menu-cube {
   position: absolute;
   width: 34px;
@@ -389,41 +463,49 @@
 
 .logo-img {
   position: absolute;
-  left: 36px;
-  top: 38px;
-  width: 360px;
-  height: 72px;
+  left: 56px;
+  top: 40px;
+  width: 320px;
+  height: 64px;
   object-fit: contain;
 }
 
 .subtitle {
   position: absolute;
   left: 0px;
-  top: 118px;
+  top: 114px;
   width: 432px;
   text-align: center;
   font-size: 16px;
   font-weight: bold;
-  color: #a6e6ff;
+  color: #a6eaff;
 }
 
 .btn-play {
   position: absolute;
   left: 96px;
-  top: 186px;
+  top: 184px;
   width: 240px;
   height: 82px;
-  background-color: #29d63d;
+  background-color: #27d43b;
   border-width: 4px;
   border-style: solid;
   border-color: #ffffff;
   border-radius: 18px;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
 }
 
+.btn-play-ic {
+  width: 34px;
+  height: 34px;
+  margin-right: 10px;
+  object-fit: contain;
+}
+
 .btn-play-txt {
-  font-size: 36px;
+  font-size: 34px;
   font-weight: bold;
   color: #ffffff;
 }
@@ -440,10 +522,10 @@
 
 .btn-sec {
   width: 170px;
-  height: 74px;
+  height: 72px;
   border-width: 3px;
   border-style: solid;
-  border-color: #bfe8ff;
+  border-color: #d0eeff;
   border-radius: 14px;
   flex-direction: row;
   align-items: center;
@@ -451,29 +533,29 @@
 }
 
 .btn-icons {
-  background-color: #ff9900;
+  background-color: #f59300;
 }
 
 .btn-settings {
-  background-color: #0092d6;
+  background-color: #008fd4;
 }
 
 .btn-mini-icon {
   width: 36px;
   height: 36px;
-  margin-right: 10px;
+  margin-right: 8px;
   object-fit: contain;
 }
 
-.btn-gear {
-  font-size: 30px;
-  font-weight: bold;
-  color: #ffe855;
+.btn-gear-ic {
+  width: 30px;
+  height: 30px;
   margin-right: 8px;
+  object-fit: contain;
 }
 
 .btn-sec-txt {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: bold;
   color: #ffffff;
 }
@@ -486,22 +568,22 @@
   text-align: center;
   font-size: 18px;
   font-weight: bold;
-  color: #b8dcff;
+  color: #d6ecff;
 }
 
 /* Shared Top Header */
 .top-bar {
   width: 408px;
-  height: 52px;
+  height: 50px;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .btn-back {
-  width: 52px;
-  height: 46px;
+  width: 50px;
+  height: 44px;
   background-color: #19388f;
   border-width: 2px;
   border-style: solid;
@@ -511,21 +593,21 @@
   justify-content: center;
 }
 
-.btn-back-txt {
-  font-size: 26px;
-  font-weight: bold;
-  color: #ffffff;
+.ic-back {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }
 
 .bar-title {
-  font-size: 24px;
+  font-size: 23px;
   font-weight: bold;
   color: #ffd83b;
 }
 
 .bar-spacer {
-  width: 52px;
-  height: 46px;
+  width: 50px;
+  height: 44px;
 }
 
 /* Level Select */
@@ -534,9 +616,9 @@
   border-width: 3px;
   border-style: solid;
   border-radius: 16px;
-  padding: 14px;
+  padding: 12px;
   flex-direction: column;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .card-main {
@@ -550,11 +632,11 @@
 }
 
 .lvl-head {
-  width: 370px;
+  width: 374px;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .lvl-title-col {
@@ -562,25 +644,25 @@
 }
 
 .lvl-name {
-  font-size: 24px;
+  font-size: 23px;
   font-weight: bold;
   color: #ffffff;
 }
 
 .lvl-name-sm {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: bold;
   color: #e4efff;
 }
 
 .lvl-diff {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: bold;
   color: #66f0ff;
 }
 
 .lvl-diff-sm {
-  font-size: 15px;
+  font-size: 14px;
   color: #b2ccff;
 }
 
@@ -590,30 +672,30 @@
 }
 
 .coin-slot {
-  width: 24px;
-  height: 24px;
-  margin-left: 6px;
+  width: 22px;
+  height: 22px;
+  margin-left: 5px;
   object-fit: contain;
 }
 
 .prog-row {
-  width: 370px;
-  height: 24px;
+  width: 374px;
+  height: 22px;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .prog-lbl {
   width: 82px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: bold;
   color: #d8eaff;
 }
 
 .prog-track {
-  width: 220px;
+  width: 224px;
   height: 14px;
   background-color: #08153d;
   border-width: 1px;
@@ -636,24 +718,24 @@
 }
 
 .prog-pct {
-  width: 56px;
+  width: 54px;
   text-align: right;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: bold;
   color: #ffffff;
 }
 
 .lvl-btns {
-  width: 370px;
-  height: 50px;
+  width: 374px;
+  height: 48px;
   flex-direction: row;
   justify-content: space-between;
   margin-top: 6px;
 }
 
 .btn-go-n {
-  width: 178px;
-  height: 48px;
+  width: 180px;
+  height: 46px;
   background-color: #26c942;
   border-width: 2px;
   border-style: solid;
@@ -664,8 +746,8 @@
 }
 
 .btn-go-p {
-  width: 178px;
-  height: 48px;
+  width: 180px;
+  height: 46px;
   background-color: #00a8d6;
   border-width: 2px;
   border-style: solid;
@@ -676,7 +758,7 @@
 }
 
 .btn-go-txt {
-  font-size: 20px;
+  font-size: 19px;
   font-weight: bold;
   color: #ffffff;
 }
@@ -877,7 +959,7 @@
   color: #88aef5;
 }
 
-/* Gameplay Layers */
+/* Gameplay Layers (uniform borders, minimal node count!) */
 .sky {
   position: absolute;
   left: 0px;
@@ -902,7 +984,7 @@
 
 .deco-box {
   position: absolute;
-  background-color: #0b1228;
+  background-color: #0b132b;
   border-width: 1px;
   border-style: solid;
   border-color: #1f3366;
@@ -914,16 +996,9 @@
   border-style: solid;
 }
 
-.pit-box {
+.pit-img {
   position: absolute;
-  background-color: #16091e;
-  border-top-width: 3px;
-  border-top-color: #ff4466;
-  border-bottom-width: 2px;
-  border-bottom-color: #ff88aa;
-  border-left-width: 0px;
-  border-right-width: 0px;
-  border-style: solid;
+  object-fit: fill;
 }
 
 .spike-img {
@@ -938,8 +1013,6 @@
 
 .coin-img {
   position: absolute;
-  width: 24px;
-  height: 24px;
   object-fit: contain;
 }
 
@@ -957,16 +1030,17 @@
 .finish-gate {
   position: absolute;
   top: 0px;
-  width: 12px;
+  width: 10px;
   height: 410px;
-  background-color: #ffe240;
-  border-left-width: 3px;
-  border-left-color: #ffffff;
-  border-right-width: 3px;
-  border-right-color: #00f5ff;
-  border-top-width: 0px;
-  border-bottom-width: 0px;
-  border-style: solid;
+  background-color: #ffd830;
+}
+
+.finish-core {
+  position: absolute;
+  top: 0px;
+  width: 4px;
+  height: 410px;
+  background-color: #ffffff;
 }
 
 .player-img {
@@ -976,12 +1050,10 @@
 
 .burst-box {
   position: absolute;
-  width: 32px;
-  height: 32px;
   border-width: 3px;
   border-style: solid;
   border-color: #ffffff;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 /* Ground */
@@ -995,15 +1067,15 @@
 
 .ground-seam {
   position: absolute;
-  top: 2px;
+  top: 413px;
   width: 2px;
-  height: 102px;
+  height: 101px;
 }
 
 .ground-line {
   position: absolute;
   left: 0px;
-  top: 0px;
+  top: 410px;
   width: 432px;
   height: 3px;
   background-color: #eef9ff;
@@ -1021,16 +1093,16 @@
 .ground-info {
   position: absolute;
   left: 0px;
-  top: 412px;
+  top: 414px;
   width: 432px;
-  height: 102px;
+  height: 100px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 
 .attempt-txt {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: bold;
   color: #ffffff;
   margin-bottom: 4px;
@@ -1105,23 +1177,26 @@
   left: 0px;
   top: 0px;
   width: 432px;
-  height: 44px;
+  height: 42px;
   background-color: #08122e;
-  border-bottom-width: 2px;
-  border-bottom-color: #2f55aa;
-  border-top-width: 0px;
-  border-left-width: 0px;
-  border-right-width: 0px;
-  border-style: solid;
-  padding-left: 8px;
+  padding-left: 10px;
   padding-right: 6px;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
 }
 
+.hud-sep {
+  position: absolute;
+  left: 0px;
+  top: 42px;
+  width: 432px;
+  height: 2px;
+  background-color: #2f55aa;
+}
+
 .hud-left {
-  width: 84px;
+  width: 78px;
   align-items: flex-start;
   justify-content: center;
 }
@@ -1156,14 +1231,14 @@
 .hud-pct {
   width: 52px;
   text-align: right;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: bold;
   color: #ffffff;
 }
 
 .btn-pause {
-  width: 46px;
-  height: 36px;
+  width: 44px;
+  height: 34px;
   background-color: #163384;
   border-width: 2px;
   border-style: solid;
@@ -1173,13 +1248,13 @@
   justify-content: center;
 }
 
-.btn-pause-txt {
-  font-size: 18px;
-  font-weight: bold;
-  color: #ffffff;
+.ic-pause {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
 }
 
-/* Overlays (solid cards, no full-screen alpha!) */
+/* Overlays */
 .overlay-card {
   position: absolute;
   left: 46px;
@@ -1299,6 +1374,7 @@ import {
   PLAYER_SIZE,
   createState,
   resetRun,
+  queueJump,
   stepSimulation,
   addCheckpoint,
   removeCheckpoint,
@@ -1310,31 +1386,31 @@ import {
 const STORAGE_KEY = 'wd_save_v1';
 const SKIN_IDS = ['classic', 'neon', 'fire', 'ice', 'void'];
 const SKIN_NAMES = ['Classic', 'Neon', 'Fire', 'Ice', 'Void'];
-const OFF = -140;
+const OFF = -220;
 
-// Pool capacities verified against peak Stereo Madness 600u window
-const DECO_POOL_SIZE = 12;
-const SOLID_POOL_SIZE = 22;
-const PIT_POOL_SIZE = 8;
-const SPIKE_POOL_SIZE = 30;
+// Optimized pool capacities verified against clustered Stereo Madness
+const DECO_POOL_SIZE = 10;
+const SOLID_POOL_SIZE = 20;
+const PIT_POOL_SIZE = 6;
+const SPIKE_POOL_SIZE = 12; // down from 30 via 1..4 cluster merging!
 const PORTAL_POOL_SIZE = 2;
 const COIN_POOL_SIZE = 2;
 
-// Module-scoped non-reactive game state (zero QuickApp observer overhead!)
 let gState = null;
 let gTimer = null;
 let gMenuTimer = null;
 let gLastTs = 0;
 let gFpsAcc = 0;
 let gFpsFrames = 0;
-let gLiveFps = 0;
+let gLiveFps = 20;
 let gMenuPhase = 0;
 let gRunning = false;
+let gSaveDirty = false;
 let gSave = {
-  fps: 25,
+  fps: 20, // Smooth, responsive touch default on Redmi Watch 5 / 6
   skin: 0,
   autoCp: true,
-  showFps: true,
+  showFps: false,
   prog: {
     stereo_madness: { n: 0, p: 0, c: [0, 0, 0] },
     spike_practice: { n: 0, p: 0, c: [0, 0, 0] },
@@ -1344,33 +1420,33 @@ let gSave = {
 function makePool(n, extra) {
   const arr = [];
   for (let i = 0; i < n; i++) {
-    arr.push(Object.assign({ id: i, x: OFF, y: 0, w: 0, h: 0 }, extra));
+    arr.push(Object.assign({ id: i, x: OFF, y: OFF, w: 0, h: 0 }, extra));
   }
   return arr;
 }
 
-function makeGridLines(count) {
+function makeGridLines(count, step) {
   const arr = [];
-  for (let i = 0; i < count; i++) arr.push({ id: i, x: i * 86 });
+  for (let i = 0; i < count; i++) arr.push({ id: i, x: i * step });
   return arr;
 }
 
-function spikeSprite(kind, flip) {
-  if (kind === 1) return flip === 1 ? '/common/img/spike_short_1.png' : '/common/img/spike_short_0.png';
-  if (kind === 2) return flip === 1 ? '/common/img/spike_mini_1.png' : '/common/img/spike_mini_0.png';
-  if (flip === 1) return '/common/img/spike_full_1.png';
-  if (flip === 2) return '/common/img/spike_full_2.png';
-  if (flip === 3) return '/common/img/spike_full_3.png';
-  return '/common/img/spike_full_0.png';
+function spikeClusterSprite(kind, flip, count) {
+  const c = Math.max(1, Math.min(4, count || 1));
+  if (kind === 1) return `/common/img/spike_short_${flip === 1 ? 1 : 0}_${c}.png`;
+  if (kind === 2) return `/common/img/spike_mini_${flip === 1 ? 1 : 0}_${c}.png`;
+  if (flip === 2) return '/common/img/spike_full_2_1.png';
+  if (flip === 3) return '/common/img/spike_full_3_1.png';
+  return `/common/img/spike_full_${flip === 1 ? 1 : 0}_${c}.png`;
 }
 
 export default {
   private: {
     screen: 'menu',
-    fps: 25,
+    fps: 20,
     skinIdx: 0,
     autoCp: true,
-    showFps: true,
+    showFps: false,
     resetConfirm: false,
 
     // Menu UI
@@ -1391,7 +1467,9 @@ export default {
     lvl0Coin1: '/common/img/coin_slot_empty.png',
     lvl0Coin2: '/common/img/coin_slot_empty.png',
     lvl1Norm: 0,
+    lvl1Prac: 0,
     lvl1NormW: 0,
+    lvl1PracW: 0,
     lvl1Coin0: '/common/img/coin_slot_empty.png',
     lvl1Coin1: '/common/img/coin_slot_empty.png',
     lvl1Coin2: '/common/img/coin_slot_empty.png',
@@ -1415,9 +1493,9 @@ export default {
 
     // Zone colors
     bgColor: '#283eff',
-    bgGridColor: '#4258ff',
+    bgGridColor: '#4056ff',
     groundColor: '#0013c8',
-    groundSeamColor: '#2033e8',
+    groundSeamColor: '#1e31e6',
 
     // Player & Markers
     playerX: PLAYER_SCREEN_X - 5,
@@ -1427,18 +1505,20 @@ export default {
     playerSrc: '/common/img/cube_classic_0.png',
     burstX: OFF,
     burstY: OFF,
+    burstS: 0,
     burstCol: '#ffaa00',
     cpMarkX: OFF,
     cpMarkY: OFF,
     finishX: OFF,
+    finishCoreX: OFF,
 
-    // Persistent Object Pools (updated strictly in place!)
-    gridV: makeGridLines(6),
-    groundSeams: makeGridLines(8),
+    // Ultra-light persistent pools (zero ghost blocks: w/h zeroed when parked!)
+    gridV: makeGridLines(2, 216),
+    groundSeams: makeGridLines(3, 144),
     decoPool: makePool(DECO_POOL_SIZE, {}),
-    solidPool: makePool(SOLID_POOL_SIZE, { bg: '#0c142e', bc: '#d8f0ff' }),
-    pitPool: makePool(PIT_POOL_SIZE, {}),
-    spikePool: makePool(SPIKE_POOL_SIZE, { src: '/common/img/spike_full_0.png' }),
+    solidPool: makePool(SOLID_POOL_SIZE, { bg: '#0b1433', bc: '#e6f4ff' }),
+    pitPool: makePool(PIT_POOL_SIZE, { src: '/common/img/pit_0.png' }),
+    spikePool: makePool(SPIKE_POOL_SIZE, { src: '/common/img/spike_full_0_1.png' }),
     portalPool: makePool(PORTAL_POOL_SIZE, { src: '/common/img/portal_ship_0.png' }),
     coinPool: makePool(COIN_POOL_SIZE, { src: '/common/img/coin_0.png' }),
   },
@@ -1458,10 +1538,12 @@ export default {
   onHide() {
     this.stopAllTimers();
     if (gState) gState.hold = false;
+    this.flushSave();
   },
 
   onDestroy() {
     this.stopAllTimers();
+    this.flushSave();
     gState = null;
   },
 
@@ -1505,12 +1587,17 @@ export default {
   },
 
   persistSave() {
+    gSaveDirty = false;
     storage.set({
       key: STORAGE_KEY,
       value: JSON.stringify(gSave),
       success() {},
       fail() {},
     });
+  },
+
+  flushSave() {
+    if (gSaveDirty) this.persistSave();
   },
 
   applySaveToUi() {
@@ -1527,15 +1614,17 @@ export default {
     this.stereoBest = p0.n || 0;
     this.lvl0Norm = p0.n || 0;
     this.lvl0Prac = p0.p || 0;
-    this.lvl0NormW = Math.round(2.18 * this.lvl0Norm);
-    this.lvl0PracW = Math.round(2.18 * this.lvl0Prac);
+    this.lvl0NormW = Math.round(2.22 * this.lvl0Norm);
+    this.lvl0PracW = Math.round(2.22 * this.lvl0Prac);
     this.lvl0Coin0 = p0.c && p0.c[0] ? '/common/img/coin_slot_full.png' : '/common/img/coin_slot_empty.png';
     this.lvl0Coin1 = p0.c && p0.c[1] ? '/common/img/coin_slot_full.png' : '/common/img/coin_slot_empty.png';
     this.lvl0Coin2 = p0.c && p0.c[2] ? '/common/img/coin_slot_full.png' : '/common/img/coin_slot_empty.png';
 
     const p1 = gSave.prog.spike_practice || { n: 0, p: 0, c: [0, 0, 0] };
     this.lvl1Norm = p1.n || 0;
-    this.lvl1NormW = Math.round(2.18 * this.lvl1Norm);
+    this.lvl1Prac = p1.p || 0;
+    this.lvl1NormW = Math.round(2.22 * this.lvl1Norm);
+    this.lvl1PracW = Math.round(2.22 * this.lvl1Prac);
     this.lvl1Coin0 = p1.c && p1.c[0] ? '/common/img/coin_slot_full.png' : '/common/img/coin_slot_empty.png';
     this.lvl1Coin1 = p1.c && p1.c[1] ? '/common/img/coin_slot_full.png' : '/common/img/coin_slot_empty.png';
     this.lvl1Coin2 = p1.c && p1.c[2] ? '/common/img/coin_slot_full.png' : '/common/img/coin_slot_empty.png';
@@ -1546,21 +1635,22 @@ export default {
     const self = this;
     function step() {
       if (self.screen !== 'menu') return;
-      gMenuPhase = (gMenuPhase + 1) % 120;
-      const t = gMenuPhase / 120;
+      gMenuPhase = (gMenuPhase + 1) % 90;
+      const t = gMenuPhase / 90;
       const skId = SKIN_IDS[gSave.skin] || 'classic';
       self.menuCubeX = Math.round(24 + t * 356);
       const jumpWave = Math.abs(Math.sin(t * Math.PI * 3));
       self.menuCubeY = Math.round(379 - jumpWave * 28);
       self.menuCubeSrc = `/common/img/cube_${skId}_${gMenuPhase % 12}.png`;
-      gMenuTimer = setTimeout(step, Math.round(1000 / Math.max(10, Math.min(20, gSave.fps))));
+      gMenuTimer = setTimeout(step, 85); // calm 12 FPS menu animation
     }
-    gMenuTimer = setTimeout(step, 80);
+    gMenuTimer = setTimeout(step, 85);
   },
 
   /* Navigation */
   goMenu() {
     this.stopAllTimers();
+    this.flushSave();
     this.resetConfirm = false;
     this.applySaveToUi();
     this.screen = 'menu';
@@ -1655,7 +1745,10 @@ export default {
     this.cpCount = 0;
     this.burstX = OFF;
     this.burstY = OFF;
+    this.burstS = 0;
     this.cpMarkX = OFF;
+    this.finishX = OFF;
+    this.finishCoreX = OFF;
     this.clearPools();
     this.screen = 'game';
     if (typeof global !== 'undefined' && global.runGC) global.runGC();
@@ -1669,7 +1762,19 @@ export default {
       const arr = pools[p];
       for (let i = 0; i < arr.length; i++) {
         arr[i].x = OFF;
+        arr[i].y = OFF;
+        arr[i].w = 0;
+        arr[i].h = 0;
       }
+    }
+  },
+
+  parkSlot(s) {
+    if (s.x !== OFF) {
+      s.x = OFF;
+      s.y = OFF;
+      s.w = 0;
+      s.h = 0;
     }
   },
 
@@ -1682,7 +1787,7 @@ export default {
     gLiveFps = gSave.fps;
     const self = this;
 
-    // Strictly setTimeout AFTER current frame finishes — no setInterval queue buildup!
+    // Strictly setTimeout AFTER frame finishes with >= 12ms yield for LVGL & touch IRQ!
     function tick() {
       if (!gRunning || self.screen !== 'game' || self.paused || !gState) return;
       const startTs = Date.now();
@@ -1691,7 +1796,7 @@ export default {
 
       gFpsAcc += rawDt;
       gFpsFrames++;
-      if (gFpsAcc >= 0.5) {
+      if (gFpsAcc >= 0.6) {
         gLiveFps = Math.round(gFpsFrames / gFpsAcc);
         gFpsAcc = 0;
         gFpsFrames = 0;
@@ -1699,50 +1804,47 @@ export default {
 
       stepSimulation(gState, rawDt);
 
-      // Persist best % live on victory or progress milestones
+      // Update best % in memory ONLY — zero flash storage.set() during gameplay!
       const curPct = getProgressPct(gState);
       if (curPct > self.pct) {
-        self.recordBest(curPct, false);
+        self.recordBestMem(curPct, false);
       }
 
       self.syncRender();
 
       if (gState.won) {
-        self.recordBest(100, true);
+        self.recordBestMem(100, true);
+        self.flushSave();
         self.finishVictory();
         return;
       }
 
       const targetMs = Math.round(1000 / gSave.fps);
       const elapsed = Date.now() - startTs;
-      const waitMs = Math.max(4, targetMs - elapsed);
+      const waitMs = Math.max(12, targetMs - elapsed);
       gTimer = setTimeout(tick, waitMs);
     }
 
-    gTimer = setTimeout(tick, 16);
+    gTimer = setTimeout(tick, 20);
   },
 
-  recordBest(pctVal, completed) {
+  recordBestMem(pctVal, completed) {
     if (!gState) return;
     const id = gState.level.id;
     if (!gSave.prog[id]) gSave.prog[id] = { n: 0, p: 0, c: [0, 0, 0] };
     const entry = gSave.prog[id];
-    let dirty = false;
     if (gState.practice) {
-      if (pctVal > (entry.p || 0)) { entry.p = pctVal; dirty = true; }
+      if (pctVal > (entry.p || 0)) { entry.p = pctVal; gSaveDirty = true; }
     } else {
-      if (pctVal > (entry.n || 0)) { entry.n = pctVal; dirty = true; }
+      if (pctVal > (entry.n || 0)) { entry.n = pctVal; gSaveDirty = true; }
     }
     if (completed) {
       for (let i = 0; i < 3; i++) {
         if (gState.runCoins[i] && !entry.c[i]) {
           entry.c[i] = 1;
-          dirty = true;
+          gSaveDirty = true;
         }
       }
-    }
-    if (dirty && (completed || pctVal % 10 === 0 || pctVal === 100)) {
-      this.persistSave();
     }
   },
 
@@ -1766,9 +1868,9 @@ export default {
     if (!st) return;
     const lvl = st.level;
     const camX = st.px - PLAYER_SCREEN_X / SCALE;
-    const winR = camX + 432 / SCALE + 36;
+    const winR = camX + 432 / SCALE + 30;
 
-    // 1. Color zones (only mutate on change)
+    // 1. Color zones (only on transition)
     if (st.colorDirty) {
       this.bgColor = st.bgColor;
       this.bgGridColor = st.bgGridColor;
@@ -1777,19 +1879,21 @@ export default {
       st.colorDirty = false;
     }
 
-    // 2. Parallax sky grid & ground tile seams
-    const skyOff = ((Math.round(camX * 0.16) % 86) + 86) % 86;
-    for (let i = 0; i < 6; i++) {
-      const gx = i * 86 - skyOff;
-      if (this.gridV[i].x !== gx) this.gridV[i].x = gx;
+    // 2. Minimal scrolling sky lines (2) & ground seams (3)
+    const skyOff = ((Math.round(camX * 0.14) % 216) + 216) % 216;
+    for (let i = 0; i < 2; i++) {
+      const gx = i * 216 - skyOff + 216;
+      const clamped = gx >= 432 ? gx - 432 : gx;
+      if (this.gridV[i].x !== clamped) this.gridV[i].x = clamped;
     }
-    const grdOff = ((Math.round(camX * SCALE) % 58) + 58) % 58;
-    for (let i = 0; i < 8; i++) {
-      const sx = i * 58 - grdOff;
-      if (this.groundSeams[i].x !== sx) this.groundSeams[i].x = sx;
+    const grdOff = ((Math.round(camX * SCALE) % 144) + 144) % 144;
+    for (let i = 0; i < 3; i++) {
+      const sx = i * 144 - grdOff + 144;
+      const clamped = sx >= 432 ? sx - 432 : sx;
+      if (this.groundSeams[i].x !== clamped) this.groundSeams[i].x = clamped;
     }
 
-    // 3. Deco filler chunks (pool updated strictly in place!)
+    // 3. Deco filler chunks (pool 8, zeroed w/h when parked!)
     let slotIdx = 0;
     const deco = lvl.deco;
     for (let i = st.cDeco; i < deco.length && slotIdx < DECO_POOL_SIZE; i += 4) {
@@ -1805,12 +1909,9 @@ export default {
       if (s.w !== sw) s.w = sw;
       if (s.h !== sh) s.h = sh;
     }
-    while (slotIdx < DECO_POOL_SIZE) {
-      if (this.decoPool[slotIdx].x !== OFF) this.decoPool[slotIdx].x = OFF;
-      slotIdx++;
-    }
+    while (slotIdx < DECO_POOL_SIZE) this.parkSlot(this.decoPool[slotIdx++]);
 
-    // 4. Solid chunked platforms & half-slabs
+    // 4. Solid platforms & half-slabs (pool 20, zeroed w/h = NO ghost blocks!)
     slotIdx = 0;
     const solids = lvl.solids;
     for (let i = st.cSolid; i < solids.length && slotIdx < SOLID_POOL_SIZE; i += 5) {
@@ -1821,8 +1922,8 @@ export default {
       const sh = Math.max(2, Math.round(solids[i + 3] * SCALE));
       const sy = Math.round(FLOOR_Y - (solids[i + 1] + solids[i + 3]) * SCALE);
       const kind = solids[i + 4];
-      const bg = kind === 1 ? '#1b3578' : kind === 2 ? '#050814' : '#0b1433';
-      const bc = kind === 1 ? '#8be8ff' : kind === 2 ? '#4d6ea8' : '#e6f4ff';
+      const bg = kind === 1 ? '#1c3a85' : kind === 2 ? '#050814' : '#0a1333';
+      const bc = kind === 1 ? '#8be8ff' : kind === 2 ? '#5072b0' : '#eef8ff';
       const s = this.solidPool[slotIdx++];
       if (s.x !== sx) s.x = sx;
       if (s.y !== sy) s.y = sy;
@@ -1831,45 +1932,42 @@ export default {
       if (s.bg !== bg) s.bg = bg;
       if (s.bc !== bc) s.bc = bc;
     }
-    while (slotIdx < SOLID_POOL_SIZE) {
-      if (this.solidPool[slotIdx].x !== OFF) this.solidPool[slotIdx].x = OFF;
-      slotIdx++;
-    }
+    while (slotIdx < SOLID_POOL_SIZE) this.parkSlot(this.solidPool[slotIdx++]);
 
-    // 5. Pit hazard strips (ID 9)
+    // 5. Sawtooth pit hazard sprites (pool 6)
     slotIdx = 0;
     const pits = lvl.pits;
     for (let i = st.cPit; i < pits.length && slotIdx < PIT_POOL_SIZE; i += 5) {
       const px0 = pits[i];
       if (px0 > winR) break;
       const sx = Math.round((px0 - camX) * SCALE);
-      const sw = Math.max(2, Math.round(pits[i + 2] * SCALE));
-      const sh = Math.max(4, Math.round(pits[i + 3] * SCALE));
+      const sw = Math.max(8, Math.round(pits[i + 2] * SCALE));
+      const sh = Math.max(8, Math.round(pits[i + 3] * SCALE));
       const sy = Math.round(FLOOR_Y - (pits[i + 1] + pits[i + 3]) * SCALE);
+      const src = pits[i + 4] === 1 ? '/common/img/pit_1.png' : '/common/img/pit_0.png';
       const s = this.pitPool[slotIdx++];
       if (s.x !== sx) s.x = sx;
       if (s.y !== sy) s.y = sy;
       if (s.w !== sw) s.w = sw;
       if (s.h !== sh) s.h = sh;
+      if (s.src !== src) s.src = src;
     }
-    while (slotIdx < PIT_POOL_SIZE) {
-      if (this.pitPool[slotIdx].x !== OFF) this.pitPool[slotIdx].x = OFF;
-      slotIdx++;
-    }
+    while (slotIdx < PIT_POOL_SIZE) this.parkSlot(this.pitPool[slotIdx++]);
 
-    // 6. Crisp GD spike sprites
+    // 6. Clustered GD spike sprites (pool 12, down from 30!)
     slotIdx = 0;
     const spikes = lvl.spikes;
-    for (let i = st.cSpike; i < spikes.length && slotIdx < SPIKE_POOL_SIZE; i += 4) {
-      const spX = spikes[i];
-      if (spX - 18 > winR) break;
+    for (let i = st.cSpike; i < spikes.length && slotIdx < SPIKE_POOL_SIZE; i += 5) {
+      const baseX = spikes[i];
+      if (baseX - 18 > winR) break;
       const kind = spikes[i + 2];
       const flip = spikes[i + 3];
-      const sw = kind === 2 ? 16 : 24;
+      const count = spikes[i + 4];
+      const sw = 24 * count;
       const sh = kind === 1 ? 12 : kind === 2 ? 16 : 24;
-      const sx = Math.round((spX - camX) * SCALE - sw / 2);
+      const sx = Math.round((baseX - camX) * SCALE - 12);
       const sy = Math.round(FLOOR_Y - spikes[i + 1] * SCALE - sh / 2);
-      const src = spikeSprite(kind, flip);
+      const src = spikeClusterSprite(kind, flip, count);
       const s = this.spikePool[slotIdx++];
       if (s.x !== sx) s.x = sx;
       if (s.y !== sy) s.y = sy;
@@ -1877,12 +1975,9 @@ export default {
       if (s.h !== sh) s.h = sh;
       if (s.src !== src) s.src = src;
     }
-    while (slotIdx < SPIKE_POOL_SIZE) {
-      if (this.spikePool[slotIdx].x !== OFF) this.spikePool[slotIdx].x = OFF;
-      slotIdx++;
-    }
+    while (slotIdx < SPIKE_POOL_SIZE) this.parkSlot(this.spikePool[slotIdx++]);
 
-    // 7. Portals
+    // 7. Portals (pool 2)
     slotIdx = 0;
     const portals = lvl.portals;
     for (let i = st.cPortal; i < portals.length && slotIdx < PORTAL_POOL_SIZE; i += 4) {
@@ -1904,34 +1999,28 @@ export default {
       if (s.h !== sh) s.h = sh;
       if (s.src !== src) s.src = src;
     }
-    while (slotIdx < PORTAL_POOL_SIZE) {
-      if (this.portalPool[slotIdx].x !== OFF) this.portalPool[slotIdx].x = OFF;
-      slotIdx++;
-    }
+    while (slotIdx < PORTAL_POOL_SIZE) this.parkSlot(this.portalPool[slotIdx++]);
 
-    // 8. Secret coins
+    // 8. Secret coins (pool 2)
     slotIdx = 0;
-    const coinAnim = Math.floor(st.animTime * 4) % 2;
-    const coinSrc = coinAnim === 0 ? '/common/img/coin_0.png' : '/common/img/coin_1.png';
+    const coinSrc = (Math.floor(st.animTime * 4) % 2) === 0 ? '/common/img/coin_0.png' : '/common/img/coin_1.png';
     const coins = lvl.coins;
     for (let i = st.cCoin; i < coins.length && slotIdx < COIN_POOL_SIZE; i += 3) {
       const cx = coins[i];
       if (cx - 24 > winR) break;
-      const cIdx = coins[i + 2];
-      if (st.runCoins[cIdx]) continue;
+      if (st.runCoins[coins[i + 2]]) continue;
       const sx = Math.round((cx - camX) * SCALE - 12);
       const sy = Math.round(FLOOR_Y - coins[i + 1] * SCALE - 12);
       const s = this.coinPool[slotIdx++];
       if (s.x !== sx) s.x = sx;
       if (s.y !== sy) s.y = sy;
+      if (s.w !== 24) s.w = 24;
+      if (s.h !== 24) s.h = 24;
       if (s.src !== coinSrc) s.src = coinSrc;
     }
-    while (slotIdx < COIN_POOL_SIZE) {
-      if (this.coinPool[slotIdx].x !== OFF) this.coinPool[slotIdx].x = OFF;
-      slotIdx++;
-    }
+    while (slotIdx < COIN_POOL_SIZE) this.parkSlot(this.coinPool[slotIdx++]);
 
-    // 9. Checkpoint marker & finish line
+    // 9. Checkpoint marker & Finish gate
     if (st.practice && st.checkpoints.length > 0) {
       const cp = st.checkpoints[st.checkpoints.length - 1];
       const cpx = Math.round((cp.px - camX) * SCALE);
@@ -1948,26 +2037,37 @@ export default {
 
     const finX = Math.round((lvl.finishX - camX) * SCALE);
     if (finX >= -16 && finX <= 448) {
-      if (this.finishX !== finX) this.finishX = finX;
+      if (this.finishX !== finX) {
+        this.finishX = finX;
+        this.finishCoreX = finX + 3;
+      }
     } else if (this.finishX !== OFF) {
       this.finishX = OFF;
+      this.finishCoreX = OFF;
     }
 
-    // 10. Player sprite (pre-rotated PNG swap, NO CSS transform!)
+    // 10. Player sprite
     if (st.dead) {
       if (this.playerX !== OFF) this.playerX = OFF;
-      const bx = PLAYER_SCREEN_X - 4;
-      const by = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE) * SCALE - 4);
+      const expand = Math.round((0.20 - Math.max(0, st.deathTimer)) * 110);
+      const bs = 26 + expand;
+      const bx = PLAYER_SCREEN_X + 12 - Math.round(bs / 2);
+      const by = Math.round(FLOOR_Y - (st.py + 15) * SCALE - bs / 2);
+      if (this.burstS !== bs) this.burstS = bs;
       if (this.burstX !== bx) this.burstX = bx;
       if (this.burstY !== by) this.burstY = by;
-      const bc = Math.floor(st.deathTimer * 20) % 2 === 0 ? '#ffe033' : '#ff4433';
+      const bc = Math.floor(st.deathTimer * 25) % 2 === 0 ? '#ffe033' : '#ff4433';
       if (this.burstCol !== bc) this.burstCol = bc;
     } else {
-      if (this.burstX !== OFF) this.burstX = OFF;
+      if (this.burstS !== 0) {
+        this.burstS = 0;
+        this.burstX = OFF;
+        this.burstY = OFF;
+      }
       if (st.mode === 0) {
         const skId = SKIN_IDS[gSave.skin] || 'classic';
         const frame = getCubeFrameIndex(st);
-        const px = PLAYER_SCREEN_X - 5; // 34px canvas centered over 24px hitbox
+        const px = PLAYER_SCREEN_X - 5;
         const py = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE) * SCALE - 5);
         const src = `/common/img/cube_${skId}_${frame}.png`;
         if (this.playerW !== 34) this.playerW = 34;
@@ -2006,7 +2106,7 @@ export default {
   onTapDown() {
     if (!gState || this.paused || this.won) return;
     gState.hold = true;
-    if (gState.mode === 0) gState.jumpQueued = true;
+    if (gState.mode === 0) queueJump(gState);
   },
   onTapUp() {
     if (!gState) return;
@@ -2033,6 +2133,7 @@ export default {
     gState.hold = false;
     this.paused = true;
     this.stopAllTimers();
+    this.flushSave();
   },
   onResume() {
     if (!gState || this.won) return;
@@ -2050,6 +2151,10 @@ export default {
     this.attempts = 1;
     this.jumps = 0;
     this.cpCount = 0;
+    this.burstS = 0;
+    this.burstX = OFF;
+    this.finishX = OFF;
+    this.finishCoreX = OFF;
     this.syncRender();
     this.startGameLoop();
   },
@@ -2066,8 +2171,8 @@ export default {
   },
   onExitGame() {
     this.stopAllTimers();
-    this.recordBest(this.pct, false);
-    this.persistSave();
+    this.recordBestMem(this.pct, false);
+    this.flushSave();
     gState = null;
     this.paused = false;
     this.won = false;

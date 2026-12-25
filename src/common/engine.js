@@ -1,25 +1,25 @@
-// Watch Dash — Pure dt-independent Geometry Dash physics & culling engine
-// All heavy state lives outside QuickApp reactive ViewModel to avoid proxy overhead.
+// Watch Dash v2.0 — Pure dt-independent Geometry Dash physics & culling engine
+// Fixed internal 1/60s substep guarantees identical arcs at 10/15/20/25/30 FPS.
 import { LEVELS } from './levels.js';
 
 export const VIEW_W = 432;
 export const PLAY_H = 410;
 export const FLOOR_Y = 410;
-export const SCALE = 0.8; // 30 GD units -> 24 px (18 blocks wide, 15 blocks = 360px high)
-export const PLAYER_SCREEN_X = 96; // 4 blocks from left -> 14 blocks lookahead (~1.35s)
+export const SCALE = 0.8; // 30 GD units -> 24 px
+export const PLAYER_SCREEN_X = 96;
 export const PLAYER_SIZE = 30; // GD units
 
-// Authentic 1x Geometry Dash physics constants (GD units / second)
 const SPEED_X = 311.58;
 const CUBE_GRAV = -2820;
 const CUBE_JUMP_V = 624;
 const SHIP_GRAV = -960;
-const SHIP_THRUST = 1080;
-const SHIP_MAX_V = 360;
+const SHIP_THRUST = 1120;
+const SHIP_MAX_V = 365;
 const SHIP_MIN_V = -380;
-const FIXED_DT = 1 / 60; // internal substep guarantees identical arcs at 10/15/20/25/30 FPS
+const FIXED_DT = 1 / 60;
 const MAX_FRAME_DT = 0.1;
 const AUTO_CP_DIST = 1800;
+const JUMP_BUF_SEC = 0.12; // prevents stale phantom jumps
 
 function adjustHex(hex, delta) {
   if (!hex || hex.length !== 7) return '#2848b8';
@@ -47,7 +47,7 @@ export function createState(levelIdx) {
     shipCeil: 300,
     rotDeg: 0,
     hold: false,
-    jumpQueued: false,
+    jumpBuf: 0,
     dead: false,
     deathTimer: 0,
     won: false,
@@ -59,7 +59,7 @@ export function createState(levelIdx) {
     checkpoints: [],
     lastAutoCpX: 0,
     acc: 0,
-    // Sliding-window cursors (reset on seek)
+    // Sliding-window cursors
     cSolid: 0,
     cDeco: 0,
     cPit: 0,
@@ -67,13 +67,12 @@ export function createState(levelIdx) {
     cPortal: 0,
     cCoin: 0,
     cColor: 0,
-    // Current zone colors
+    // Color zone cache
     bgColor: lvl.colors[1] || '#283eff',
-    bgGridColor: adjustHex(lvl.colors[1] || '#283eff', 26),
+    bgGridColor: adjustHex(lvl.colors[1] || '#283eff', 24),
     groundColor: lvl.colors[2] || '#0013c8',
-    groundSeamColor: adjustHex(lvl.colors[2] || '#0013c8', 32),
+    groundSeamColor: adjustHex(lvl.colors[2] || '#0013c8', 30),
     colorDirty: true,
-    // Track coin sprite sparkle phase
     animTime: 0,
   };
 }
@@ -93,7 +92,7 @@ export function seekCursors(st, minX) {
   st.cPit = i;
 
   i = 0;
-  while (i < lvl.spikes.length && lvl.spikes[i] + 24 < minX) i += 4;
+  while (i < lvl.spikes.length && lvl.spikes[i] + (lvl.spikes[i + 4] - 1) * 30 + 24 < minX) i += 5;
   st.cSpike = i;
 
   i = 0;
@@ -116,9 +115,9 @@ function applyColorZone(st, zi) {
   const g = cols[zi + 2] || '#0013c8';
   if (bg !== st.bgColor || g !== st.groundColor) {
     st.bgColor = bg;
-    st.bgGridColor = adjustHex(bg, 26);
+    st.bgGridColor = adjustHex(bg, 24);
     st.groundColor = g;
-    st.groundSeamColor = adjustHex(g, 32);
+    st.groundSeamColor = adjustHex(g, 30);
     st.colorDirty = true;
   }
 }
@@ -128,7 +127,7 @@ export function resetRun(st, keepPracticeCps) {
   st.deathTimer = 0;
   st.won = false;
   st.acc = 0;
-  st.jumpQueued = false;
+  st.jumpBuf = 0;
 
   if (keepPracticeCps && st.practice && st.checkpoints.length > 0) {
     const cp = st.checkpoints[st.checkpoints.length - 1];
@@ -166,6 +165,10 @@ export function resetRun(st, keepPracticeCps) {
   st.colorDirty = true;
 }
 
+export function queueJump(st) {
+  st.jumpBuf = JUMP_BUF_SEC;
+}
+
 export function addCheckpoint(st) {
   if (!st.practice || st.dead || st.won) return false;
   st.checkpoints.push({
@@ -192,7 +195,7 @@ export function removeCheckpoint(st) {
 function killPlayer(st) {
   if (st.dead || st.won) return;
   st.dead = true;
-  st.deathTimer = 0.28;
+  st.deathTimer = 0.20;
   st.attempts++;
 }
 
@@ -203,21 +206,19 @@ function stepFixed(st, dt) {
 
   st.px += SPEED_X * dt;
   st.animTime += dt;
+  if (st.jumpBuf > 0) st.jumpBuf = Math.max(0, st.jumpBuf - dt);
 
-  // Color zone update
   const cols = lvl.colors;
   while (st.cColor + 3 < cols.length && cols[st.cColor + 3] <= st.px) {
     st.cColor += 3;
     applyColorZone(st, st.cColor);
   }
 
-  // Movement physics
   if (st.mode === 0) {
-    // Cube mode
-    if ((st.hold || st.jumpQueued) && st.onGround) {
+    if ((st.hold || st.jumpBuf > 0) && st.onGround) {
       st.vy = CUBE_JUMP_V;
       st.onGround = false;
-      st.jumpQueued = false;
+      st.jumpBuf = 0;
       st.jumps++;
     }
     st.vy += CUBE_GRAV * dt;
@@ -225,45 +226,39 @@ function stepFixed(st, dt) {
     st.py += st.vy * dt;
     st.onGround = false;
   } else {
-    // Ship mode (authentic buoyant rocket thrust)
-    st.jumpQueued = false;
-    const accel = st.hold ? SHIP_THRUST : SHIP_GRAV;
-    st.vy += accel * dt;
+    st.jumpBuf = 0;
+    st.vy += (st.hold ? SHIP_THRUST : SHIP_GRAV) * dt;
     if (st.vy > SHIP_MAX_V) st.vy = SHIP_MAX_V;
     if (st.vy < SHIP_MIN_V) st.vy = SHIP_MIN_V;
     st.py += st.vy * dt;
     st.onGround = false;
   }
 
-  // Floor boundary
   if (st.py <= 0) {
     st.py = 0;
     if (st.vy < 0) st.vy = 0;
     if (st.mode === 0) st.onGround = true;
   }
 
-  // Ship dynamic ceiling (slides safely like original GD!)
   if (st.mode === 1 && st.py + PLAYER_SIZE > st.shipCeil) {
     st.py = st.shipCeil - PLAYER_SIZE;
     if (st.vy > 0) st.vy = 0;
   }
 
-  // Advance sliding-window cursors based on camera left edge
   const camLeft = st.px - PLAYER_SCREEN_X / SCALE - 60;
   while (st.cSolid < lvl.solids.length && lvl.solids[st.cSolid] + lvl.solids[st.cSolid + 2] < camLeft) st.cSolid += 5;
   while (st.cDeco < lvl.deco.length && lvl.deco[st.cDeco] + lvl.deco[st.cDeco + 2] < camLeft) st.cDeco += 4;
   while (st.cPit < lvl.pits.length && lvl.pits[st.cPit] + lvl.pits[st.cPit + 2] < camLeft) st.cPit += 5;
-  while (st.cSpike < lvl.spikes.length && lvl.spikes[st.cSpike] + 24 < camLeft) st.cSpike += 4;
+  while (st.cSpike < lvl.spikes.length && lvl.spikes[st.cSpike] + (lvl.spikes[st.cSpike + 4] - 1) * 30 + 24 < camLeft) st.cSpike += 5;
   while (st.cPortal < lvl.portals.length && lvl.portals[st.cPortal] + 45 < camLeft) st.cPortal += 4;
   while (st.cCoin < lvl.coins.length && lvl.coins[st.cCoin] + 24 < camLeft) st.cCoin += 3;
 
-  // Player solid AABB (30x30 GD units, slight inset for fairness)
   const pL = st.px + 2;
   const pR = st.px + PLAYER_SIZE - 2;
   const pB = st.py;
   const pT = st.py + PLAYER_SIZE;
 
-  // 1. Check portals first so mode/ceiling updates immediately
+  // 1. Portals
   const portals = lvl.portals;
   for (let i = st.cPortal; i < portals.length; i += 4) {
     const ptX = portals[i];
@@ -281,7 +276,6 @@ function stepFixed(st, dt) {
           st.vy = st.vy * 0.45;
           st.rotDeg = 0;
         }
-        // Raise dynamic ceiling on higher ship portals (e.g. Stereo Madness Coin 3 at y=315)
         const targetCeil = ptHoriz ? Math.max(420, ptY + 105) : Math.max(300, Math.min(330, ptY + 150));
         if (targetCeil > st.shipCeil) st.shipCeil = targetCeil;
       } else if (ptMode === 0 && st.mode !== 0) {
@@ -291,7 +285,7 @@ function stepFixed(st, dt) {
     }
   }
 
-  // 2. Solid block collisions (horizontal-chunked rects)
+  // 2. Solid blocks
   const solids = lvl.solids;
   for (let i = st.cSolid; i < solids.length; i += 5) {
     const bx = solids[i];
@@ -304,7 +298,6 @@ function stepFixed(st, dt) {
 
     if (pT <= by + 1 || pB >= bTop - 1) continue;
 
-    // Land safely on top (generous corner snap tolerance of 12u matches GD forgiveness)
     if (prevY >= bTop - 12 && st.vy <= 10) {
       st.py = bTop;
       st.vy = 0;
@@ -312,32 +305,29 @@ function stepFixed(st, dt) {
       continue;
     }
 
-    // Ship slides smoothly along underside of ceiling blocks
     if (st.mode === 1 && prevY + PLAYER_SIZE <= by + 12 && st.vy >= -10) {
       st.py = by - PLAYER_SIZE;
       st.vy = 0;
       continue;
     }
 
-    // Side wall impact
     if (prevX + PLAYER_SIZE - 2 <= bx + 10) {
       killPlayer(st);
       return;
     }
-    // Cube hitting ceiling underside kills only if rising sharply right under block
     if (st.mode === 0 && prevY + PLAYER_SIZE <= by + 10) {
       killPlayer(st);
       return;
     }
   }
 
-  // 3. Player shrunken hazard hitbox (classic fair GD hitbox)
+  // 3. Shrunken hazard hitbox
   const hL = st.px + 6;
   const hR = st.px + PLAYER_SIZE - 6;
   const hB = st.py + 5;
   const hT = st.py + PLAYER_SIZE - 5;
 
-  // 4. Pit spike strips (ID 9)
+  // 4. Pit spike strips
   const pits = lvl.pits;
   for (let i = st.cPit; i < pits.length; i += 5) {
     const px0 = pits[i];
@@ -352,47 +342,48 @@ function stepFixed(st, dt) {
     }
   }
 
-  // 5. Individual spikes (ID 8 full, 39 short, 103 mini) with shrunken GD hitboxes
+  // 5. Clustered spikes (exact per-spike shrunken GD hitboxes!)
   const spikes = lvl.spikes;
-  for (let i = st.cSpike; i < spikes.length; i += 4) {
-    const sx = spikes[i];
-    if (sx - 12 > hR) break;
-    if (sx + 12 < hL) continue;
+  for (let i = st.cSpike; i < spikes.length; i += 5) {
+    const baseX = spikes[i];
+    if (baseX - 12 > hR) break;
+    const count = spikes[i + 4];
+    const endX = baseX + (count - 1) * 30;
+    if (endX + 12 < hL) continue;
+
     const sy = spikes[i + 1];
     const kind = spikes[i + 2];
     const flip = spikes[i + 3];
 
-    let sL, sR, sB, sT;
+    let sB, sT, hw;
     if (kind === 0) {
-      // Full 30x30 spike -> forgiving 7x13 center hitbox
-      if (flip === 1) {
-        sL = sx - 3.5; sR = sx + 3.5; sB = sy - 2; sT = sy + 11;
-      } else if (flip === 2) {
-        sL = sx - 11; sR = sx + 2; sB = sy - 3.5; sT = sy + 3.5;
-      } else if (flip === 3) {
-        sL = sx - 2; sR = sx + 11; sB = sy - 3.5; sT = sy + 3.5;
-      } else {
-        sL = sx - 3.5; sR = sx + 3.5; sB = sy - 11; sT = sy + 2;
-      }
+      hw = 3.5;
+      if (flip === 1) { sB = sy - 2; sT = sy + 11; }
+      else if (flip === 2 || flip === 3) { sB = sy - 3.5; sT = sy + 3.5; hw = 11; }
+      else { sB = sy - 11; sT = sy + 2; }
     } else if (kind === 1) {
-      // Short wide 30x14 spike -> 8x7 hitbox
-      sL = sx - 4; sR = sx + 4;
+      hw = 4;
       sB = flip === 1 ? sy - 2 : sy - 5;
       sT = flip === 1 ? sy + 5 : sy + 2;
     } else {
-      // Mini 20x19 spike -> 6x8 hitbox
-      sL = sx - 3; sR = sx + 3;
+      hw = 3;
       sB = flip === 1 ? sy - 2 : sy - 6;
       sT = flip === 1 ? sy + 6 : sy + 2;
     }
 
-    if (hR > sL && hL < sR && hT > sB && hB < sT) {
-      killPlayer(st);
-      return;
+    if (hT <= sB || hB >= sT) continue;
+    for (let k = 0; k < count; k++) {
+      const sx = baseX + k * 30;
+      const sL = flip === 2 ? sx - 11 : flip === 3 ? sx - 2 : sx - hw;
+      const sR = flip === 2 ? sx + 2 : flip === 3 ? sx + 11 : sx + hw;
+      if (hR > sL && hL < sR) {
+        killPlayer(st);
+        return;
+      }
     }
   }
 
-  // 6. Secret coins (generous collection radius)
+  // 6. Secret coins
   const coins = lvl.coins;
   for (let i = st.cCoin; i < coins.length; i += 3) {
     const cx = coins[i];
@@ -405,24 +396,23 @@ function stepFixed(st, dt) {
     }
   }
 
-  // 7. Cube rotation update (for pre-rotated PNG frame index)
+  // 7. Cube spin
   if (st.mode === 0) {
     if (st.onGround) {
-      // Snap cleanly to nearest 90° flat face
       st.rotDeg = (Math.round(st.rotDeg / 90) * 90) % 360;
     } else {
       st.rotDeg = (st.rotDeg + 420 * dt) % 360;
     }
   }
 
-  // 8. Practice Mode auto-checkpoint (cube on ground, or ship when flying steadily)
+  // 8. Practice auto-checkpoint
   if (st.practice && st.autoCp && st.px - st.lastAutoCpX >= AUTO_CP_DIST) {
     if (st.onGround || (st.mode === 1 && Math.abs(st.vy) < 180)) {
       addCheckpoint(st);
     }
   }
 
-  // 9. Victory check
+  // 9. Victory
   if (st.px >= lvl.finishX) {
     st.won = true;
     st.px = lvl.finishX;

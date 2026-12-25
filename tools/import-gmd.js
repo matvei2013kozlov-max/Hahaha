@@ -359,8 +359,36 @@ function importLevel(filePath, overrideName) {
   const deco = chunkRectangles2D(rawDeco);
   const pits = chunkHorizontal(rawPits);
 
-  // Deduplicate exact duplicate spikes/portals & sort strictly by X
-  spikes.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  // Deduplicate exact duplicate spikes & cluster consecutive identical spikes (up to 4 wide)
+  const spikeObjs = [];
+  const seenSp = new Set();
+  for (const sp of spikes) {
+    const key = `${sp[0]}_${sp[1]}_${sp[2]}_${sp[3]}`;
+    if (seenSp.has(key)) continue;
+    seenSp.add(key);
+    spikeObjs.push({ x: sp[0], y: sp[1], kind: sp[2], flip: sp[3] });
+  }
+  spikeObjs.sort((a, b) => a.kind - b.kind || a.flip - b.flip || a.y - b.y || a.x - b.x);
+  const spikeClusters = [];
+  for (const sp of spikeObjs) {
+    const last = spikeClusters[spikeClusters.length - 1];
+    if (
+      last &&
+      last.kind === sp.kind &&
+      last.flip === sp.flip &&
+      Math.abs(last.y - sp.y) <= 1.0 &&
+      last.flip !== 2 &&
+      last.flip !== 3 &&
+      last.count < 4 &&
+      Math.abs(sp.x - (last.x + (last.count - 1) * GRID) - GRID) <= 2.0
+    ) {
+      last.count++;
+    } else {
+      spikeClusters.push({ ...sp, count: 1 });
+    }
+  }
+  spikeClusters.sort((a, b) => a.x - b.x || a.y - b.y);
+
   portals.sort((a, b) => a[0] - b[0]);
   coins.sort((a, b) => a[0] - b[0]);
   // Normalize coin indices 0..N-1 in X order
@@ -383,8 +411,8 @@ function importLevel(filePath, overrideName) {
     flatPits.push(round1(p.x), round1(p.y), round1(p.w), round1(p.h), p.kind);
   }
   const flatSpikes = [];
-  for (const sp of spikes) {
-    flatSpikes.push(sp[0], sp[1], sp[2], sp[3]);
+  for (const sp of spikeClusters) {
+    flatSpikes.push(sp.x, sp.y, sp.kind, sp.flip, sp.count);
   }
   const flatPortals = [];
   for (const pt of portals) {
@@ -413,6 +441,7 @@ function importLevel(filePath, overrideName) {
       chunkedDeco: deco.length,
       chunkedPits: pits.length,
       spikes: spikes.length,
+      spikeClusters: spikeClusters.length,
       portals: portals.length,
       coins: coins.length,
       colorZones: bgZones.length,
@@ -421,7 +450,7 @@ function importLevel(filePath, overrideName) {
     // solids stride 5: [x, y, w, h, kind] (kind: 0=block, 1=plank slab, 2=black slab)
     // deco   stride 4: [x, y, w, h]       (non-solid visual filler)
     // pits   stride 5: [x, y, w, h, flip] (hazard flat ground/ceiling spikes)
-    // spikes stride 4: [x, y, kind, flip] (kind: 0=full, 1=short, 2=mini; flip: 0/1/2/3)
+    // spikes stride 5: [x, y, kind, flip, count] (kind: 0=full, 1=short, 2=mini; count: 1..4)
     // portals stride 4:[x, y, mode, horiz](mode: 0=cube, 1=ship; horiz: 0/1)
     // coins  stride 3: [x, y, idx]
     // colors stride 3: [x, bgHex, groundHex]
@@ -437,7 +466,7 @@ function importLevel(filePath, overrideName) {
 
 /**
  * Built-in short level for quick FPS & physics testing ("Spike Practice").
- * Covers single spike, double spike, triple spike, step platforms, ship tunnel, and 1 coin.
+ * Covers single spike, double spike, triple spike, step platforms, ship tunnel, and 3 coins.
  */
 function buildSpikePractice() {
   const solids = [
@@ -463,23 +492,15 @@ function buildSpikePractice() {
     1080, 0, 60, 12, 0,
     1260, 0, 60, 12, 0,
   ];
+  // Stride 5: [x, y, kind, flip, count]
   const spikes = [
-    // Single
-    420, 15, 0, 0,
-    // Double
-    690, 15, 0, 0,
-    720, 15, 0, 0,
-    // Mini + normal on slab
-    1195, 75, 2, 0,
-    // Triple (at end of cube 1!)
-    1545, 15, 0, 0,
-    1575, 15, 0, 0,
-    1605, 15, 0, 0,
-    // Ship hazard spike
-    2340, 135, 0, 0,
-    // Final short + full spike
-    3100, 36, 1, 0,
-    3130, 45, 0, 0,
+    420, 15, 0, 0, 1,   // Single
+    690, 15, 0, 0, 2,   // Double
+    1195, 75, 2, 0, 1,  // Mini on slab
+    1545, 15, 0, 0, 3,  // Triple
+    2340, 135, 0, 0, 1, // Ship hazard
+    3100, 36, 1, 0, 1,  // Final short
+    3130, 45, 0, 0, 1,  // Final full
   ];
   const portals = [
     1770, 105, 1, 0, // Ship
@@ -555,7 +576,7 @@ function main() {
 // Source: ${mainLevel.source}
 // Strides:
 //   solids [x,y,w,h,kind]  deco [x,y,w,h]  pits [x,y,w,h,flip]
-//   spikes [x,y,kind,flip] portals [x,y,mode,horiz]  coins [x,y,idx]
+//   spikes [x,y,kind,flip,count] portals [x,y,mode,horiz]  coins [x,y,idx]
 //   colors [x,bgHex,groundHex]
 /* eslint-disable */
 export const LEVEL_META = [
@@ -601,7 +622,7 @@ export const LEVELS = [
   console.log(`  Solid blocks      : ${st.rawSolidFull} full + ${st.rawSolidSlab} slab -> ${st.chunkedSolids} chunked rects`);
   console.log(`  Interior deco (5) : ${st.rawSolidDeco} -> ${st.chunkedDeco} chunked rects (non-solid)`);
   console.log(`  Pit spikes (9)    : ${st.rawPitSpike} -> ${st.chunkedPits} chunked strips`);
-  console.log(`  Spikes (8/39/103) : ${st.rawSpikeFull} full, ${st.rawSpikeShort} short, ${st.rawSpikeMini} mini (${st.spikes} total)`);
+  console.log(`  Spikes (8/39/103) : ${st.rawSpikeFull} full, ${st.rawSpikeShort} short, ${st.rawSpikeMini} mini (${st.spikes} raw -> ${st.spikeClusters} clusters)`);
   console.log(`  Portals (12/13)   : ${st.portals}`);
   console.log(`  Secret coins (142): ${st.coins}`);
   console.log(`  Color zones       : ${st.colorZones} (from ${st.rawColorTriggers} triggers)`);
