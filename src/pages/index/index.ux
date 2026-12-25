@@ -21,7 +21,9 @@
       <div class="menu-horizon"></div>
 
       <!-- Live jumping authentic GD Cube #1 (1:1 native 44x44 PNG8) -->
-      <image class="menu-cube" style="left: {{menuCubeX}}px; top: {{menuCubeY}}px;" src="{{menuCubeSrc}}"></image>
+      <stack class="menu-cube-layer">
+        <image class="menu-cube" style="left: {{menuCubeX}}px; top: {{menuCubeY}}px;" src="{{menuCubeSrc}}"></image>
+      </stack>
 
       <!-- Top safe-area status pill -->
       <div class="menu-pill">
@@ -52,7 +54,7 @@
       <text class="gd-lbl-play" style="left: 152px; top: 308px; width: 128px;">PLAY</text>
       <text class="gd-lbl" style="left: 294px; top: 290px; width: 100px;">FPS: {{fps}}</text>
 
-      <text class="menu-foot">Stereo Madness • v4.1.0</text>
+      <text class="menu-foot">Stereo Madness • v5.0.0</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -244,7 +246,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot">Watch Dash v4.1.0 • RGBA + Dirty-Rect</text>
+      <text class="set-foot">Watch Dash v5.0.0 • RGBA + Dirty-Rect</text>
     </div>
 
     <!-- ==================== GAMEPLAY (Partial dirty-rect LVGL renderer — ZERO full-screen redraw!) ==================== -->
@@ -258,6 +260,8 @@
       <div class="grid-v" style="left: 144px; background-color: {{bgGridColor}};"></div>
       <div class="grid-v" style="left: 288px; background-color: {{bgGridColor}};"></div>
 
+      <!-- ISOLATED ZERO-TEXT PLAYFIELD LAYER (stops Vela LVGL from re-invalidating HUD/footer texts every frame!) -->
+      <stack class="play-layer">
       <!-- Borderless Deco Interior Chunks (10 stable ID-pinned slots, hidden via show) -->
       <div class="deco-box" style="left: {{d0x}}px; top: {{d0y}}px; width: {{d0w}}px; height: {{d0h}}px;"></div>
       <div class="deco-box" style="left: {{d1x}}px; top: {{d1y}}px; width: {{d1w}}px; height: {{d1h}}px;"></div>
@@ -330,13 +334,17 @@
       <!-- Death Burst -->
       <div class="burst-box" style="left: {{burstX}}px; top: {{burstY}}px; width: {{burstS}}px; height: {{burstS}}px; background-color: {{burstCol}};"></div>
 
-      <!-- Authentic GD groundSquare_01 Floor (STATIC when camY=0 -> 0px redrawn!) -->
-      <div class="ground" style="top: {{groundY}}px; background-color: {{groundColor}};"></div>
-      <div class="gg-blk" style="left: 10px; top: {{groundBlkY}}px; border-color: {{groundSeamColor}};"></div>
-      <div class="gg-blk" style="left: 118px; top: {{groundBlkY}}px; border-color: {{groundSeamColor}};"></div>
-      <div class="gg-blk" style="left: 226px; top: {{groundBlkY}}px; border-color: {{groundSeamColor}};"></div>
-      <div class="gg-blk" style="left: 334px; top: {{groundBlkY}}px; border-color: {{groundSeamColor}};"></div>
-      <div class="ground-line" style="top: {{groundLineY}}px;"></div>
+      </stack>
+
+      <!-- Isolated zero-text ground layer (static when camY=0 -> 0px redrawn!) -->
+      <stack class="ground-layer" style="top: {{groundY}}px;">
+        <div class="ground" style="background-color: {{groundColor}};"></div>
+        <div class="gg-blk" style="left: 10px; border-color: {{groundSeamColor}};"></div>
+        <div class="gg-blk" style="left: 118px; border-color: {{groundSeamColor}};"></div>
+        <div class="gg-blk" style="left: 226px; border-color: {{groundSeamColor}};"></div>
+        <div class="gg-blk" style="left: 334px; border-color: {{groundSeamColor}};"></div>
+        <div class="ground-line"></div>
+      </stack>
 
       <!-- Full-playfield Touch Overlay (separate sibling from HUD & Practice buttons) -->
       <div class="touch-zone" style="height: {{touchH}}px;" ontouchstart="onTapDown" ontouchend="onTapUp" ontouchcancel="onTapUp"></div>
@@ -497,6 +505,14 @@
   background-color: #ffffff;
 }
 
+.menu-cube-layer {
+  position: absolute;
+  left: 0px;
+  top: 326px;
+  width: 432px;
+  height: 72px;
+}
+
 .menu-cube {
   position: absolute;
   width: 44px;
@@ -519,6 +535,9 @@
 }
 
 .menu-pill-txt {
+  width: 228px;
+  height: 22px;
+  text-align: center;
   font-size: 13px;
   font-weight: bold;
   color: #e8f8ff;
@@ -599,6 +618,7 @@
 
 .gd-lbl {
   position: absolute;
+  height: 22px;
   text-align: center;
   font-size: 14px;
   font-weight: bold;
@@ -965,15 +985,32 @@
   border-color: #ffffff;
 }
 
-.ground {
+.play-layer {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 432px;
+  height: 400px;
+}
+
+.ground-layer {
   position: absolute;
   left: 0px;
   width: 432px;
   height: 140px;
 }
 
+.ground {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 432px;
+  height: 140px;
+}
+
 .gg-blk {
   position: absolute;
+  top: 12px;
   width: 88px;
   height: 78px;
   border-width: 3px;
@@ -983,6 +1020,7 @@
 .ground-line {
   position: absolute;
   left: 0px;
+  top: 0px;
   width: 432px;
   height: 3px;
   background-color: #ffffff;
@@ -1005,7 +1043,7 @@
   justify-content: center;
 }
 
-.attempt-txt { font-size: 16px; font-weight: bold; color: #ffffff; }
+.attempt-txt { width: 280px; height: 28px; text-align: center; font-size: 16px; font-weight: bold; color: #ffffff; }
 
 .cp-bar {
   position: absolute;
@@ -1044,8 +1082,8 @@
 
 .btn-cp-txt { font-size: 18px; font-weight: bold; color: #ffffff; }
 .cp-stat { align-items: center; justify-content: center; flex-direction: column; }
-.cp-lbl { font-size: 15px; font-weight: bold; color: #70fff0; }
-.cp-att { font-size: 13px; color: #e6f4ff; }
+.cp-lbl { width: 84px; height: 20px; text-align: center; font-size: 15px; font-weight: bold; color: #70fff0; }
+.cp-att { width: 84px; height: 18px; text-align: center; font-size: 13px; color: #e6f4ff; }
 
 .hud {
   position: absolute;
@@ -1070,7 +1108,7 @@
 }
 
 .hud-fill { height: 10px; border-radius: 5px; }
-.hud-pct { width: 48px; text-align: center; font-size: 15px; font-weight: bold; color: #ffffff; }
+.hud-pct { width: 48px; height: 24px; text-align: center; font-size: 15px; font-weight: bold; color: #ffffff; }
 
 .hud-fps {
   width: 82px;
@@ -1084,7 +1122,7 @@
   justify-content: center;
 }
 
-.hud-fps-txt { font-size: 15px; font-weight: bold; color: #f0ff22; }
+.hud-fps-txt { width: 76px; height: 22px; text-align: center; font-size: 15px; font-weight: bold; color: #f0ff22; }
 
 .btn-pause {
   width: 42px;
@@ -1256,7 +1294,6 @@ let gFpsAcc = 0;
 let gFpsFrames = 0;
 let gLiveFps = 30;
 let gHudPctTs = 0;
-let gHudFpsTs = 0;
 let gMenuPhase = 0;
 let gRunning = false;
 let gSaveDirty = false;
@@ -1327,7 +1364,7 @@ function buildFlatPrivate() {
     resetConfirm: false,
 
     menuCubeX: 56,
-    menuCubeY: 361,
+    menuCubeY: 35,
     menuCubeSrc: '/common/img/cube_classic_0.png',
     activeSkinPreview: '/common/img/skin_preview_classic.png',
     activeSkinName: 'Classic',
@@ -1365,8 +1402,6 @@ function buildFlatPrivate() {
     groundColor: '#0038b8',
     groundSeamColor: '#2058d8',
     groundY: FLOOR_Y,
-    groundBlkY: FLOOR_Y + 12,
-    groundLineY: FLOOR_Y - 2,
 
     playerV: true,
     playerX: PLAYER_SCREEN_X - 7,
@@ -1563,7 +1598,7 @@ export default {
       self.menuCubeX = Math.round(28 + t * 332);
       const jumpWave = Math.abs(Math.sin(t * Math.PI * 3));
       // 44x44 RGBA with 7px transparent padding -> bottom flush on FLOOR_Y=398 at y=361
-      self.menuCubeY = Math.round(361 - jumpWave * 24);
+      self.menuCubeY = Math.round(35 - jumpWave * 24);
       self.menuCubeSrc = CUBE_PATHS[gSave.skin][gMenuPhase & 7];
       gMenuTimer = setTimeout(step, 95);
     }
@@ -1655,8 +1690,6 @@ export default {
     this.resetShadow('c', shCo, COIN_POOL_SIZE);
     shGroundY = FLOOR_Y;
     this.groundY = FLOOR_Y;
-    this.groundBlkY = FLOOR_Y + 12;
-    this.groundLineY = FLOOR_Y - 2;
     shCpV = false; shCpX = -260; this.cpMarkX = -260; this.cpMarkY = -260;
     shFinV = false; shFinX = -260; this.finishX = -260; this.finishCoreX = -260;
     shBrV = false; shBrX = -260; shBrS = 0; this.burstX = -260; this.burstY = -260; this.burstS = 0;
@@ -1668,7 +1701,6 @@ export default {
     gRunning = true;
     gLastTs = Date.now();
     gHudPctTs = gLastTs;
-    gHudFpsTs = gLastTs;
     gFpsAcc = 0;
     gFpsFrames = 0;
     gLiveFps = gSave.fps;
@@ -1775,8 +1807,6 @@ export default {
     if (groundY !== shGroundY) {
       shGroundY = groundY;
       this.groundY = groundY;
-      this.groundBlkY = groundY + 12;
-      this.groundLineY = groundY - 2;
     }
 
     // 3. Deco chunks (borderless, clipped to [0,432] x [0,groundY], stable slots)
@@ -1975,19 +2005,16 @@ export default {
       }
     }
 
-    // 11. Throttled HUD updates so LVGL text never relayouts every frame
-    if (nowTs - gHudPctTs >= 200) {
+    // 11. Coalesce ALL top HUD updates into ONE 800ms tick (Vela Rule 9: minimizes y=20..400 union-box flushes!)
+    const ml = st.mode === 1 ? 'SHIP' : 'CUBE';
+    if (this.modeLabel !== ml) this.modeLabel = ml;
+    if (nowTs - gHudPctTs >= 800) {
       gHudPctTs = nowTs;
       const pctVal = getProgressPct(st);
       if (this.pct !== pctVal) {
         this.pct = pctVal;
         this.hudFillW = Math.round(pctVal * 1.16);
       }
-    }
-    const ml = st.mode === 1 ? 'SHIP' : 'CUBE';
-    if (this.modeLabel !== ml) this.modeLabel = ml;
-    if (nowTs - gHudFpsTs >= 650) {
-      gHudFpsTs = nowTs;
       const tag = this.showFps ? (FPS_LABELS[gLiveFps > 60 ? 60 : (gLiveFps < 0 ? 0 : gLiveFps)]) : ml;
       if (this.hudTag !== tag) this.hudTag = tag;
     }
@@ -2008,6 +2035,8 @@ export default {
   onPause() {
     if (!gState || this.won) return;
     gState.hold = false;
+    const pVal = getProgressPct(gState);
+    if (this.pct !== pVal) { this.pct = pVal; this.hudFillW = Math.round(pVal * 1.16); }
     this.paused = true;
     this.stopAllTimers();
     this.flushSave();
