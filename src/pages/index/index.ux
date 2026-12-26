@@ -47,7 +47,7 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.13</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.14</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -227,7 +227,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.13</text>
+      <text class="set-foot" static>Watch Dash v5.7.14</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -1039,8 +1039,6 @@
 /* Opaque solid block (div): cheap GD look, fill + thin top edge only */
 .solid {
   position: absolute;
-  border-top-width: 2px;
-  border-top-style: solid;
 }
 .s0 { background-color: #0a0a1a; border-top-color: #ffffff; }
 .s1 { background-color: #0c1f4a; border-top-color: #9ef4ff; }
