@@ -54,7 +54,7 @@
       <text class="gd-lbl-play" static style="left: 152px; top: 308px; width: 128px;">PLAY</text>
       <text class="gd-lbl" static style="left: 294px; top: 290px; width: 100px;">SETTINGS</text>
 
-      <text class="menu-foot" static>Stereo Madness • v5.6.2</text>
+      <text class="menu-foot" static>Stereo Madness • v5.6.3</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -269,7 +269,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.6.2</text>
+      <text class="set-foot" static>Watch Dash v5.6.3</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -308,7 +308,6 @@
           <image class="tile" show="{{k4v}}" src="{{k4src}}" style="{{k4style}}"></image>
           <image class="tile" show="{{k5v}}" src="{{k5src}}" style="{{k5style}}"></image>
           <image class="tile" show="{{k6v}}" src="{{k6src}}" style="{{k6style}}"></image>
-          <image class="tile" show="{{k7v}}" src="{{k7src}}" style="{{k7style}}"></image>
           <image class="tile" show="{{p0v}}" src="{{p0src}}" style="{{p0style}}"></image>
           <image class="tile" show="{{p1v}}" src="{{p1src}}" style="{{p1style}}"></image>
           <image class="tile" show="{{p2v}}" src="{{p2src}}" style="{{p2style}}"></image>
@@ -320,9 +319,8 @@
           <image class="tile" show="{{o0v}}" src="{{o0src}}" style="{{o0style}}"></image>
           <image class="tile" show="{{o1v}}" src="{{o1src}}" style="{{o1style}}"></image>
 
-          <!-- 1:1 Native RGBA Secret Coins -->
+          <!-- 1:1 Native RGBA Secret Coin -->
           <image class="tile" show="{{c0v}}" src="{{c0src}}" style="{{c0style}}"></image>
-          <image class="tile" show="{{c1v}}" src="{{c1src}}" style="{{c1style}}"></image>
 
           <!-- Checkpoint Marker -->
           <div class="cp-mark" show="{{cpv}}" style="{{cpStyle}}"></div>
@@ -340,13 +338,9 @@
 
       </stack>
 
-      <!-- Isolated zero-text ground layer (static when camY=0 -> 0px redrawn!) -->
+      <!-- Isolated zero-text ground layer (static when camY=0; decorative blocks removed for less redraw) -->
       <stack class="ground-layer" style="top: {{groundY}}px;">
         <div class="ground" style="background-color: {{groundColor}};"></div>
-        <div class="gg-blk" style="left: 10px; border-color: {{groundSeamColor}};"></div>
-        <div class="gg-blk" style="left: 118px; border-color: {{groundSeamColor}};"></div>
-        <div class="gg-blk" style="left: 226px; border-color: {{groundSeamColor}};"></div>
-        <div class="gg-blk" style="left: 334px; border-color: {{groundSeamColor}};"></div>
         <div class="ground-line"></div>
       </stack>
 
@@ -1252,10 +1246,10 @@ const SKIN_NAMES = ['Classic', 'Gold', 'Demon', 'Frost', 'Void'];
 const CELL = 30;
 
 const SOLID_POOL_SIZE = 16;
-const SPIKE_POOL_SIZE = 8;
+const SPIKE_POOL_SIZE = 7;
 const PIT_POOL_SIZE = 8;
 const PORTAL_POOL_SIZE = 2;
-const COIN_POOL_SIZE = 2;
+const COIN_POOL_SIZE = 1;
 const PLAY_H = 398;
 const MIN_YIELD_MS = 6;
 // One container carries the whole world (tiles, deco, coins, gate). After this
