@@ -13,13 +13,21 @@ Built specifically for Redmi Watch 5 / 6 (Xiaomi Vela OS / LVGL):
 """
 
 import os
+import re
 import math
+import json
+import hashlib
+import shutil
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "src", "common", "img")
 RAW = os.path.join(ROOT, "assets_raw")
+# Bake-only sprites (spikes, pits, combos, portals) are never shipped in the RPK:
+# the world tile baker composites them into tiles. They live in build/bake_tmp.
+BAKE = os.path.join(ROOT, "build", "bake_tmp")
 os.makedirs(OUT, exist_ok=True)
+os.makedirs(BAKE, exist_ok=True)
 
 CELL = 30  # 1 GD block = 30 px (SCALE = 1.0 — 1:1 GD world units, 31% fewer px than v3.0!)
 
@@ -38,15 +46,15 @@ SKINS = {
 }
 
 
-def save_png8(img, filename, max_colors=64):
+def save_png8(img, filename, max_colors=64, out_dir=None):
     """Save strict 8-bit RGBA (colorType=6) — matches proven working v1.0.1/v2.0.0/v3.0.0 RW5 format.
     (PNG8 ct=3 with short PLTE/tRNS caused a freeze/reboot on Redmi Watch 5 in v4.0.0.)"""
-    save_rgba(img, filename)
+    save_rgba(img, filename, out_dir)
 
 
-def save_rgba(img, filename):
+def save_rgba(img, filename, out_dir=None):
     """Save strict 8-bit RGBA (colorType=6) — required for watch app launcher icon.png."""
-    img.convert("RGBA").save(os.path.join(OUT, filename), format="PNG", optimize=True)
+    img.convert("RGBA").save(os.path.join(out_dir or OUT, filename), format="PNG", optimize=True)
 
 
 def raw_override(name):
@@ -232,29 +240,29 @@ def make_cluster(single, cell_w, cell_h, count):
     return strip
 
 
-def generate_spikes():
-    sp_full = draw_spike(CELL, CELL, 4, short=False)
-    sp_full_dn = sp_full.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    for c in range(1, 5):
-        save_png8(make_cluster(sp_full, CELL, CELL, c), f"spike_full_0_{c}.png", 48)
-        save_png8(make_cluster(sp_full_dn, CELL, CELL, c), f"spike_full_1_{c}.png", 48)
-    save_png8(sp_full.rotate(-90, expand=False), "spike_full_2_1.png", 48)
-    save_png8(sp_full.rotate(90, expand=False), "spike_full_3_1.png", 48)
+MAX_SPIKE_CLUSTER = 16  # matches tools/import-gmd.js: one wide sprite per spike row
 
-    sp_short = draw_spike(CELL, 15, 4, short=True)
-    sp_short_dn = sp_short.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    for c in range(1, 5):
-        save_png8(make_cluster(sp_short, CELL, 15, c), f"spike_short_0_{c}.png", 48)
-        save_png8(make_cluster(sp_short_dn, CELL, 15, c), f"spike_short_1_{c}.png", 48)
 
-    sp_mini = draw_spike(20, 20, 4, short=False)
-    sp_mini_dn = sp_mini.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    for c in range(1, 5):
-        save_png8(make_cluster(sp_mini, CELL, 20, c), f"spike_mini_0_{c}.png", 48)
-        save_png8(make_cluster(sp_mini_dn, CELL, 20, c), f"spike_mini_1_{c}.png", 48)
+def generate_spikes(out_dir=BAKE):
+    full = draw_spike(CELL, CELL, 4, short=False)
+    full_dn = full.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    short = draw_spike(CELL, 15, 4, short=True)
+    short_dn = short.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    mini = draw_spike(20, 20, 4, short=False)
+    mini_dn = mini.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+
+    # All cluster widths 1..16 cells (bake sources only).
+    for c in range(1, MAX_SPIKE_CLUSTER + 1):
+        save_png8(make_cluster(full, CELL, CELL, c), f"spike_full_0_{c}.png", 48, out_dir)
+        save_png8(make_cluster(full_dn, CELL, CELL, c), f"spike_full_1_{c}.png", 48, out_dir)
+        save_png8(make_cluster(short, CELL, 15, c), f"spike_short_0_{c}.png", 48, out_dir)
+        save_png8(make_cluster(short_dn, CELL, 15, c), f"spike_short_1_{c}.png", 48, out_dir)
+        save_png8(make_cluster(mini, CELL, 20, c), f"spike_mini_0_{c}.png", 48, out_dir)
+        save_png8(make_cluster(mini_dn, CELL, 20, c), f"spike_mini_1_{c}.png", 48, out_dir)
+    save_png8(full.rotate(-90, expand=False), "spike_full_2_1.png", 48, out_dir)
+    save_png8(full.rotate(90, expand=False), "spike_full_3_1.png", 48, out_dir)
 
     # 1:1 native sawtooth pit strips for 1, 2, 4, 8 cells (30/60/120/240 x 12 px)
-    # Including 8-cell wide strips halves the active pit <image> count on long Stereo Madness pits!
     tw1, th = CELL * 4, 12 * 4
     tooth = Image.new("RGBA", (tw1, th), (0, 0, 0, 0))
     pd = ImageDraw.Draw(tooth)
@@ -266,9 +274,45 @@ def generate_spikes():
         pd.polygon([(x0 + 6, th - 1), (x0 + step // 2, 12), (x0 + step - 7, th - 1)], fill=(4, 8, 26, 255))
     tooth_up = tooth.resize((CELL, 12), Image.Resampling.LANCZOS)
     tooth_dn = tooth_up.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
-    for c in (1, 2, 4, 8):
-        save_png8(make_cluster(tooth_up, CELL, 12, c), f"pit_0_{c}.png", 32)
-        save_png8(make_cluster(tooth_dn, CELL, 12, c), f"pit_1_{c}.png", 32)
+    # Every width 1..32 cells: one long pit hazard = ONE sprite, never split into 4 pieces.
+    for c in range(1, 33):
+        save_png8(make_cluster(tooth_up, CELL, 12, c), f"pit_0_{c}.png", 32, out_dir)
+        save_png8(make_cluster(tooth_dn, CELL, 12, c), f"pit_1_{c}.png", 32, out_dir)
+
+    return {
+        (0, 0): full, (0, 1): full_dn,
+        (1, 0): short, (1, 1): short_dn,
+        (2, 0): mini, (2, 1): mini_dn,
+    }
+
+
+def generate_spike_combos(glyphs, out_dir=BAKE):
+    """Render pre-composited multi-spike combo sprites listed in src/common/levels.js.
+    One wide sprite replaces several overlapping blended <image> nodes in dense sections.
+    """
+    levels_path = os.path.join(ROOT, "src", "common", "levels.js")
+    if not os.path.isfile(levels_path):
+        return 0
+    text = open(levels_path, encoding="utf-8").read()
+    m = re.search(r"export const SPIKE_COMBOS = (\{.*?\});", text)
+    if not m:
+        return 0
+    combos = json.loads(m.group(1))
+    count = 0
+    for li, lvl_id in enumerate(["stereo_madness", "spike_practice"]):
+        for ci, combo in enumerate(combos.get(lvl_id, [])):
+            w, h = int(combo["w"]), int(combo["h"])
+            img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            for g in combo["glyphs"]:
+                gx, gy, kind, flip = int(g[0]), int(g[1]), int(g[2]), int(g[3])
+                glyph = glyphs.get((kind, 1 if flip == 1 else 0))
+                if glyph is None:
+                    continue
+                ox = (CELL - glyph.width) // 2 if kind == 2 else 0
+                img.paste(glyph, (gx + ox, gy), glyph)
+            save_png8(img, f"scombo_{li}_{ci}.png", 48, out_dir)
+            count += 1
+    return count
 
 
 def generate_ground_bevel():
@@ -316,11 +360,11 @@ def draw_portal(w, h, outer_rgb, inner_rgb, core_rgb):
     return img.resize((w, h), Image.Resampling.LANCZOS)
 
 
-def generate_portals():
+def generate_portals(out_dir=BAKE):
     ps = draw_portal(34, 90, (224, 24, 255), (255, 118, 255), (255, 238, 255))
-    save_png8(ps, "portal_ship_0.png", 48)
-    save_png8(ps.rotate(90, expand=True), "portal_ship_1.png", 48)
-    save_png8(draw_portal(34, 90, (24, 224, 38), (118, 255, 108), (235, 255, 235)), "portal_cube_0.png", 48)
+    save_png8(ps, "portal_ship_0.png", 48, out_dir)
+    save_png8(ps.rotate(90, expand=True), "portal_ship_1.png", 48, out_dir)
+    save_png8(draw_portal(34, 90, (24, 224, 38), (118, 255, 108), (235, 255, 235)), "portal_cube_0.png", 48, out_dir)
 
 
 def draw_coin(size=28, width_scale=1.0, empty=False):
@@ -388,9 +432,11 @@ def generate_ui_icons():
     d.ellipse([86, 86, s - 86, s - 86], fill=(0, 168, 240, 255), outline=(14, 14, 18, 255), width=10)
     save_png8(im.resize((54, 54), Image.Resampling.LANCZOS), "ui_gear_lg.png", 48)
 
+    # Pink GD-style back triangle with white rim (matches the watch GD look)
     s2 = 112
     im = Image.new("RGBA", (s2, s2), (0, 0, 0, 0))
-    ImageDraw.Draw(im).line([(74, 20), (36, 56), (74, 92)], fill=(255, 255, 255, 255), width=16, joint="curve")
+    ImageDraw.Draw(im).polygon([(86, 10), (20, 56), (86, 102)], fill=(255, 255, 255, 255))
+    ImageDraw.Draw(im).polygon([(78, 24), (36, 56), (78, 88)], fill=(255, 76, 172, 255))
     save_png8(im.resize((28, 28), Image.Resampling.LANCZOS), "ui_back.png", 16)
 
     im = Image.new("RGBA", (s2, s2), (0, 0, 0, 0))
@@ -446,6 +492,29 @@ def generate_logo():
     save_png8(img.resize((360, 88), Image.Resampling.LANCZOS), "logo.png", 64)
 
 
+def draw_diff_face(fill, angry=False):
+    """GD-style difficulty face badge (44x44): black rim, colored face, eyes + smile."""
+    s = 176
+    im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse([4, 4, s - 5, s - 5], fill=(8, 10, 18, 255))
+    d.ellipse([18, 18, s - 19, s - 19], fill=fill + (255,))
+    d.ellipse([54, 58, 74, 84], fill=(8, 10, 18, 255))
+    d.ellipse([102, 58, 122, 84], fill=(8, 10, 18, 255))
+    if angry:
+        d.line([(46, 46), (80, 56)], fill=(8, 10, 18, 255), width=10)
+        d.line([(96, 56), (130, 46)], fill=(8, 10, 18, 255), width=10)
+        d.rectangle([56, 112, 120, 130], fill=(8, 10, 18, 255))
+    else:
+        d.arc([50, 86, 126, 146], start=20, end=160, fill=(8, 10, 18, 255), width=12)
+    return im.resize((44, 44), Image.Resampling.LANCZOS)
+
+
+def generate_difficulty_faces():
+    save_png8(draw_diff_face((84, 200, 255), angry=False), "diff_easy.png", 32)
+    save_png8(draw_diff_face((255, 214, 58), angry=True), "diff_normal.png", 32)
+
+
 def generate_icon():
     """Launcher icon: authentic GD Cube #1 (Lime+Cyan) on vivid GD blue, strict 192x192 8-bit RGBA."""
     ov = raw_override("icon.png")
@@ -469,21 +538,249 @@ def generate_icon():
     save_rgba(img, "icon.png")
 
 
+FLOOR_Y = 398
+TILE_W = 150            # horizontal tile cell (5 GD cells)
+TILE_MAX_AREA = 30000   # <= 120,000 B decoded RGBA per tile (keeps decode hitches + RAM small)
+TILE_BAND_GAP = 24      # empty rows >= 24 split one cell into separate tiles (no baked sky waste)
+
+
+def hex_to_rgb(h):
+    return (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16))
+
+
+def boost_bg(hex_color):
+    if hex_color == "#283eff":
+        return "#0066ff"
+    if hex_color == "#0013c8":
+        return "#0038b8"
+    return hex_color
+
+
+def _rect_clipped(draw, tw, th, x0, y0, x1, y1, color):
+    ix0 = 0 if x0 < 0 else x0
+    iy0 = 0 if y0 < 0 else y0
+    ix1 = tw if x1 > tw else x1
+    iy1 = th if y1 > th else y1
+    if ix1 > ix0 and iy1 > iy0:
+        draw.rectangle([ix0, iy0, ix1 - 1, iy1 - 1], fill=color)
+
+
+def make_level_tiles(ops):
+    """Split draw ops into tight opaque rectangles:
+    - 150 px horizontal cells
+    - vertical bands split at >= 24 px empty rows (no baked sky between far apart objects)
+    - horizontal tightening inside the cell (tile width = op span)
+    - tall bands split so every tile decodes to <= 120 KB RGBA
+    Returns sorted list of (x0, y0, x1, y1)."""
+    tiles = []
+    if not ops:
+        return tiles
+    min_ti = min(o[0] for o in ops) // TILE_W
+    max_ti = max(o[2] - 1 for o in ops) // TILE_W
+    for ti in range(min_ti, max_ti + 1):
+        tx0 = ti * TILE_W
+        tx1 = tx0 + TILE_W
+        tops = [o for o in ops if o[0] < tx1 and o[2] > tx0]
+        if not tops:
+            continue
+        ymin = min(o[1] for o in tops)
+        ymax = min(FLOOR_Y, max(o[3] for o in tops))
+        rows = set()
+        for o in tops:
+            for y in range(o[1], min(o[3], FLOOR_Y)):
+                rows.add(y)
+        bands = []
+        y = ymin
+        while y < ymax:
+            if y in rows:
+                s = y
+                e = y
+                gap = 0
+                yy = y
+                while yy < ymax:
+                    if yy in rows:
+                        e = yy
+                        gap = 0
+                    else:
+                        gap += 1
+                        if gap >= TILE_BAND_GAP:
+                            break
+                    yy += 1
+                bands.append((s, e + 1))
+                y = yy
+            else:
+                y += 1
+        for (by0, by1) in bands:
+            bops = [o for o in tops if o[1] < by1 and o[3] > by0]
+            if not bops:
+                continue
+            # Snap tile edges to the 30 px GD grid (inside the 150 px cell): identical
+            # block pieces at different x positions then hash to the SAME full-res PNG.
+            bx0 = max(tx0, (max(tx0, min(o[0] for o in bops)) // CELL) * CELL)
+            bx1 = min(tx1, ((min(tx1, max(o[2] for o in bops)) + CELL - 1) // CELL) * CELL)
+            if bx1 <= bx0:
+                continue
+            maxh = max(1, TILE_MAX_AREA // (bx1 - bx0))
+            h = by1 - by0
+            n = max(1, (h + maxh - 1) // maxh)
+            step = (h + n - 1) // n
+            yy = by0
+            while yy < by1:
+                y2 = min(by1, yy + step)
+                tiles.append((bx0, yy, bx1, y2))
+                yy = y2
+    tiles.sort(key=lambda t: (t[0], t[1]))
+    return tiles
+
+
+def generate_world_sprites():
+    """Ship only real sprites (spikes, pits, portals) at 1:1 native size.
+
+    Solid blocks and deco are plain <div> rectangles drawn by the page (zero
+    image memory, no alpha blending). Spikes/pits/portals are deduplicated into
+    one shared file list; each placement is stored in screen coords
+    (yTop at camY=0) sorted by x so the page can cull and break early.
+    """
+    geom_path = os.path.join(ROOT, "tools", "level_geometry.json")
+    if not os.path.isfile(geom_path):
+        return 0, 0
+    data = json.load(open(geom_path, encoding="utf-8"))
+    files = []
+    file_index = {}
+
+    def reg(name):
+        if name not in file_index:
+            src = os.path.join(BAKE, name)
+            if not os.path.isfile(src):
+                src = os.path.join(OUT, name)
+            if not os.path.isfile(src):
+                raise FileNotFoundError(name)
+            dst = os.path.join(OUT, name)
+            if os.path.abspath(src) != os.path.abspath(dst):
+                shutil.copyfile(src, dst)
+            file_index[name] = len(files)
+            files.append(name)
+        return file_index[name]
+
+    levels_meta = []
+    placements = 0
+    for li, lvl in enumerate(data["levels"]):
+        solids_flat = []
+        raw = lvl["solids"]
+        for i in range(0, len(raw), 5):
+            x, y, w, h, kd = raw[i:i + 5]
+            ytop = int(round(FLOOR_Y - (y + h)))
+            hh = int(round(h))
+            if ytop + hh <= 0 or ytop >= FLOOR_Y:
+                continue
+            solids_flat.extend([int(round(x)), ytop, int(round(w)), hh, int(kd)])
+
+        spikes_flat = []
+        sd = lvl["spikeDraw"]
+        for i in range(0, len(sd), 8):
+            left, topw, w, h, kind, flip, count, combo = sd[i:i + 8]
+            if combo >= 0:
+                name = f"scombo_{li}_{int(combo)}.png"
+            elif kind == 1:
+                name = f"spike_short_{1 if flip == 1 else 0}_{int(count)}.png"
+            elif kind == 2:
+                name = f"spike_mini_{1 if flip == 1 else 0}_{int(count)}.png"
+            elif flip == 2:
+                name = "spike_full_2_1.png"
+            elif flip == 3:
+                name = "spike_full_3_1.png"
+            else:
+                name = f"spike_full_{1 if flip == 1 else 0}_{int(count)}.png"
+            idx = reg(name)
+            spikes_flat.extend([int(round(left)), int(round(FLOOR_Y - topw)), int(round(w)), int(round(h)), idx])
+
+        pits_flat = []
+        rp = lvl["pits"]
+        for i in range(0, len(rp), 5):
+            px0, py0, pw, ph, flip = rp[i:i + 5]
+            flip = 1 if flip == 1 else 0
+            ytop = int(round(FLOOR_Y - (py0 + ph)))
+            hh = int(round(ph))
+            if ytop + hh <= 0 or ytop >= FLOOR_Y:
+                continue
+            cells = max(1, int(round(pw / 30)))
+            x = px0
+            while cells > 0:
+                c = 4 if cells > 4 else cells
+                idx = reg(f"pit_{flip}_{c}.png")
+                pits_flat.extend([int(round(x)), ytop, c * 30, hh, idx])
+                x += c * 30
+                cells -= c
+
+        portals_flat = []
+        rpt = lvl["portals"]
+        for i in range(0, len(rpt), 4):
+            ptx, pty, mode, horiz = rpt[i:i + 4]
+            sw = 90 if horiz else 34
+            sh = 34 if horiz else 90
+            if mode == 1:
+                name = "portal_ship_1.png" if horiz else "portal_ship_0.png"
+            else:
+                name = "portal_cube_0.png"
+            idx = reg(name)
+            x0 = int(round(ptx - sw / 2))
+            y0 = int(round(FLOOR_Y - pty - sh / 2))
+            portals_flat.extend([x0, y0, sw, sh, idx])
+
+        def _by_x(arr):
+            arr = [arr[i:i + 5] for i in range(0, len(arr), 5)]
+            arr.sort(key=lambda e: (e[0], e[1]))
+            return [v for e in arr for v in e]
+        solids_flat = _by_x(solids_flat)
+        spikes_flat = _by_x(spikes_flat)
+        pits_flat = _by_x(pits_flat)
+        portals_flat = _by_x(portals_flat)
+        placements += (len(solids_flat) + len(spikes_flat) + len(pits_flat) + len(portals_flat)) // 5
+        levels_meta.append({
+            "solids": solids_flat,
+            "spikes": spikes_flat,
+            "pits": pits_flat,
+            "portals": portals_flat,
+        })
+        print(f"[bake] {lvl['id']}: {len(solids_flat) // 5} solids, {len(spikes_flat) // 5} spike sprites, "
+              f"{len(pits_flat) // 5} pit strips, {len(portals_flat) // 5} portals")
+
+    world_js = (
+        "// AUTO-GENERATED by tools/generate-assets.py — GD world layout\n"
+        "// solids divs stride 5: [x, yTop, w, h, kind]\n"
+        "// sprites stride 5: [x, yTop, w, h, imgIdx]  (file: files[imgIdx], 1:1 PNG)\n"
+        "/* eslint-disable */\n"
+        f"export const LEVEL_WORLD = {json.dumps({'files': files, 'levels': levels_meta})};\n"
+    )
+    open(os.path.join(ROOT, "src", "common", "tiles.js"), "w", encoding="utf-8").write(world_js)
+    print(f"[bake] {placements} placements, {len(files)} unique sprite PNGs")
+    return placements, len(files)
+
+
 def main():
     for fn in os.listdir(OUT):
         if fn.endswith(".png"):
             os.remove(os.path.join(OUT, fn))
+    for fn in os.listdir(BAKE):
+        if fn.endswith(".png"):
+            os.remove(os.path.join(BAKE, fn))
     generate_cubes()
     generate_ship()
-    generate_spikes()
-    generate_portals()
+    spike_glyphs = generate_spikes(BAKE)
+    combo_count = generate_spike_combos(spike_glyphs, BAKE)
+    generate_portals(BAKE)
     generate_coins()
     generate_ui_icons()
     generate_logo()
     generate_icon()
+    generate_difficulty_faces()
+    # 1x1 transparent PNG: swapped into pooled <image> widgets when they are hidden so
+    # the decoded world-tile bitmap can be released instead of piling up in memory.
+    save_png8(Image.new("RGBA", (1, 1), (0, 0, 0, 0)), "blank.png", 2)
+    tile_count, zones_count = generate_world_sprites()
     files = sorted(f for f in os.listdir(OUT) if f.endswith(".png"))
     total_bytes = sum(os.path.getsize(os.path.join(OUT, f)) for f in files)
-    print(f"[generate-assets] Generated {len(files)} strict 8-bit RGBA PNG files (1:1 30px/block, {total_bytes / 1024:.1f} KB total)")
+    print(f"[generate-assets] Generated {len(files)} strict 8-bit RGBA PNG files ({combo_count} spike combos baked, {tile_count} world placements / {zones_count} unique sprite files, {total_bytes / 1024:.1f} KB total)")
 
 
 if __name__ == "__main__":

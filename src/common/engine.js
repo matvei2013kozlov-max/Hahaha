@@ -72,6 +72,7 @@ export function createState(levelIdx) {
     cDeco: 0,
     cPit: 0,
     cSpike: 0,
+    cSDraw: 0,
     cPortal: 0,
     cCoin: 0,
     cColor: 0,
@@ -101,6 +102,10 @@ export function seekCursors(st, minX) {
   i = 0;
   while (i < lvl.spikes.length && lvl.spikes[i] + (lvl.spikes[i + 4] - 1) * 30 + 24 < minX) i += 5;
   st.cSpike = i;
+
+  i = 0;
+  while (i < lvl.spikeDraw.length && lvl.spikeDraw[i] + lvl.spikeDraw[i + 2] < minX) i += 8;
+  st.cSDraw = i;
 
   i = 0;
   while (i < lvl.portals.length && lvl.portals[i] + 45 < minX) i += 4;
@@ -263,6 +268,7 @@ function stepFixed(st, dt) {
   while (st.cDeco < lvl.deco.length && lvl.deco[st.cDeco] + lvl.deco[st.cDeco + 2] < camLeft) st.cDeco += 4;
   while (st.cPit < lvl.pits.length && lvl.pits[st.cPit] + lvl.pits[st.cPit + 2] < camLeft) st.cPit += 5;
   while (st.cSpike < lvl.spikes.length && lvl.spikes[st.cSpike] + (lvl.spikes[st.cSpike + 4] - 1) * 30 + 24 < camLeft) st.cSpike += 5;
+  while (st.cSDraw < lvl.spikeDraw.length && lvl.spikeDraw[st.cSDraw] + lvl.spikeDraw[st.cSDraw + 2] < camLeft) st.cSDraw += 8;
   while (st.cPortal < lvl.portals.length && lvl.portals[st.cPortal] + 45 < camLeft) st.cPortal += 4;
   while (st.cCoin < lvl.coins.length && lvl.coins[st.cCoin] + 24 < camLeft) st.cCoin += 3;
 

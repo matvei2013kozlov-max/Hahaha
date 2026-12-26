@@ -113,6 +113,7 @@ function checkLevels() {
     checkNumericArray(lvl.deco, 4, `${lvl.id}.deco`, true);
     checkNumericArray(lvl.pits, 5, `${lvl.id}.pits`, true);
     checkNumericArray(lvl.spikes, 5, `${lvl.id}.spikes`, true);
+    checkNumericArray(lvl.spikeDraw, 8, `${lvl.id}.spikeDraw`, true);
     checkNumericArray(lvl.portals, 4, `${lvl.id}.portals`, true);
     checkNumericArray(lvl.coins, 3, `${lvl.id}.coins`, true);
 
@@ -222,24 +223,83 @@ function checkImageAssets() {
     const p = `/common/img/ship_${i}.png`;
     if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) { err(`Missing ship frame: ${p}`); missing++; }
   }
-  for (const kind of ['full', 'short', 'mini']) {
-    for (const flip of [0, 1]) {
-      for (let c = 1; c <= 4; c++) {
-        const p = `/common/img/spike_${kind}_${flip}_${c}.png`;
-        if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) { err(`Missing spike cluster: ${p}`); missing++; }
+  // Spike/pit/combo sprites are bake-only (build/bake_tmp), composited into world tiles.
+  const levelsText = fs.readFileSync(path.join(SRC, 'common', 'levels.js'), 'utf8');
+  const cm = levelsText.match(/export const SPIKE_COMBOS = (\{[\s\S]*?\});/);
+  if (cm) {
+    const combos = JSON.parse(cm[1]);
+    ['stereo_madness', 'spike_practice'].forEach((lid, li) => {
+      const list = combos[lid] || [];
+      for (let ci = 0; ci < list.length; ci++) {
+        const p = `common/img/scombo_${li}_${ci}.png`;
+        if (!list[ci] || !(list[ci].w > 0) || !(list[ci].h > 0) || !Array.isArray(list[ci].glyphs)) {
+          err(`Invalid spike combo metadata: ${lid}[${ci}]`);
+        }
+      }
+    });
+  } else {
+    err('SPIKE_COMBOS missing in src/common/levels.js');
+  }
+  // World layout: solids are plain divs, spikes/pits/portals are 1:1 PNG sprites
+  const tilesPath = path.join(SRC, 'common', 'tiles.js');
+  if (!fs.existsSync(tilesPath)) {
+    err('Missing src/common/tiles.js (run npm run assets)');
+  } else {
+    const tm = fs.readFileSync(tilesPath, 'utf8').match(/export const LEVEL_WORLD = (\{[\s\S]*?\});/);
+    if (!tm) {
+      err('LEVEL_WORLD missing in src/common/tiles.js');
+    } else {
+      const T = JSON.parse(tm[1]);
+      const dims = {};
+      if (!Array.isArray(T.files) || T.files.length === 0) {
+        err('LEVEL_WORLD.files missing or empty');
+      } else {
+        for (const f of T.files) {
+          const p = `common/img/${f}`;
+          const disk = path.join(SRC, p);
+          if (!fs.existsSync(disk)) { err(`Missing sprite: ${p}`); missing++; continue; }
+          const head = fs.readFileSync(disk);
+          if (head.readUInt32BE(16) * head.readUInt32BE(20) * 4 > 390000) {
+            err(`Sprite ${f} decoded RGBA exceeds 390000B`);
+          }
+          dims[f] = [head.readUInt32BE(16), head.readUInt32BE(20)];
+        }
+        for (const f of T.files) {
+          if (f.startsWith('tile_')) err(`Baked world tile still shipped: ${f} (solids must be divs)`);
+        }
+      }
+      if (!Array.isArray(T.levels) || T.levels.length === 0) {
+        err('LEVEL_WORLD.levels missing');
+      } else {
+        for (let li = 0; li < T.levels.length; li++) {
+          const lv = T.levels[li];
+          for (const kind of ['solids', 'spikes', 'pits', 'portals']) {
+            const arr = lv && lv[kind];
+            if (!Array.isArray(arr) || arr.length % 5 !== 0) { err(`LEVEL_WORLD[${li}].${kind} stride mismatch`); continue; }
+            let prevX = -Infinity;
+            for (let i = 0; i < arr.length; i += 5) {
+              const [x, y, w, h, id] = arr.slice(i, i + 5);
+              if (![x, y, w, h, id].every(Number.isFinite)) { err(`LEVEL_WORLD[${li}].${kind}[${i}] invalid number`); break; }
+              if (x < prevX) { err(`LEVEL_WORLD[${li}].${kind} not sorted at ${x}`); break; }
+              prevX = x;
+              if (kind === 'solids') {
+                if (!(id === 0 || id === 1 || id === 2)) { err(`Solid ${li}[${i}] bad kind ${id}`); break; }
+                continue;
+              }
+              if (!(id >= 0 && id < T.files.length)) { err(`LEVEL_WORLD[${li}].${kind}[${i}] sprite id ${id} out of range`); break; }
+              if (w * h > 60000) { err(`Sprite ${T.files[id]} decoded RGBA ${w * h} px > 60000 cap`); break; }
+              const d = dims[T.files[id]];
+              if (d && (d[0] !== w || d[1] !== h)) { err(`Sprite ${T.files[id]} not 1:1: metadata ${w}x${h}, PNG ${d[0]}x${d[1]}`); break; }
+            }
+          }
+        }
       }
     }
   }
-  for (const c of [1, 2, 4, 8]) {
-    for (const flip of [0, 1]) {
-      const p = `/common/img/pit_${flip}_${c}.png`;
-      if (!fs.existsSync(path.join(SRC, p.replace(/^\//, '')))) { err(`Missing pit strip: ${p}`); missing++; }
-    }
-  }
-  for (const extra of ['spike_full_2_1.png', 'spike_full_3_1.png', 'ui_play_lg.png', 'ui_gear_lg.png', 'ui_back.png', 'ui_pause.png', 'logo.png']) {
+  for (const extra of ['ui_play_lg.png', 'ui_gear_lg.png', 'ui_back.png', 'ui_pause.png', 'logo.png', 'diff_easy.png', 'diff_normal.png']) {
     if (!fs.existsSync(path.join(SRC, 'common', 'img', extra))) { err(`Missing asset: ${extra}`); missing++; }
   }
-  if (missing === 0) ok(`All ${refs.size} static refs + 40 cubes + 5 ships + 26 spike clusters + 8 pit strips + UI icons exist`);
+  if (missing === 0) ok(`All ${refs.size} static refs + 40 cubes + 5 ships + 1:1 world sprites + UI icons + difficulty faces exist`);
 }
 
 function checkPhysicsDeterminism() {

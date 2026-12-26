@@ -37,6 +37,7 @@ const COLOR_GROUND_IDS = new Set([30]);
 const DROPPED_DECO_IDS = new Set([15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 41, 54]);
 
 const GRID = 30; // 1 Geometry Dash block = 30 GD units
+const MAX_SPIKE_CLUSTER = 16; // merge up to 16 adjacent same-type spikes into ONE sprite (480x30 px)
 
 function unescapeXml(str) {
   return String(str)
@@ -359,7 +360,7 @@ function importLevel(filePath, overrideName) {
   const deco = chunkRectangles2D(rawDeco);
   const pits = chunkHorizontal(rawPits);
 
-  // Deduplicate exact duplicate spikes & cluster consecutive identical spikes (up to 4 wide)
+  // Deduplicate exact duplicate spikes & cluster consecutive identical spikes (up to 16 wide)
   const spikeObjs = [];
   const seenSp = new Set();
   for (const sp of spikes) {
@@ -379,7 +380,7 @@ function importLevel(filePath, overrideName) {
       Math.abs(last.y - sp.y) <= 1.0 &&
       last.flip !== 2 &&
       last.flip !== 3 &&
-      last.count < 4 &&
+      last.count < MAX_SPIKE_CLUSTER &&
       Math.abs(sp.x - (last.x + (last.count - 1) * GRID) - GRID) <= 2.0
     ) {
       last.count++;
@@ -388,6 +389,84 @@ function importLevel(filePath, overrideName) {
     }
   }
   spikeClusters.sort((a, b) => a.x - b.x || a.y - b.y);
+
+  // Group nearby spike clusters of the same flip direction into composite
+  // "combo" sprites (e.g. alternating full+mini spike gauntlets) so a dense
+  // spike section renders as 1-2 images instead of 5-8 blended <image> nodes.
+  const MAX_COMBO_CELLS = 10; // 300 px wide max
+  const MAX_COMBO_GAP = 90;   // allow two empty 30 GD cells between clusters
+  const MAX_COMBO_DY = 32;    // cluster vertical centers must be close
+  function spikeHeight(kind) { return kind === 1 ? 15 : (kind === 2 ? 20 : 30); }
+  function buildGroups(list) {
+    const groups = [];
+    let cur = null;
+    for (const cl of list) {
+      const cellL = cl.x - GRID / 2;
+      const cellR = cellL + cl.count * GRID;
+      if (cl.flip === 2 || cl.flip === 3) {
+        groups.push({ clusters: [cl], left: cellL, right: cellR, refY: cl.y, cells: cl.count });
+        cur = null;
+        continue;
+      }
+      if (
+        cur &&
+        cur.flip === cl.flip &&
+        cellL - cur.right <= MAX_COMBO_GAP + 0.01 &&
+        Math.abs(cur.refY - cl.y) <= MAX_COMBO_DY &&
+        (cur.cells + cl.count) <= MAX_COMBO_CELLS &&
+        (Math.max(cur.right, cellR) - cur.left) <= MAX_COMBO_CELLS * GRID + 0.01
+      ) {
+        cur.clusters.push(cl);
+        cur.right = Math.max(cur.right, cellR);
+        cur.cells += cl.count;
+      } else {
+        cur = { flip: cl.flip, clusters: [cl], left: cellL, right: cellR, refY: cl.y, cells: cl.count };
+        groups.push(cur);
+      }
+    }
+    return groups;
+  }
+  // IMPORTANT: group each flip direction SEPARATELY, otherwise floor + ceiling
+  // spikes alternating in X reset the current group on every cluster.
+  const rawGroups = buildGroups(spikeClusters.filter((c) => c.flip === 0))
+    .concat(buildGroups(spikeClusters.filter((c) => c.flip === 1)))
+    .concat(spikeClusters.filter((c) => c.flip === 2 || c.flip === 3).map((c) => ({
+      clusters: [c], left: c.x - GRID / 2, right: c.x - GRID / 2 + c.count * GRID, refY: c.y, cells: c.count,
+    })));
+  rawGroups.sort((a, b) => a.left - b.left || a.clusters[0].y - b.clusters[0].y);
+
+  const spikeCombos = [];
+  const flatSpikeDraw = [];
+  for (const g of rawGroups) {
+    if (g.clusters.length === 1) {
+      const cl = g.clusters[0];
+      const sh = spikeHeight(cl.kind);
+      flatSpikeDraw.push(
+        round1(cl.x - GRID / 2), round1(cl.y + sh / 2), cl.count * GRID, sh, cl.kind, cl.flip, cl.count, -1
+      );
+      continue;
+    }
+    let top = -Infinity, bottom = Infinity;
+    for (const cl of g.clusters) {
+      const sh = spikeHeight(cl.kind);
+      top = Math.max(top, cl.y + sh / 2);
+      bottom = Math.min(bottom, cl.y - sh / 2);
+    }
+    const w = Math.round(g.right - g.left);
+    const h = Math.round(top - bottom);
+    const glyphs = [];
+    for (const cl of g.clusters) {
+      const sh = spikeHeight(cl.kind);
+      const gy = Math.round(top - (cl.y + sh / 2));
+      for (let k = 0; k < cl.count; k++) {
+        const gx = Math.round((cl.x - GRID / 2 + k * GRID) - g.left);
+        glyphs.push([gx, gy, cl.kind, cl.flip]);
+      }
+    }
+    const comboId = spikeCombos.length;
+    spikeCombos.push({ w, h, glyphs });
+    flatSpikeDraw.push(round1(g.left), round1(top), w, h, 0, g.flip, g.cells, comboId);
+  }
 
   portals.sort((a, b) => a[0] - b[0]);
   coins.sort((a, b) => a[0] - b[0]);
@@ -450,7 +529,8 @@ function importLevel(filePath, overrideName) {
     // solids stride 5: [x, y, w, h, kind] (kind: 0=block, 1=plank slab, 2=black slab)
     // deco   stride 4: [x, y, w, h]       (non-solid visual filler)
     // pits   stride 5: [x, y, w, h, flip] (hazard flat ground/ceiling spikes)
-    // spikes stride 5: [x, y, kind, flip, count] (kind: 0=full, 1=short, 2=mini; count: 1..4)
+    // spikes stride 5: [x, y, kind, flip, count] (kind: 0=full, 1=short, 2=mini; count: 1..16)
+    // spikeDraw stride 8: [left, topWorld, w, h, kind, flip, cells, comboId] (comboId -1 = cluster sprite)
     // portals stride 4:[x, y, mode, horiz](mode: 0=cube, 1=ship; horiz: 0/1)
     // coins  stride 3: [x, y, idx]
     // colors stride 3: [x, bgHex, groundHex]
@@ -458,6 +538,8 @@ function importLevel(filePath, overrideName) {
     deco: flatDeco,
     pits: flatPits,
     spikes: flatSpikes,
+    spikeDraw: flatSpikeDraw,
+    spikeCombos,
     portals: flatPortals,
     coins: flatCoins,
     colors: flatColors,
@@ -513,6 +595,12 @@ function buildSpikePractice() {
   ];
   const flatCoins = [];
   for (const c of coinObjs) flatCoins.push(c[0], c[1], c[2]);
+  const flatSpikeDraw = [];
+  for (let i = 0; i < spikes.length; i += 5) {
+    const y = spikes[i + 1], kind = spikes[i + 2], flip = spikes[i + 3], count = spikes[i + 4];
+    const sh = kind === 1 ? 15 : (kind === 2 ? 20 : 30);
+    flatSpikeDraw.push(spikes[i] - 15, y + sh / 2, count * 30, sh, kind, flip, count, -1);
+  }
 
   return {
     id: 'spike_practice',
@@ -526,6 +614,8 @@ function buildSpikePractice() {
     deco,
     pits,
     spikes,
+    spikeDraw: flatSpikeDraw,
+    spikeCombos: [],
     portals,
     coins: flatCoins,
     colors: [
@@ -572,13 +662,20 @@ function main() {
   const mainLevel = importLevel(inputPath, overrideName);
   const practiceLevel = buildSpikePractice();
 
+  const comboMap = JSON.stringify({
+    stereo_madness: mainLevel.spikeCombos,
+    spike_practice: practiceLevel.spikeCombos,
+  });
   const header = `// AUTO-GENERATED by tools/import-gmd.js — DO NOT EDIT MANUALLY
 // Source: ${mainLevel.source}
 // Strides:
 //   solids [x,y,w,h,kind]  deco [x,y,w,h]  pits [x,y,w,h,flip]
-//   spikes [x,y,kind,flip,count] portals [x,y,mode,horiz]  coins [x,y,idx]
-//   colors [x,bgHex,groundHex]
+//   spikes [x,y,kind,flip,count] spikeDraw [left,top,w,h,kind,flip,cells,comboId]
+//   portals [x,y,mode,horiz]  coins [x,y,idx]  colors [x,bgHex,groundHex]
+// SPIKE_COMBOS: pre-rendered composite spike sprites (glyphs [dx,dy,kind,flip]) -> scombo_<level>_<id>.png
 /* eslint-disable */
+export const SPIKE_COMBOS = ${comboMap};
+
 export const LEVEL_META = [
   { id: 'stereo_madness', name: ${JSON.stringify(mainLevel.name)}, diff: 'EASY 1★', creator: ${JSON.stringify(mainLevel.creator)}, finishX: ${mainLevel.finishX}, coins: ${mainLevel.coins.length / 3} },
   { id: 'spike_practice', name: 'Spike Practice', diff: 'TEST', creator: 'Watch Dash', finishX: ${practiceLevel.finishX}, coins: ${practiceLevel.coins.length / 3} }
@@ -593,6 +690,7 @@ export const LEVELS = [
     deco: ${JSON.stringify(mainLevel.deco)},
     pits: ${JSON.stringify(mainLevel.pits)},
     spikes: ${JSON.stringify(mainLevel.spikes)},
+    spikeDraw: ${JSON.stringify(mainLevel.spikeDraw)},
     portals: ${JSON.stringify(mainLevel.portals)},
     coins: ${JSON.stringify(mainLevel.coins)},
     colors: ${JSON.stringify(mainLevel.colors)}
@@ -605,6 +703,7 @@ export const LEVELS = [
     deco: ${JSON.stringify(practiceLevel.deco)},
     pits: ${JSON.stringify(practiceLevel.pits)},
     spikes: ${JSON.stringify(practiceLevel.spikes)},
+    spikeDraw: ${JSON.stringify(practiceLevel.spikeDraw)},
     portals: ${JSON.stringify(practiceLevel.portals)},
     coins: ${JSON.stringify(practiceLevel.coins)},
     colors: ${JSON.stringify(practiceLevel.colors)}
@@ -615,6 +714,27 @@ export const LEVELS = [
   fs.mkdirSync(path.dirname(OUT_FILE), { recursive: true });
   fs.writeFileSync(OUT_FILE, header, 'utf8');
 
+  // Geometry dump for the tile baker (tools/generate-assets.py) -> opaque scrolling world tiles.
+  const geomOut = path.join(ROOT, 'tools', 'level_geometry.json');
+  fs.writeFileSync(
+    geomOut,
+    JSON.stringify({
+      levels: [mainLevel, practiceLevel].map((l) => ({
+        id: l.id,
+        finishX: l.finishX,
+        solids: l.solids,
+        deco: l.deco,
+        pits: l.pits,
+        spikeDraw: l.spikeDraw,
+        spikeCombos: l.spikeCombos,
+        portals: l.portals,
+        colors: l.colors,
+      })),
+      spikeCombos: { stereo_madness: mainLevel.spikeCombos, spike_practice: practiceLevel.spikeCombos },
+    }),
+    'utf8'
+  );
+
   const st = mainLevel.stats;
   const outSize = fs.statSync(OUT_FILE).size;
   console.log(`[import-gmd] Imported "${mainLevel.name}" by ${mainLevel.creator}`);
@@ -622,7 +742,9 @@ export const LEVELS = [
   console.log(`  Solid blocks      : ${st.rawSolidFull} full + ${st.rawSolidSlab} slab -> ${st.chunkedSolids} chunked rects`);
   console.log(`  Interior deco (5) : ${st.rawSolidDeco} -> ${st.chunkedDeco} chunked rects (non-solid)`);
   console.log(`  Pit spikes (9)    : ${st.rawPitSpike} -> ${st.chunkedPits} chunked strips`);
-  console.log(`  Spikes (8/39/103) : ${st.rawSpikeFull} full, ${st.rawSpikeShort} short, ${st.rawSpikeMini} mini (${st.spikes} raw -> ${st.spikeClusters} clusters)`);
+  const comboCount = mainLevel.spikeCombos.length;
+  const comboGlyphs = mainLevel.spikeCombos.reduce((a, c) => a + c.glyphs.length, 0);
+  console.log(`  Spikes (8/39/103) : ${st.rawSpikeFull} full, ${st.rawSpikeShort} short, ${st.rawSpikeMini} mini (${st.spikes} raw -> ${st.spikeClusters} clusters -> ${mainLevel.spikeDraw.length / 8} render groups, ${comboCount} combo sprites covering ${comboGlyphs} spikes)`);
   console.log(`  Portals (12/13)   : ${st.portals}`);
   console.log(`  Secret coins (142): ${st.coins}`);
   console.log(`  Color zones       : ${st.colorZones} (from ${st.rawColorTriggers} triggers)`);
