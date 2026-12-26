@@ -54,7 +54,7 @@
       <text class="gd-lbl-play" style="left: 152px; top: 308px; width: 128px;">PLAY</text>
       <text class="gd-lbl" style="left: 294px; top: 290px; width: 100px;">SETTINGS</text>
 
-      <text class="menu-foot">Stereo Madness • v5.2.0</text>
+      <text class="menu-foot">Stereo Madness • v5.3.0</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -269,7 +269,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot">Watch Dash v5.2.0</text>
+      <text class="set-foot">Watch Dash v5.3.0</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -1006,7 +1006,7 @@
   left: 0px;
   top: 0px;
   width: 432px;
-  height: 514px;
+  height: 398px;
 }
 
 .ground-layer {
@@ -1864,13 +1864,16 @@ export default {
       this.groundColor = st.groundColor;
       this.groundSeamColor = st.groundSeamColor;
       st.colorDirty = false;
-      if (st.px > 100) safeGC();
     }
 
-    // 2. World container: ONE style object move per frame (tiles/deco/coins/gate ride inside)
-    if (camX - gWorldBase >= WORLD_REBASE) {
-      const newBase = gWorldBase + WORLD_REBASE * Math.floor((camX - gWorldBase) / WORLD_REBASE);
-      rebaseWorld(this, newBase);
+    // 2. World container: ONE style object move per frame (tiles/deco/coins/gate ride inside).
+    //    Re-base both forward AND backward: a death/respawn or a checkpoint jump moves
+    //    camX back; without re-base the children land at negative local x and LVGL
+    //    clips them away (world invisible, collisions still active).
+    const relBase = camX - gWorldBase;
+    if (relBase >= WORLD_REBASE || relBase < 0) {
+      const nb = Math.floor(camX / WORLD_REBASE) * WORLD_REBASE;
+      rebaseWorld(this, nb < 0 ? 0 : nb);
     }
     const wLeft = -(camX - gWorldBase);
     const wTop = Math.round(camY * SCALE) - WORLD_PAD_Y;

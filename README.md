@@ -4,7 +4,7 @@
 
 ## Готовый пакет
 
-- `dist/com.watchdash.gd.debug.5.2.0.rpk` (подписан встроенной debug-подписью `aiot-toolkit` для sideloading на часы / эмулятор).
+- `dist/com.watchdash.gd.debug.5.3.0.rpk` (подписан встроенной debug-подписью `aiot-toolkit` для sideloading на часы / эмулятор).
 
 ## Быстрая замена уровня `.gmd` и пересборка
 
