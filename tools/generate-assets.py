@@ -16,6 +16,7 @@ import os
 import re
 import math
 import json
+import hashlib
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -630,12 +631,14 @@ def make_level_tiles(ops):
 
 
 def generate_tiles():
-    """Bake ALL static level geometry (deco, solids, pits, spikes, portals) into tight
-    opaque world tiles. The game screen then moves 4-8 small images per frame instead of
-    ~45 widgets, and no single image exceeds 120 KB decoded (watch RAM safe)."""
+    """Bake solids, pits, spikes and portals into tight TRANSPARENT tiles (sky, grid and
+    deco are drawn by the page). Identical tiles are deduplicated into one PNG and the
+    same file is reused in every colour zone: the RPK ships ~200 tile images instead
+    of 2100, and the decoded image memory stays small. Deco rectangles are plain divs
+    at runtime (zero image memory)."""
     geom_path = os.path.join(ROOT, "tools", "level_geometry.json")
     if not os.path.isfile(geom_path):
-        return 0, [0, 0]
+        return 0, 0
     data = json.load(open(geom_path, encoding="utf-8"))
     sprite_cache = {}
 
@@ -647,24 +650,20 @@ def generate_tiles():
             sprite_cache[name] = Image.open(path).convert("RGBA")
         return sprite_cache[name]
 
-    level_meta = []
-    zones_count = []
-    total_tiles = 0
+    files = []
+    file_index = {}
+    levels_meta = []
+    unique_count = 0
+    calls = [0, 0]
     max_bytes = 0
     for li, lvl in enumerate(data["levels"]):
-        colors = lvl["colors"]
-        zone_bgs = [boost_bg(colors[i + 1]) for i in range(0, len(colors), 3)]
-        zones_count.append(len(zone_bgs))
-
         # Draw ops in original (unclipped) pixel coords: (x0, y0, x1, y1, kind, payload)
         # Screen y = FLOOR_Y - worldY at camY = 0.
         ops = []
         for i in range(0, len(lvl["solids"]), 5):
             x, y, w, h, kd = lvl["solids"][i:i + 5]
             ops.append((int(round(x)), int(round(FLOOR_Y - (y + h))), int(round(x + w)), int(round(FLOOR_Y - y)), "solid", int(kd)))
-        for i in range(0, len(lvl["deco"]), 4):
-            x, y, w, h = lvl["deco"][i:i + 4]
-            ops.append((int(round(x)), int(round(FLOOR_Y - (y + h))), int(round(x + w)), int(round(FLOOR_Y - y)), "deco", 0))
+        # deco is NOT baked (large uniform rectangles -> cheap divs in the page)
         pits = lvl["pits"]
         for i in range(0, len(pits), 5):
             px0, py0, pw, ph, flip = pits[i:i + 5]
@@ -712,73 +711,79 @@ def generate_tiles():
 
         tiles = make_level_tiles(ops)
         flat_meta = []
-        tid = 0
         for (bx0, by0, bx1, by1) in tiles:
             tw = bx1 - bx0
             th = by1 - by0
-            if th <= 0 or tw * th * 4 > 390000:
+            if th <= 0 or tw * th * 4 > 160000:
                 continue
             tile_ops = [o for o in ops if o[0] < bx1 and o[2] > bx0 and o[1] < by1 and o[3] > by0]
             if not tile_ops:
                 continue
-            if tw * th * 4 > max_bytes:
-                max_bytes = tw * th * 4
-            # Render one opaque variant per color zone (sky color baked so no alpha blending)
-            for zi, bg_hex in enumerate(zone_bgs):
-                rgb = hex_to_rgb(bg_hex)
-                img = Image.new("RGBA", (tw, th), rgb + (255,))
-                d = ImageDraw.Draw(img)
-                for o in tile_ops:
-                    ox0 = o[0] - bx0
-                    oy0 = o[1] - by0
-                    ox1 = o[2] - bx0
-                    oy1 = o[3] - by0
-                    if o[4] == "solid" or o[4] == "deco":
-                        if o[4] == "solid":
-                            kd = o[5]
-                            bg = (12, 32, 88) if kd == 1 else ((2, 4, 10) if kd == 2 else (1, 3, 10))
-                            bc = (158, 244, 255) if kd == 1 else ((84, 136, 255) if kd == 2 else (255, 255, 255))
-                        else:
-                            bg = (8, 24, 68)
-                            bc = None
-                        _rect_clipped(d, tw, th, ox0, oy0, ox1, oy1, bg + (255,))
-                        if bc is not None:
-                            _rect_clipped(d, tw, th, ox0, oy0, ox1, oy0 + 2, bc + (255,))
-                            _rect_clipped(d, tw, th, ox0, oy1 - 2, ox1, oy1, bc + (255,))
-                            _rect_clipped(d, tw, th, ox0, oy0, ox0 + 2, oy1, bc + (255,))
-                            _rect_clipped(d, tw, th, ox1 - 2, oy0, ox1, oy1, bc + (255,))
-                    else:
-                        s = spr(o[5])
-                        dx0 = max(ox0, 0)
-                        dy0 = max(oy0, 0)
-                        dx1 = min(ox1, tw)
-                        dy1 = min(oy1, th)
-                        if dx1 <= dx0 or dy1 <= dy0:
-                            continue
-                        sx0 = dx0 - ox0
-                        sy0 = dy0 - oy0
-                        sx1 = min(s.width, sx0 + (dx1 - dx0))
-                        sy1 = min(s.height, sy0 + (dy1 - dy0))
-                        if sx1 <= sx0 or sy1 <= sy0:
-                            continue
-                        crop = s.crop((sx0, sy0, sx1, sy1))
-                        img.paste(crop, (dx0, dy0), crop)
-                save_png8(img, f"tile_{li}_{zi}_{tid}.png", 64)
-                total_tiles += 1
-            flat_meta.extend([bx0, tw, by0, th, tid])
-            tid += 1
-        level_meta.append(flat_meta)
-        print(f"[bake] {lvl['id']}: {len(tiles)} tiles x {len(zone_bgs)} zones")
+            img = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+            d = ImageDraw.Draw(img)
+            for o in tile_ops:
+                ox0 = o[0] - bx0
+                oy0 = o[1] - by0
+                ox1 = o[2] - bx0
+                oy1 = o[3] - by0
+                if o[4] == "solid":
+                    kd = o[5]
+                    bg = (12, 32, 88) if kd == 1 else ((2, 4, 10) if kd == 2 else (1, 3, 10))
+                    bc = (158, 244, 255) if kd == 1 else ((84, 136, 255) if kd == 2 else (255, 255, 255))
+                    _rect_clipped(d, tw, th, ox0, oy0, ox1, oy1, bg + (255,))
+                    _rect_clipped(d, tw, th, ox0, oy0, ox1, oy0 + 2, bc + (255,))
+                    _rect_clipped(d, tw, th, ox0, oy1 - 2, ox1, oy1, bc + (255,))
+                    _rect_clipped(d, tw, th, ox0, oy0, ox0 + 2, oy1, bc + (255,))
+                    _rect_clipped(d, tw, th, ox1 - 2, oy0, ox1, oy1, bc + (255,))
+                else:
+                    s = spr(o[5])
+                    dx0 = max(ox0, 0)
+                    dy0 = max(oy0, 0)
+                    dx1 = min(ox1, tw)
+                    dy1 = min(oy1, th)
+                    if dx1 <= dx0 or dy1 <= dy0:
+                        continue
+                    sx0 = dx0 - ox0
+                    sy0 = dy0 - oy0
+                    sx1 = min(s.width, sx0 + (dx1 - dx0))
+                    sy1 = min(s.height, sy0 + (dy1 - dy0))
+                    if sx1 <= sx0 or sy1 <= sy0:
+                        continue
+                    crop = s.crop((sx0, sy0, sx1, sy1))
+                    img.paste(crop, (dx0, dy0), crop)
+            # Half-resolution PNG, shown at 2x: 4x less decoded image RAM and 4x faster
+            # PNG decode (the real-world Redmi Watch 6 baseline keeps its whole picture
+            # set in memory this way). Coordinates stay in screen pixels (2 * file px).
+            hw = max(1, (tw + 1) // 2)
+            hh = max(1, (th + 1) // 2)
+            tile_img = img.resize((hw, hh), Image.Resampling.LANCZOS)
+            dtw = hw * 2
+            dth = hh * 2
+            key = hashlib.sha1(tile_img.tobytes()).hexdigest() + f"_{hw}_{hh}"
+            idx = file_index.get(key)
+            if idx is None:
+                idx = len(files)
+                name = f"tile_{idx}.png"
+                save_png8(tile_img, name, 64)
+                files.append(name)
+                file_index[key] = idx
+                unique_count += 1
+                if hw * hh * 4 > max_bytes:
+                    max_bytes = hw * hh * 4
+            flat_meta.extend([bx0, dtw, by0, dth, idx])
+            calls[0] += 1
+        levels_meta.append(flat_meta)
+        print(f"[bake] {lvl['id']}: {len(flat_meta) // 5} tile placements")
 
     tiles_js = (
-        "// AUTO-GENERATED by tools/generate-assets.py — opaque world tile map\n"
-        "// tiles stride 5: [x, w, yTop, h, tileId]  (pixel: tile_<level>_<zone>_<tileId>.png)\n"
+        "// AUTO-GENERATED by tools/generate-assets.py — transparent deduplicated world tiles\n"
+        "// levels stride 5: [x, w, yTop, h, imgIdx]  (file: files[imgIdx])\n"
         "/* eslint-disable */\n"
-        f"export const LEVEL_TILES = {json.dumps({'zones': zones_count, 'levels': level_meta})};\n"
+        f"export const LEVEL_TILES = {json.dumps({'files': files, 'levels': levels_meta})};\n"
     )
     open(os.path.join(ROOT, "src", "common", "tiles.js"), "w", encoding="utf-8").write(tiles_js)
-    print(f"[bake] max tile decoded RGBA = {max_bytes // 1024} KB")
-    return total_tiles, zones_count
+    print(f"[bake] {calls[0]} tile placements, {unique_count} unique tile PNGs, max decoded RGBA = {max_bytes // 1024} KB")
+    return calls[0], unique_count
 
 
 def main():
@@ -801,7 +806,7 @@ def main():
     tile_count, zones_count = generate_tiles()
     files = sorted(f for f in os.listdir(OUT) if f.endswith(".png"))
     total_bytes = sum(os.path.getsize(os.path.join(OUT, f)) for f in files)
-    print(f"[generate-assets] Generated {len(files)} strict 8-bit RGBA PNG files ({combo_count} spike combos baked, {tile_count} tiles over zones {zones_count}, {total_bytes / 1024:.1f} KB total)")
+    print(f"[generate-assets] Generated {len(files)} strict 8-bit RGBA PNG files ({combo_count} spike combos baked, {tile_count} tile placements / {zones_count} unique tile files, {total_bytes / 1024:.1f} KB total)")
 
 
 if __name__ == "__main__":

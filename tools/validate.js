@@ -250,20 +250,24 @@ function checkImageAssets() {
       err('LEVEL_TILES missing in src/common/tiles.js');
     } else {
       const T = JSON.parse(tm[1]);
-      for (let li = 0; li < T.levels.length; li++) {
-        const arr = T.levels[li];
-        if (!Array.isArray(arr) || arr.length % 5 !== 0) { err(`LEVEL_TILES.levels[${li}] stride mismatch`); continue; }
-        let prevX = -Infinity;
-        const zc = T.zones[li] || 0;
-        for (let i = 0; i < arr.length; i += 5) {
-          const [x, w, yTop, h, id] = arr.slice(i, i + 5);
-          if (![x, w, yTop, h, id].every(Number.isFinite)) { err(`LEVEL_TILES[${li}][${i}] invalid number`); break; }
-          if (x < prevX) { err(`LEVEL_TILES[${li}] not sorted at ${x}`); break; }
-          prevX = x;
-          if (w * h * 4 > 160000) { err(`Tile ${li}/${id} decoded RGBA ${w * h * 4} > 160000 (watch RAM safety cap)`); }
-          for (let z = 0; z < zc; z++) {
-            const p = `common/img/tile_${li}_${z}_${id}.png`;
-            if (!fs.existsSync(path.join(SRC, p))) { err(`Missing tile sprite: ${p}`); missing++; }
+      if (!Array.isArray(T.files) || T.files.length === 0) {
+        err('LEVEL_TILES.files missing or empty');
+      } else {
+        for (const f of T.files) {
+          const p = `common/img/${f}`;
+          if (!fs.existsSync(path.join(SRC, p))) { err(`Missing tile sprite: ${p}`); missing++; }
+        }
+        for (let li = 0; li < T.levels.length; li++) {
+          const arr = T.levels[li];
+          if (!Array.isArray(arr) || arr.length % 5 !== 0) { err(`LEVEL_TILES.levels[${li}] stride mismatch`); continue; }
+          let prevX = -Infinity;
+          for (let i = 0; i < arr.length; i += 5) {
+            const [x, w, yTop, h, id] = arr.slice(i, i + 5);
+            if (![x, w, yTop, h, id].every(Number.isFinite)) { err(`LEVEL_TILES[${li}][${i}] invalid number`); break; }
+            if (x < prevX) { err(`LEVEL_TILES[${li}] not sorted at ${x}`); break; }
+            prevX = x;
+            if (!(id >= 0 && id < T.files.length)) { err(`LEVEL_TILES[${li}][${i}] tile id ${id} out of range`); break; }
+            if (w * h > 60000) { err(`Tile ${li}/${id} decoded RGBA ${w * h} > 60000 (half-res safety cap; w,h are 2x display size)`); }
           }
         }
       }

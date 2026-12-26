@@ -54,7 +54,7 @@
       <text class="gd-lbl-play" style="left: 152px; top: 308px; width: 128px;">PLAY</text>
       <text class="gd-lbl" style="left: 294px; top: 290px; width: 100px;">SETTINGS</text>
 
-      <text class="menu-foot">Stereo Madness • v5.1.0</text>
+      <text class="menu-foot">Stereo Madness • v5.2.0</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -269,54 +269,72 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot">Watch Dash v5.1.0</text>
+      <text class="set-foot">Watch Dash v5.2.0</text>
     </div>
 
-    <!-- ==================== GAMEPLAY (Opaque baked world tiles: 3-4 moving images per frame!) ==================== -->
+    <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
     <stack if="{{screen === 'game'}}" class="full">
-      <!-- Static GD Zone Sky (visible in empty regions between baked world tiles) -->
+      <!-- Static GD Zone Sky -->
       <div class="sky" style="background-color: {{bgColor}};"></div>
 
       <!-- ISOLATED ZERO-TEXT PLAYFIELD LAYER -->
       <stack class="play-layer">
-      <!-- STATIC GD Square Grid (screen-fixed, BELOW tiles so blocks/spikes cover it like real GD) -->
-      <div class="grid-h" style="top: 132px; background-color: {{bgGridColor}};"></div>
-      <div class="grid-h" style="top: 266px; background-color: {{bgGridColor}};"></div>
-      <div class="grid-v" style="left: 144px; background-color: {{bgGridColor}};"></div>
-      <div class="grid-v" style="left: 288px; background-color: {{bgGridColor}};"></div>
+        <!-- STATIC GD Square Grid (screen-fixed, behind everything) -->
+        <div class="grid-h" style="top: 132px; background-color: {{bgGridColor}};"></div>
+        <div class="grid-h" style="top: 266px; background-color: {{bgGridColor}};"></div>
+        <div class="grid-v" style="left: 144px; background-color: {{bgGridColor}};"></div>
+        <div class="grid-v" style="left: 288px; background-color: {{bgGridColor}};"></div>
 
-      <!-- Opaque baked world tiles: tight rectangles (<=105 KB decoded each), 14 slots -->
-      <image class="sprite" style="left: {{t0x}}px; top: {{t0y}}px; width: {{t0w}}px; height: {{t0h}}px;" src="{{t0src}}"></image>
-      <image class="sprite" style="left: {{t1x}}px; top: {{t1y}}px; width: {{t1w}}px; height: {{t1h}}px;" src="{{t1src}}"></image>
-      <image class="sprite" style="left: {{t2x}}px; top: {{t2y}}px; width: {{t2w}}px; height: {{t2h}}px;" src="{{t2src}}"></image>
-      <image class="sprite" style="left: {{t3x}}px; top: {{t3y}}px; width: {{t3w}}px; height: {{t3h}}px;" src="{{t3src}}"></image>
-      <image class="sprite" style="left: {{t4x}}px; top: {{t4y}}px; width: {{t4w}}px; height: {{t4h}}px;" src="{{t4src}}"></image>
-      <image class="sprite" style="left: {{t5x}}px; top: {{t5y}}px; width: {{t5w}}px; height: {{t5h}}px;" src="{{t5src}}"></image>
-      <image class="sprite" style="left: {{t6x}}px; top: {{t6y}}px; width: {{t6w}}px; height: {{t6h}}px;" src="{{t6src}}"></image>
-      <image class="sprite" style="left: {{t7x}}px; top: {{t7y}}px; width: {{t7w}}px; height: {{t7h}}px;" src="{{t7src}}"></image>
-      <image class="sprite" style="left: {{t8x}}px; top: {{t8y}}px; width: {{t8w}}px; height: {{t8h}}px;" src="{{t8src}}"></image>
-      <image class="sprite" style="left: {{t9x}}px; top: {{t9y}}px; width: {{t9w}}px; height: {{t9h}}px;" src="{{t9src}}"></image>
-      <image class="sprite" style="left: {{t10x}}px; top: {{t10y}}px; width: {{t10w}}px; height: {{t10h}}px;" src="{{t10src}}"></image>
-      <image class="sprite" style="left: {{t11x}}px; top: {{t11y}}px; width: {{t11w}}px; height: {{t11h}}px;" src="{{t11src}}"></image>
-      <image class="sprite" style="left: {{t12x}}px; top: {{t12y}}px; width: {{t12w}}px; height: {{t12h}}px;" src="{{t12src}}"></image>
-      <image class="sprite" style="left: {{t13x}}px; top: {{t13y}}px; width: {{t13w}}px; height: {{t13h}}px;" src="{{t13src}}"></image>
+        <!-- ONE moving container: world tiles, deco, coins, checkpoint and finish gate.
+             Only its 2-value style object changes per frame (1 moved element, not 8-11). -->
+        <stack class="world" style="{{worldStyle}}">
+          <!-- Background deco panels (plain fills, zero image memory) -->
+          <div class="deco" show="{{d0v}}" style="{{d0style}}"></div>
+          <div class="deco" show="{{d1v}}" style="{{d1style}}"></div>
+          <div class="deco" show="{{d2v}}" style="{{d2style}}"></div>
+          <div class="deco" show="{{d3v}}" style="{{d3style}}"></div>
+          <div class="deco" show="{{d4v}}" style="{{d4style}}"></div>
+          <div class="deco" show="{{d5v}}" style="{{d5style}}"></div>
+          <div class="deco" show="{{d6v}}" style="{{d6style}}"></div>
+          <div class="deco" show="{{d7v}}" style="{{d7style}}"></div>
+          <div class="deco" show="{{d8v}}" style="{{d8style}}"></div>
+          <div class="deco" show="{{d9v}}" style="{{d9style}}"></div>
+          <div class="deco" show="{{d10v}}" style="{{d10style}}"></div>
+          <div class="deco" show="{{d11v}}" style="{{d11style}}"></div>
 
-      <!-- 1:1 Native PNG8 Secret Coins (2 stable slots) -->
-      <image class="sprite" style="left: {{c0x}}px; top: {{c0y}}px; width: {{c0w}}px; height: {{c0h}}px;" src="{{c0src}}"></image>
-      <image class="sprite" style="left: {{c1x}}px; top: {{c1y}}px; width: {{c1w}}px; height: {{c1h}}px;" src="{{c1src}}"></image>
+          <!-- Half-resolution transparent tiles shown at 2x: tight, deduplicated, reused per zone -->
+          <image class="tile" show="{{t0v}}" src="{{t0src}}" style="{{t0style}}"></image>
+          <image class="tile" show="{{t1v}}" src="{{t1src}}" style="{{t1style}}"></image>
+          <image class="tile" show="{{t2v}}" src="{{t2src}}" style="{{t2style}}"></image>
+          <image class="tile" show="{{t3v}}" src="{{t3src}}" style="{{t3style}}"></image>
+          <image class="tile" show="{{t4v}}" src="{{t4src}}" style="{{t4style}}"></image>
+          <image class="tile" show="{{t5v}}" src="{{t5src}}" style="{{t5style}}"></image>
+          <image class="tile" show="{{t6v}}" src="{{t6src}}" style="{{t6style}}"></image>
+          <image class="tile" show="{{t7v}}" src="{{t7src}}" style="{{t7style}}"></image>
+          <image class="tile" show="{{t8v}}" src="{{t8src}}" style="{{t8style}}"></image>
+          <image class="tile" show="{{t9v}}" src="{{t9src}}" style="{{t9style}}"></image>
+          <image class="tile" show="{{t10v}}" src="{{t10src}}" style="{{t10style}}"></image>
+          <image class="tile" show="{{t11v}}" src="{{t11src}}" style="{{t11style}}"></image>
+          <image class="tile" show="{{t12v}}" src="{{t12src}}" style="{{t12style}}"></image>
+          <image class="tile" show="{{t13v}}" src="{{t13src}}" style="{{t13style}}"></image>
 
-      <!-- Checkpoint Marker -->
-      <div class="cp-mark" style="left: {{cpMarkX}}px; top: {{cpMarkY}}px;"></div>
+          <!-- 1:1 Native RGBA Secret Coins -->
+          <image class="tile" show="{{c0v}}" src="{{c0src}}" style="{{c0style}}"></image>
+          <image class="tile" show="{{c1v}}" src="{{c1src}}" style="{{c1style}}"></image>
 
-      <!-- Finish Gate -->
-      <div class="finish-gate" style="left: {{finishX}}px;"></div>
-      <div class="finish-core" style="left: {{finishCoreX}}px;"></div>
+          <!-- Checkpoint Marker -->
+          <div class="cp-mark" show="{{cpv}}" style="{{cpStyle}}"></div>
 
-      <!-- 1:1 Native PNG8 Player Sprite (GD Cube #1 44x44 / Ship 46x36, 8 cached frames!) -->
-      <image class="sprite" style="left: {{playerX}}px; top: {{playerY}}px; width: {{playerW}}px; height: {{playerH}}px;" src="{{playerSrc}}"></image>
+          <!-- Finish Gate -->
+          <div class="finish-gate" show="{{finv}}" style="{{finStyle}}"></div>
+          <div class="finish-core" show="{{finv}}" style="{{finCoreStyle}}"></div>
+        </stack>
 
-      <!-- Death Burst -->
-      <div class="burst-box" style="left: {{burstX}}px; top: {{burstY}}px; width: {{burstS}}px; height: {{burstS}}px; background-color: {{burstCol}};"></div>
+        <!-- Player Sprite (natural PNG size: GD Cube 44x44 / Ship 46x36) -->
+        <image class="sprite" show="{{playerV}}" src="{{playerSrc}}" style="{{playerStyle}}"></image>
+
+        <!-- Death Burst -->
+        <div class="burst-box" show="{{burstV}}" style="left: {{burstX}}px; top: {{burstY}}px; width: {{burstS}}px; height: {{burstS}}px; background-color: {{burstCol}};"></div>
 
       </stack>
 
@@ -924,9 +942,27 @@
   border-style: solid;
 }
 
-/* Explicit object-fit: none forces zero LVGL scaling path! */
+/* Player sprite: natural PNG size, never resized */
 .sprite {
   position: absolute;
+}
+
+/* ONE sliding world container holds tiles, deco, coins, checkpoint and gate */
+.world {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 2800px;
+  height: 660px;
+}
+
+.tile {
+  position: absolute;
+}
+
+.deco {
+  position: absolute;
+  background-color: #081844;
 }
 
 .cp-mark {
@@ -941,7 +977,7 @@
 
 .finish-gate {
   position: absolute;
-  top: 0px;
+  top: 160px;
   width: 14px;
   height: 400px;
   background-color: #00e5ff;
@@ -952,7 +988,7 @@
 
 .finish-core {
   position: absolute;
-  top: 0px;
+  top: 160px;
   width: 8px;
   height: 400px;
   background-color: #e8ff66;
@@ -970,7 +1006,7 @@
   left: 0px;
   top: 0px;
   width: 432px;
-  height: 400px;
+  height: 514px;
 }
 
 .ground-layer {
@@ -1212,46 +1248,59 @@ const CELL = 30;
 
 const TILE_POOL_SIZE = 14;
 const COIN_POOL_SIZE = 2;
+const DECO_POOL_SIZE = 12;
 const MIN_YIELD_MS = 6;
+// One container carries the whole world (tiles, deco, coins, gate). After this
+// scroll distance its children are re-based (rare writes, no 16-bit overflow).
+const WORLD_REBASE = 2048;
+const WORLD_PAD_Y = 160;
 
-// Pre-computed property key & sprite path tables -> ZERO string allocations per frame (prevents ~1s QuickJS GC drops!)
-function makeKeys(prefix, n) {
-  const k = { x: [], y: [], w: [], h: [], bg: [], bc: [], src: [] };
+// Pre-built "Npx" strings: per-frame code never builds a string.
+const PX_MIN = -2200;
+const PX_MAX = 2600;
+const PX = [];
+for (let i = PX_MIN; i <= PX_MAX; i++) PX.push(i + "px");
+function px(n) { return PX[n - PX_MIN]; }
+
+function makeKeys(prefix, n, hasSrc) {
+  const k = { v: [], style: [], src: [] };
   for (let i = 0; i < n; i++) {
-    k.x.push(prefix + i + "x");
-    k.y.push(prefix + i + "y");
-    k.w.push(prefix + i + "w");
-    k.h.push(prefix + i + "h");
-    k.bg.push(prefix + i + "bg");
-    k.bc.push(prefix + i + "bc");
-    k.src.push(prefix + i + "src");
+    k.v.push(prefix + i + "v");
+    k.style.push(prefix + i + "style");
+    if (hasSrc) k.src.push(prefix + i + "src");
   }
   return k;
 }
-const KTILE = makeKeys("t", TILE_POOL_SIZE);
-const KCO = makeKeys("c", COIN_POOL_SIZE);
+const KTILE = makeKeys("t", TILE_POOL_SIZE, true);
+const KCO = makeKeys("c", COIN_POOL_SIZE, true);
+const KDECO = makeKeys("d", DECO_POOL_SIZE, false);
 
 const CUBE_PATHS = [0, 1, 2, 3, 4].map((si) =>
   [0, 1, 2, 3, 4, 5, 6, 7].map((f) => "/common/img/cube_" + ["classic", "neon", "fire", "ice", "void"][si] + "_" + f + ".png")
 );
 const SHIP_PATHS = [0, 1, 2, 3, 4].map((f) => "/common/img/ship_" + f + ".png");
 const COIN_PATHS = ["/common/img/coin_0.png", "/common/img/coin_1.png"];
-// Pre-computed tile sprite path table per level & color zone -> ZERO string allocations per frame
-const TILE_PATHS = LEVEL_TILES.levels.map((arr, li) => {
-  const ids = [];
-  for (let i = 0; i < arr.length; i += 5) ids[arr[i + 4]] = arr[i + 4];
-  const zoneN = LEVEL_TILES.zones[li] || 1;
-  const out = [];
-  for (let z = 0; z < zoneN; z++) {
-    const zs = [];
-    for (let j = 0; j < ids.length; j++) zs[j] = "/common/img/tile_" + li + "_" + z + "_" + ids[j] + ".png";
-    out.push(zs);
-  }
-  return out;
-});
+const TILE_FILES = LEVEL_TILES.files.map((f) => "/common/img/" + f);
 const FPS_LABELS = [];
 for (let i = 0; i <= 60; i++) FPS_LABELS.push(i + " FPS");
 let gWaitMs = 14;
+
+// Two preallocated style objects used in turn: the page sees a new object on
+// every move and the move allocates nothing (proven Redmi Watch 6 pattern).
+function StylePair() {
+  this.a = { left: '0px', top: '0px' };
+  this.b = { left: '0px', top: '0px' };
+  this.useA = true;
+}
+StylePair.prototype.at = function (l, t) {
+  const o = this.useA ? this.a : this.b;
+  this.useA = !this.useA;
+  o.left = px(l);
+  o.top = px(t);
+  return o;
+};
+const worldStyles = new StylePair();
+const playerStyles = new StylePair();
 
 let gState = null;
 let gTimer = null;
@@ -1277,23 +1326,28 @@ let gSave = {
   },
 };
 
+function safeGC() {
+  if (typeof global !== 'undefined' && global.runGC) {
+    try { global.runGC(); } catch (e) {}
+  }
+}
+
 function makeShadow(n) {
   return {
     owner: new Array(n).fill(-1),
     keep: new Array(n).fill(false),
     v: new Array(n).fill(false),
-    x: new Array(n).fill(-999),
-    y: new Array(n).fill(-999),
+    x: new Array(n).fill(-99999),
+    y: new Array(n).fill(0),
     w: new Array(n).fill(0),
     h: new Array(n).fill(0),
-    bg: new Array(n).fill(''),
-    bc: new Array(n).fill(''),
     src: new Array(n).fill(''),
   };
 }
 
 const shTile = makeShadow(TILE_POOL_SIZE);
 const shCo = makeShadow(COIN_POOL_SIZE);
+const shDeco = makeShadow(DECO_POOL_SIZE);
 
 // Zero-allocation scratch arrays for stable ID-pinned slot assignment
 const visId = new Array(16).fill(0);
@@ -1301,16 +1355,18 @@ const visX = new Array(16).fill(0);
 const visY = new Array(16).fill(0);
 const visW = new Array(16).fill(0);
 const visH = new Array(16).fill(0);
-const visBg = new Array(16).fill('');
-const visBc = new Array(16).fill('');
 const visSrc = new Array(16).fill('');
 const visAssigned = new Array(16).fill(-1);
 
+let gWorldBase = 0;
+let gWorldLeft = 99999;
+let gWorldTop = 99999;
+let gCpObj = null;
+let shCpV = false, shCpX = -99999, shCpY = 0;
+let shFinV = false, shFinX = -99999;
+let shBrV = false, shBrX = -99999, shBrY = 0, shBrS = 0, shBrCol = '#ffe033';
+let shPlayerV = true, shPlayerX = PLAYER_SCREEN_X - 7, shPlayerY = FLOOR_Y - 37, shPlayerSrc = '/common/img/cube_classic_0.png';
 let shGroundY = FLOOR_Y;
-let shCpV = false, shCpX = -999, shCpY = -999;
-let shFinV = false, shFinX = -999;
-let shPlV = true, shPlX = PLAYER_SCREEN_X - 7, shPlY = FLOOR_Y - 37, shPlW = 44, shPlH = 44, shPlSrc = '/common/img/cube_classic_0.png';
-let shBrV = false, shBrX = -999, shBrY = -999, shBrS = 0, shBrCol = '#ffe033';
 
 function buildFlatPrivate() {
   const data = {
@@ -1361,31 +1417,39 @@ function buildFlatPrivate() {
     groundSeamColor: '#2058d8',
     groundY: FLOOR_Y,
 
+    worldStyle: { left: '0px', top: '0px' },
     playerV: true,
-    playerX: PLAYER_SCREEN_X - 7,
-    playerY: FLOOR_Y - 37,
-    playerW: 44,
-    playerH: 44,
+    playerStyle: { left: '72px', top: '361px' },
     playerSrc: '/common/img/cube_classic_0.png',
+    cpv: false,
+    cpStyle: { left: '0px', top: '0px' },
+    finv: false,
+    finStyle: { left: '0px' },
+    finCoreStyle: { left: '0px' },
+    burstV: false,
     burstX: -260, burstY: -260, burstS: 0, burstCol: '#ffe033',
-    cpMarkX: -260, cpMarkY: -260,
-    finishX: -260, finishCoreX: -260,
   };
 
   for (let i = 0; i < TILE_POOL_SIZE; i++) {
-    data[`t${i}v`] = false; data[`t${i}x`] = -260; data[`t${i}y`] = -260; data[`t${i}w`] = 0; data[`t${i}h`] = 0;
-    data[`t${i}src`] = '/common/img/tile_0_0_0.png';
+    data[`t${i}v`] = false;
+    data[`t${i}src`] = '/common/img/tile_0.png';
+    data[`t${i}style`] = { left: '0px', top: '0px', width: '2px', height: '2px' };
   }
   for (let i = 0; i < COIN_POOL_SIZE; i++) {
-    data[`c${i}v`] = false; data[`c${i}x`] = -260; data[`c${i}y`] = -260; data[`c${i}w`] = 0; data[`c${i}h`] = 0;
+    data[`c${i}v`] = false;
     data[`c${i}src`] = '/common/img/coin_0.png';
+    data[`c${i}style`] = { left: '0px', top: '0px' };
+  }
+  for (let i = 0; i < DECO_POOL_SIZE; i++) {
+    data[`d${i}v`] = false;
+    data[`d${i}style`] = { left: '0px', top: '0px', width: '2px', height: '2px' };
   }
   return data;
 }
 
-// Reconcile visible items [0..count-1] onto stable ID-pinned slots:
-// objects keep their slot index while on screen -> minimal DOM/LVGL style writes!
-function commitStablePool(vm, keys, sh, poolSize, count, hasColors, hasSrc) {
+// Reconcile visible items [0..count-1] onto stable ID-pinned slots. Items keep
+// their slot while on screen, so style/src/show are written only on entry/exit.
+function commitWorldPool(vm, keys, sh, poolSize, count, hasSrc, withSize) {
   for (let k = 0; k < poolSize; k++) sh.keep[k] = false;
 
   for (let j = 0; j < count; j++) {
@@ -1400,12 +1464,11 @@ function commitStablePool(vm, keys, sh, poolSize, count, hasColors, hasSrc) {
 
   for (let j = 0; j < count; j++) {
     if (visAssigned[j] >= 0) continue;
-    // Prefer a free slot that already shows the same sprite -> avoids LVGL image reload/src write
     let pick = -1;
-    if (hasSrc) {
-      for (let k = 0; k < poolSize; k++) {
-        if (!sh.keep[k] && sh.src[k] === visSrc[j] && sh.w[k] === visW[j] && sh.h[k] === visH[j]) { pick = k; break; }
-      }
+    for (let k = 0; k < poolSize; k++) {
+      if (sh.keep[k]) continue;
+      if (hasSrc ? (sh.src[k] === visSrc[j] && sh.w[k] === visW[j] && sh.h[k] === visH[j])
+                 : (sh.w[k] === visW[j] && sh.h[k] === visH[j])) { pick = k; break; }
     }
     if (pick < 0) {
       for (let k = 0; k < poolSize; k++) {
@@ -1423,29 +1486,62 @@ function commitStablePool(vm, keys, sh, poolSize, count, hasColors, hasSrc) {
     if (!sh.keep[k] && sh.v[k]) {
       sh.v[k] = false;
       sh.owner[k] = -1;
-      sh.x[k] = -260; sh.y[k] = -260;
-      vm[keys.x[k]] = -260; vm[keys.y[k]] = -260;
+      sh.x[k] = -99999;
+      vm[keys.v[k]] = false;
     }
   }
 
   for (let j = 0; j < count; j++) {
     const k = visAssigned[j];
     if (k < 0) continue;
+    if (!sh.v[k]) { sh.v[k] = true; vm[keys.v[k]] = true; }
+    if (hasSrc && sh.src[k] !== visSrc[j]) {
+      sh.src[k] = visSrc[j];
+      vm[keys.src[k]] = visSrc[j];
+    }
     const x = visX[j], y = visY[j], w = visW[j], h = visH[j];
-    if (sh.x[k] !== x) { sh.x[k] = x; vm[keys.x[k]] = x; }
-    if (sh.y[k] !== y) { sh.y[k] = y; vm[keys.y[k]] = y; }
-    if (sh.w[k] !== w) { sh.w[k] = w; vm[keys.w[k]] = w; }
-    if (sh.h[k] !== h) { sh.h[k] = h; vm[keys.h[k]] = h; }
-    if (hasColors) {
-      const bg = visBg[j], bc = visBc[j];
-      if (sh.bg[k] !== bg) { sh.bg[k] = bg; vm[keys.bg[k]] = bg; }
-      if (sh.bc[k] !== bc) { sh.bc[k] = bc; vm[keys.bc[k]] = bc; }
+    if (sh.x[k] !== x || sh.y[k] !== y || (withSize && (sh.w[k] !== w || sh.h[k] !== h))) {
+      sh.x[k] = x; sh.y[k] = y;
+      if (withSize) {
+        sh.w[k] = w; sh.h[k] = h;
+        vm[keys.style[k]] = { left: px(x), top: px(y), width: px(w), height: px(h) };
+      } else {
+        vm[keys.style[k]] = { left: px(x), top: px(y) };
+      }
     }
-    if (hasSrc) {
-      const src = visSrc[j];
-      if (sh.src[k] !== src) { sh.src[k] = src; vm[keys.src[k]] = src; }
+  }
+}
+
+function rebaseWorld(vm, newBase) {
+  const delta = newBase - gWorldBase;
+  if (delta === 0) return;
+  gWorldBase = newBase;
+  for (let k = 0; k < TILE_POOL_SIZE; k++) {
+    if (shTile.v[k] && shTile.x[k] > -90000) {
+      shTile.x[k] -= delta;
+      vm[KTILE.style[k]] = { left: px(shTile.x[k]), top: px(shTile.y[k]), width: px(shTile.w[k]), height: px(shTile.h[k]) };
     }
-    if (!sh.v[k]) sh.v[k] = true;
+  }
+  for (let k = 0; k < COIN_POOL_SIZE; k++) {
+    if (shCo.v[k] && shCo.x[k] > -90000) {
+      shCo.x[k] -= delta;
+      vm[KCO.style[k]] = { left: px(shCo.x[k]), top: px(shCo.y[k]) };
+    }
+  }
+  for (let k = 0; k < DECO_POOL_SIZE; k++) {
+    if (shDeco.v[k]) {
+      shDeco.x[k] -= delta;
+      vm[KDECO.style[k]] = { left: px(shDeco.x[k]), top: px(shDeco.y[k]), width: px(shDeco.w[k]), height: px(shDeco.h[k]) };
+    }
+  }
+  if (shCpV) {
+    shCpX -= delta;
+    vm.cpStyle = { left: px(shCpX), top: px(shCpY) };
+  }
+  if (shFinV) {
+    shFinX -= delta;
+    vm.finStyle = { left: px(shFinX) };
+    vm.finCoreStyle = { left: px(shFinX + 3) };
   }
 }
 
@@ -1563,7 +1659,7 @@ export default {
     this.resetConfirm = false;
     this.applySaveToUi();
     this.screen = 'menu';
-    if (typeof global !== 'undefined' && global.runGC) global.runGC();
+    safeGC();
     this.startMenuAnim();
   },
   goLevels() { this.stopAllTimers(); this.resetConfirm = false; this.applySaveToUi(); this.screen = 'levels'; },
@@ -1620,29 +1716,42 @@ export default {
     this.cpCount = 0;
     this.clearPools();
     this.screen = 'game';
-    if (typeof global !== 'undefined' && global.runGC) global.runGC();
+    safeGC();
     this.syncRender(Date.now());
     this.startGameLoop();
   },
 
-  resetShadow(prefix, sh, n) {
+  resetPool(keys, sh, n) {
     for (let i = 0; i < n; i++) {
       sh.owner[i] = -1; sh.keep[i] = false; sh.v[i] = false;
-      sh.x[i] = -999; sh.y[i] = -999; sh.w[i] = 0; sh.h[i] = 0;
-      sh.bg[i] = ''; sh.bc[i] = ''; sh.src[i] = '';
-      this[`${prefix}${i}x`] = -260; this[`${prefix}${i}y`] = -260; this[`${prefix}${i}w`] = 0; this[`${prefix}${i}h`] = 0;
+      sh.x[i] = -99999; sh.y[i] = 0; sh.w[i] = 0; sh.h[i] = 0; sh.src[i] = '';
+      this[keys.v[i]] = false;
+      if (keys === KTILE) this[keys.style[i]] = { left: '0px', top: '0px', width: '2px', height: '2px' };
+      else if (keys === KCO) this[keys.style[i]] = { left: '0px', top: '0px' };
+      else this[keys.style[i]] = { left: '0px', top: '0px', width: '2px', height: '2px' };
     }
   },
 
   clearPools() {
-    this.resetShadow('t', shTile, TILE_POOL_SIZE);
-    this.resetShadow('c', shCo, COIN_POOL_SIZE);
+    this.resetPool(KTILE, shTile, TILE_POOL_SIZE);
+    this.resetPool(KCO, shCo, COIN_POOL_SIZE);
+    this.resetPool(KDECO, shDeco, DECO_POOL_SIZE);
+    gWorldBase = 0;
+    gWorldLeft = 99999;
+    gWorldTop = 99999;
     shGroundY = FLOOR_Y;
     this.groundY = FLOOR_Y;
-    shCpV = false; shCpX = -260; this.cpMarkX = -260; this.cpMarkY = -260;
-    shFinV = false; shFinX = -260; this.finishX = -260; this.finishCoreX = -260;
-    shBrV = false; shBrX = -260; shBrS = 0; this.burstX = -260; this.burstY = -260; this.burstS = 0;
-    shPlV = true;
+    gCpObj = null;
+    shCpV = false; shCpX = -99999; shCpY = 0; this.cpv = false;
+    shFinV = false; shFinX = -99999; this.finv = false;
+    shBrV = false; shBrX = -99999; shBrY = 0; shBrS = 0; this.burstV = false;
+    shPlayerV = true;
+    shPlayerX = PLAYER_SCREEN_X - 7;
+    shPlayerY = FLOOR_Y - 37;
+    shPlayerSrc = CUBE_PATHS[gSave.skin][0];
+    this.playerV = true;
+    this.playerSrc = shPlayerSrc;
+    this.playerStyle = { left: px(shPlayerX), top: px(shPlayerY) };
   },
 
   startGameLoop() {
@@ -1721,6 +1830,12 @@ export default {
 
   finishVictory() {
     this.stopAllTimers();
+    // Hide the world images first, then collect garbage before the overlay
+    // adds new widgets: keeps peak memory low at the end of a full run.
+    this.resetPool(KTILE, shTile, TILE_POOL_SIZE);
+    this.resetPool(KCO, shCo, COIN_POOL_SIZE);
+    this.resetPool(KDECO, shDeco, DECO_POOL_SIZE);
+    safeGC();
     this.won = true;
     this.pct = 100;
     this.hudFillW = 146;
@@ -1742,128 +1857,175 @@ export default {
     const camY = st.camY;
     const winR = camX + 432 / SCALE;
 
-    // 1. Color zones (only on the 8 zone transitions per level)
+    // 1. Color zones (only on the 8 zone transitions per level) + one GC per zone
     if (st.colorDirty) {
       this.bgColor = st.bgColor;
       this.bgGridColor = st.bgGridColor;
       this.groundColor = st.groundColor;
       this.groundSeamColor = st.groundSeamColor;
       st.colorDirty = false;
+      if (st.px > 100) safeGC();
     }
 
-    // 2. Ground moves ONLY when camY > 0 (90% of level = 0 pixels invalidated!)
+    // 2. World container: ONE style object move per frame (tiles/deco/coins/gate ride inside)
+    if (camX - gWorldBase >= WORLD_REBASE) {
+      const newBase = gWorldBase + WORLD_REBASE * Math.floor((camX - gWorldBase) / WORLD_REBASE);
+      rebaseWorld(this, newBase);
+    }
+    const wLeft = -(camX - gWorldBase);
+    const wTop = Math.round(camY * SCALE) - WORLD_PAD_Y;
+    if (wLeft !== gWorldLeft || wTop !== gWorldTop) {
+      gWorldLeft = wLeft;
+      gWorldTop = wTop;
+      this.worldStyle = worldStyles.at(wLeft, wTop);
+    }
+
+    // 3. Ground moves ONLY when camY > 0 (90% of level = 0 pixels invalidated!)
     const groundY = Math.min(514, Math.round(FLOOR_Y + camY * SCALE));
     if (groundY !== shGroundY) {
       shGroundY = groundY;
       this.groundY = groundY;
     }
 
-    // 3. Opaque baked world tiles: deco + solids + pits + spikes + portals in 3-4 images.
-    //    Opaque = zero alpha blending; 6 widgets instead of ~45; sky & ground stay static divs.
-    //    Tile map stride 5: [tx0, w, yTop, h, tileId]
+    // 4. Transparent half-res tiles (shown at 2x): local coords inside the world container.
+    //    Tile map stride 5: [tx0, w, yTop, h, imgIdx]
     let cnt = 0;
     const tileList = LEVEL_TILES.levels[st.levelIdx] || LEVEL_TILES.levels[0];
-    const zonePaths = TILE_PATHS[st.levelIdx] || TILE_PATHS[0];
-    const zone = Math.floor(st.cColor / 3);
-    const zp = zonePaths[zone] || zonePaths[0];
     for (let i = 0; i < tileList.length && cnt < TILE_POOL_SIZE; i += 5) {
       const tx0 = tileList[i];
       if (tx0 > winR + 8) break;
       const tw = tileList[i + 1];
-      const sx = Math.round((tx0 - camX) * SCALE);
+      const sx = tx0 - camX;
       if (sx + tw <= 0 || sx >= 432) continue;
       const th = tileList[i + 3];
-      const sy = Math.round(tileList[i + 2] + camY * SCALE);
+      const ty = tileList[i + 2];
+      const sy = Math.round(ty + camY * SCALE);
       if (sy + th <= 0 || sy >= 514) continue;
-      const tid = tileList[i + 4];
-      visId[cnt] = i; visX[cnt] = sx; visY[cnt] = sy; visW[cnt] = tw; visH[cnt] = th;
-      visSrc[cnt] = zp[tid];
+      visId[cnt] = i;
+      visX[cnt] = tx0 - gWorldBase;
+      visY[cnt] = ty + WORLD_PAD_Y;
+      visW[cnt] = tw;
+      visH[cnt] = th;
+      visSrc[cnt] = TILE_FILES[tileList[i + 4]];
       cnt++;
     }
-    commitStablePool(this, KTILE, shTile, TILE_POOL_SIZE, cnt, false, true);
+    commitWorldPool(this, KTILE, shTile, TILE_POOL_SIZE, cnt, true, true);
 
-    // 8. 1:1 native PNG8 secret coins
+    // 5. Background deco panels (plain fills, world coords)
+    cnt = 0;
+    const deco = lvl.deco;
+    for (let i = st.cDeco; i < deco.length && cnt < DECO_POOL_SIZE; i += 4) {
+      const dx = deco[i];
+      if (dx > winR) break;
+      const dw = deco[i + 2];
+      const sx = dx - camX;
+      if (sx + dw <= 0 || sx >= 432) continue;
+      const dh = deco[i + 3];
+      const dyTop = FLOOR_Y - (deco[i + 1] + dh) * SCALE;
+      const sy = Math.round(dyTop + camY * SCALE);
+      if (sy + dh <= 0 || sy >= 514) continue;
+      visId[cnt] = i;
+      visX[cnt] = dx - gWorldBase;
+      visY[cnt] = dyTop + WORLD_PAD_Y;
+      visW[cnt] = dw;
+      visH[cnt] = dh;
+      cnt++;
+    }
+    commitWorldPool(this, KDECO, shDeco, DECO_POOL_SIZE, cnt, false, true);
+
+    // 6. Secret coins (world coords, src flips at 4 Hz)
     cnt = 0;
     const coinSrc = COIN_PATHS[(Math.floor(st.animTime * 4) & 1)];
     const coins = lvl.coins;
     for (let i = st.cCoin; i < coins.length && cnt < COIN_POOL_SIZE; i += 3) {
       const cx = coins[i];
-      if (cx - 18 > winR) break;
+      if (cx + 18 > winR) break;
       if (st.runCoins[coins[i + 2]]) continue;
       const sx = Math.round((cx - camX) * SCALE - 14);
       if (sx + 28 <= 0 || sx >= 432) continue;
-      const sy = Math.round(FLOOR_Y - (coins[i + 1] - camY) * SCALE - 14);
-      visId[cnt] = i; visX[cnt] = sx; visY[cnt] = sy; visW[cnt] = 28; visH[cnt] = 28;
+      visId[cnt] = i;
+      visX[cnt] = Math.round(cx * SCALE - 14) - gWorldBase;
+      visY[cnt] = Math.round(FLOOR_Y - coins[i + 1] * SCALE - 14) + WORLD_PAD_Y;
+      visW[cnt] = 28;
+      visH[cnt] = 28;
       visSrc[cnt] = coinSrc;
       cnt++;
     }
-    commitStablePool(this, KCO, shCo, COIN_POOL_SIZE, cnt, false, true);
+    commitWorldPool(this, KCO, shCo, COIN_POOL_SIZE, cnt, true, false);
 
-    // 9. Checkpoint marker & Finish gate
+    // 7. Checkpoint marker (inside the world container; changes only at a checkpoint)
     let cpV = false;
     if (st.practice && st.checkpoints.length > 0) {
       const cp = st.checkpoints[st.checkpoints.length - 1];
       const cpx = Math.round((cp.px - camX) * SCALE);
       if (cpx >= -16 && cpx <= 448) {
         cpV = true;
-        const cpy = Math.round(FLOOR_Y - (cp.py + 18 - camY) * SCALE);
-        if (shCpX !== cpx) { shCpX = cpx; this.cpMarkX = cpx; }
-        if (shCpY !== cpy) { shCpY = cpy; this.cpMarkY = cpy; }
+        if (gCpObj !== cp) {
+          gCpObj = cp;
+          shCpX = Math.round(cp.px * SCALE) - gWorldBase;
+          shCpY = Math.round(FLOOR_Y - (cp.py + 18) * SCALE) + WORLD_PAD_Y;
+          this.cpStyle = { left: px(shCpX), top: px(shCpY) };
+        }
       }
     }
-    if (!cpV && shCpV) { shCpX = -260; this.cpMarkX = -260; this.cpMarkY = -260; }
-    shCpV = cpV;
+    if (cpV) {
+      if (!shCpV) { shCpV = true; this.cpv = true; }
+    } else if (shCpV) {
+      shCpV = false; gCpObj = null; this.cpv = false;
+    }
 
+    // 8. Finish gate (inside the world container)
     const finX = Math.round((lvl.finishX - camX) * SCALE);
     const finV = finX >= -16 && finX <= 448;
-    if (finV && shFinX !== finX) {
-      shFinX = finX;
-      this.finishX = finX;
-      this.finishCoreX = finX + 3;
+    if (finV) {
+      if (!shFinV) {
+        shFinV = true;
+        shFinX = Math.round(lvl.finishX * SCALE) - gWorldBase;
+        this.finStyle = { left: px(shFinX) };
+        this.finCoreStyle = { left: px(shFinX + 3) };
+        this.finv = true;
+      }
+    } else if (shFinV) {
+      shFinV = false; this.finv = false;
     }
-    if (!finV && shFinV) { shFinX = -260; this.finishX = -260; this.finishCoreX = -260; }
-    shFinV = finV;
 
-    // 10. Player sprite (8 cached cube frames / 5 ship frames)
+    // 9. Player sprite (natural PNG size, style object move only when position changes)
     if (st.dead) {
-      if (shPlV) { shPlV = false; shPlX = -260; this.playerX = -260; }
+      if (shPlayerV) { shPlayerV = false; this.playerV = false; }
       const expand = Math.round((0.20 - Math.max(0, st.deathTimer)) * 110);
       const bs = 28 + expand;
       const bx = PLAYER_SCREEN_X + 15 - Math.round(bs / 2);
       const by = Math.round(FLOOR_Y - (st.py + 15 - camY) * SCALE - bs / 2);
       const bc = Math.floor(st.deathTimer * 25) % 2 === 0 ? '#ffe033' : '#ff3838';
+      if (!shBrV) { shBrV = true; this.burstV = true; }
       if (shBrS !== bs) { shBrS = bs; this.burstS = bs; }
       if (shBrX !== bx) { shBrX = bx; this.burstX = bx; }
       if (shBrY !== by) { shBrY = by; this.burstY = by; }
       if (shBrCol !== bc) { shBrCol = bc; this.burstCol = bc; }
-      shBrV = true;
     } else {
-      if (shBrV) { shBrV = false; shBrX = -260; shBrS = 0; this.burstX = -260; this.burstY = -260; this.burstS = 0; }
-      shPlV = true;
+      if (shBrV) { shBrV = false; this.burstV = false; }
+      if (!shPlayerV) { shPlayerV = true; this.playerV = true; }
+      let pxPos, pyPos, src;
       if (st.mode === 0) {
         const frame = getCubeFrameIndex(st);
-        const px = PLAYER_SCREEN_X - 7;
-        const py = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE - camY) * SCALE - 7);
-        const src = CUBE_PATHS[gSave.skin][frame];
-        if (shPlW !== 44) { shPlW = 44; this.playerW = 44; }
-        if (shPlH !== 44) { shPlH = 44; this.playerH = 44; }
-        if (shPlX !== px) { shPlX = px; this.playerX = px; }
-        if (shPlY !== py) { shPlY = py; this.playerY = py; }
-        if (shPlSrc !== src) { shPlSrc = src; this.playerSrc = src; }
+        pxPos = PLAYER_SCREEN_X - 7;
+        pyPos = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE - camY) * SCALE - 7);
+        src = CUBE_PATHS[gSave.skin][frame];
       } else {
         const frame = getShipFrameIndex(st);
-        const px = PLAYER_SCREEN_X - 8;
-        const py = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE - camY) * SCALE - 3);
-        const src = SHIP_PATHS[frame];
-        if (shPlW !== 46) { shPlW = 46; this.playerW = 46; }
-        if (shPlH !== 36) { shPlH = 36; this.playerH = 36; }
-        if (shPlX !== px) { shPlX = px; this.playerX = px; }
-        if (shPlY !== py) { shPlY = py; this.playerY = py; }
-        if (shPlSrc !== src) { shPlSrc = src; this.playerSrc = src; }
+        pxPos = PLAYER_SCREEN_X - 8;
+        pyPos = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE - camY) * SCALE - 3);
+        src = SHIP_PATHS[frame];
+      }
+      if (shPlayerSrc !== src) { shPlayerSrc = src; this.playerSrc = src; }
+      if (shPlayerX !== pxPos || shPlayerY !== pyPos) {
+        shPlayerX = pxPos;
+        shPlayerY = pyPos;
+        this.playerStyle = playerStyles.at(pxPos, pyPos);
       }
     }
 
-    // 11. Coalesce ALL top HUD updates into ONE 800ms tick (Vela Rule 9: minimizes y=20..400 union-box flushes!)
+    // 10. Coalesce ALL top HUD updates into ONE 800ms tick
     const ml = st.mode === 1 ? 'SHIP' : 'CUBE';
     if (this.modeLabel !== ml) this.modeLabel = ml;
     if (nowTs - gHudPctTs >= 800) {
@@ -1931,7 +2093,7 @@ export default {
     this.won = false;
     this.applySaveToUi();
     this.screen = 'levels';
-    if (typeof global !== 'undefined' && global.runGC) global.runGC();
+    safeGC();
   },
 };
 </script>
