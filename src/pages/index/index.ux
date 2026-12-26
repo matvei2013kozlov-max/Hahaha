@@ -47,7 +47,7 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.21</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.22</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -227,7 +227,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.21</text>
+      <text class="set-foot" static>Watch Dash v5.7.22</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -1342,8 +1342,6 @@ import {
   removeCheckpoint,
   stepSimulation,
   getProgressPct,
-  getCubeFrameIndex,
-  getShipFrameIndex,
 } from '../../common/engine.js';
 
 const STORAGE_KEY = 'watch_dash_save_v1';
@@ -2028,14 +2026,12 @@ export default {
         return;
       }
 
-      // Closed-loop adaptive yield: never add 29ms dead sleep onto an already-40ms LVGL frame!
+      // Closed-loop adaptive yield (smoothed P-controller): keep frame interval
+      // on target without per-frame 2ms oscillation that causes visible jitter.
       const targetMs = Math.round(1000 / gSave.fps);
-      const rawDtMs = rawDt * 1000;
-      if (rawDtMs > targetMs + 2) {
-        gWaitMs = gWaitMs > MIN_YIELD_MS + 4 ? gWaitMs - 4 : MIN_YIELD_MS;
-      } else if (rawDtMs < targetMs - 2) {
-        gWaitMs = gWaitMs + 2 < targetMs ? gWaitMs + 2 : targetMs;
-      }
+      gWaitMs += (targetMs - frameMs) * 0.4;
+      if (gWaitMs < MIN_YIELD_MS) gWaitMs = MIN_YIELD_MS;
+      if (gWaitMs > targetMs - 4) gWaitMs = targetMs - 4;
       const elapsed = Date.now() - startTs;
       const rem = targetMs - elapsed;
       const waitMs = Math.max(MIN_YIELD_MS, gWaitMs < rem ? gWaitMs : rem);
@@ -2207,7 +2203,7 @@ export default {
 
     // 6. Secret coins (world coords, src flips at 4 Hz)
     cnt = 0;
-    const coinSrc = COIN_PATHS[(Math.floor(st.animTime * 2) & 1)];
+    const coinSrc = COIN_PATHS[0];
     const coins = lvl.coins;
     for (let i = st.cCoin; i < coins.length && cnt < COIN_POOL_SIZE; i += 3) {
       const cx = coins[i];
@@ -2282,15 +2278,13 @@ export default {
       if (!shPlayerV) { shPlayerV = true; this.playerV = true; }
       let pxPos, pyPos, src;
       if (st.mode === 0) {
-        const frame = getCubeFrameIndex(st);
         pxPos = PLAYER_SCREEN_X - 7;
         pyPos = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE - camY) * SCALE - 7 - 80);
-        src = CUBE_PATHS[gSave.skin][frame];
+        src = CUBE_PATHS[gSave.skin][0];
       } else {
-        const frame = getShipFrameIndex(st);
         pxPos = PLAYER_SCREEN_X - 8;
         pyPos = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE - camY) * SCALE - 3 - 80);
-        src = SHIP_PATHS[frame];
+        src = SHIP_PATHS[2];
       }
       if (shPlayerSrc !== src) { shPlayerSrc = src; this.playerSrc = src; }
       if (shPlayerX !== pxPos || shPlayerY !== pyPos) {
