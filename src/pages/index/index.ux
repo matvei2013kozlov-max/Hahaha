@@ -47,17 +47,17 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.4</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.5</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
-    <div if="{{screen === 'levels'}}" class="full panel-bg">
-      <div class="grid-h" style="top: 128px; background-color: #3a86ff;"></div>
-      <div class="grid-h" style="top: 256px; background-color: #3a86ff;"></div>
-      <div class="grid-h" style="top: 384px; background-color: #3a86ff;"></div>
-      <div class="grid-v" style="left: 108px; height: 514px; background-color: #3a86ff;"></div>
-      <div class="grid-v" style="left: 216px; height: 514px; background-color: #3a86ff;"></div>
-      <div class="grid-v" style="left: 324px; height: 514px; background-color: #3a86ff;"></div>
+    <div if="{{screen === 'levels'}}" class="full levels-screen" style="background-color: {{levelBg}};">
+      <div class="grid-h" style="top: 128px; background-color: #5a8cff;"></div>
+      <div class="grid-h" style="top: 256px; background-color: #5a8cff;"></div>
+      <div class="grid-h" style="top: 384px; background-color: #5a8cff;"></div>
+      <div class="grid-v" style="left: 108px; height: 514px; background-color: #5a8cff;"></div>
+      <div class="grid-v" style="left: 216px; height: 514px; background-color: #5a8cff;"></div>
+      <div class="grid-v" style="left: 324px; height: 514px; background-color: #5a8cff;"></div>
 
       <div class="top-bar">
         <div class="btn-back-hit" onclick="goMenu">
@@ -67,88 +67,49 @@
         <div class="bar-spacer"></div>
       </div>
 
-      <div class="lvl-card card-main">
+      <div class="arrow-left" onclick="prevLevel"><text class="arrow-txt" static>&lt;</text></div>
+      <div class="arrow-right" onclick="nextLevel"><text class="arrow-txt" static>&gt;</text></div>
+
+      <div class="lvl-card" onclick="startSelectedNormal">
         <div class="lvl-head">
-          <image class="lvl-face" src="{{uiDiffEasySrc}}"></image>
+          <image class="lvl-diff" src="{{selLevel === 0 ? uiDiffEasySrc : uiDiffNormalSrc}}"></image>
           <div class="lvl-title-col">
-            <text class="lvl-name" static>{{lvl0Name}}</text>
-            <text class="lvl-diff" static>EASY 1★  •  RobTop</text>
-          </div>
-          <div class="coin-row">
-            <image class="coin-slot" src="{{lvl0Coin0}}"></image>
-            <image class="coin-slot" src="{{lvl0Coin1}}"></image>
-            <image class="coin-slot" src="{{lvl0Coin2}}"></image>
+            <text class="lvl-name">{{selLevel === 0 ? lvl0Name : lvl1Name}}</text>
+            <text class="lvl-stars">{{selLevel === 0 ? '1 STAR' : '2 STARS'}}</text>
           </div>
         </div>
 
         <div class="prog-row">
           <text class="prog-lbl" static>NORMAL</text>
           <div class="prog-track">
-            <div class="prog-fill-n" style="width: {{lvl0NormW}}px;"></div>
+            <div class="prog-fill-n" style="width: {{selLevel === 0 ? lvl0NormW : lvl1NormW}}px;"></div>
           </div>
-          <text class="prog-pct">{{lvl0Norm}}%</text>
+          <text class="prog-pct">{{selLevel === 0 ? lvl0Norm : lvl1Norm}}%</text>
         </div>
 
         <div class="prog-row">
           <text class="prog-lbl" static>PRACTICE</text>
           <div class="prog-track">
-            <div class="prog-fill-p" style="width: {{lvl0PracW}}px;"></div>
+            <div class="prog-fill-p" style="width: {{selLevel === 0 ? lvl0PracW : lvl1PracW}}px;"></div>
           </div>
-          <text class="prog-pct">{{lvl0Prac}}%</text>
+          <text class="prog-pct">{{selLevel === 0 ? lvl0Prac : lvl1Prac}}%</text>
         </div>
 
-        <div class="lvl-btns">
-          <div class="lvl-btn" onclick="startStereoNormal">
-            <image class="lvl-btn-bg" src="{{uiLongPlaySrc}}"></image>
-            <text class="btn-go-txt" static>PLAY</text>
-          </div>
-          <div class="lvl-btn" onclick="startStereoPractice">
-            <image class="lvl-btn-bg" src="{{uiLongPracticeSrc}}"></image>
-            <text class="btn-go-txt" static>PRACTICE</text>
-          </div>
+        <div class="coin-row">
+          <image class="coin-slot" src="{{selLevel === 0 ? lvl0Coin0 : lvl1Coin0}}"></image>
+          <image class="coin-slot" src="{{selLevel === 0 ? lvl0Coin1 : lvl1Coin1}}"></image>
+          <image class="coin-slot" src="{{selLevel === 0 ? lvl0Coin2 : lvl1Coin2}}"></image>
         </div>
       </div>
 
-      <div class="lvl-card card-test">
-        <div class="lvl-head">
-          <image class="lvl-face" src="{{uiDiffNormalSrc}}"></image>
-          <div class="lvl-title-col">
-            <text class="lvl-name-sm" static>Spike Practice</text>
-            <text class="lvl-diff-sm" static>NORMAL  •  Physics &amp; FPS</text>
-          </div>
-          <div class="coin-row">
-            <image class="coin-slot" src="{{lvl1Coin0}}"></image>
-            <image class="coin-slot" src="{{lvl1Coin1}}"></image>
-            <image class="coin-slot" src="{{lvl1Coin2}}"></image>
-          </div>
-        </div>
+      <div class="lvl-btn" onclick="startSelectedPractice">
+        <image class="lvl-btn-bg" src="{{uiLongPracticeSrc}}"></image>
+        <text class="btn-go-txt" static>PRACTICE</text>
+      </div>
 
-        <div class="prog-row">
-          <text class="prog-lbl" static>NORMAL</text>
-          <div class="prog-track">
-            <div class="prog-fill-n" style="width: {{lvl1NormW}}px;"></div>
-          </div>
-          <text class="prog-pct">{{lvl1Norm}}%</text>
-        </div>
-
-        <div class="prog-row">
-          <text class="prog-lbl" static>PRACTICE</text>
-          <div class="prog-track">
-            <div class="prog-fill-p" style="width: {{lvl1PracW}}px;"></div>
-          </div>
-          <text class="prog-pct">{{lvl1Prac}}%</text>
-        </div>
-
-        <div class="lvl-btns">
-          <div class="lvl-btn" onclick="startTestNormal">
-            <image class="lvl-btn-bg" src="{{uiLongPlaySrc}}"></image>
-            <text class="btn-go-txt" static>PLAY</text>
-          </div>
-          <div class="lvl-btn" onclick="startTestPractice">
-            <image class="lvl-btn-bg" src="{{uiLongPracticeSrc}}"></image>
-            <text class="btn-go-txt" static>PRACTICE</text>
-          </div>
-        </div>
+      <div class="dots">
+        <div class="dot" style="background-color: {{selLevel === 0 ? '#ffffff' : '#6f86d6'}};"></div>
+        <div class="dot" style="background-color: {{selLevel === 1 ? '#ffffff' : '#6f86d6'}};"></div>
       </div>
     </div>
 
@@ -266,7 +227,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.4</text>
+      <text class="set-foot" static>Watch Dash v5.7.5</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -776,6 +737,109 @@
   top: 0px;
   width: 184px;
   height: 60px;
+}
+
+.levels-screen {
+  position: relative;
+  width: 432px;
+  height: 514px;
+}
+
+.arrow-left, .arrow-right {
+  position: absolute;
+  top: 230px;
+  width: 44px;
+  height: 44px;
+  background-color: #0b3aa8;
+  border-width: 2px;
+  border-style: solid;
+  border-color: #ffffff;
+  border-radius: 22px;
+  align-items: center;
+  justify-content: center;
+}
+
+.arrow-left { left: 8px; }
+.arrow-right { right: 8px; }
+
+.arrow-txt {
+  font-size: 28px;
+  font-weight: bold;
+  color: #ffffff;
+  text-align: center;
+}
+
+.lvl-card {
+  position: absolute;
+  left: 26px;
+  top: 92px;
+  width: 380px;
+  height: 250px;
+  background-color: #0b1a3a;
+  border-width: 4px;
+  border-style: solid;
+  border-color: #5cc4ff;
+  border-radius: 18px;
+  padding: 14px;
+  flex-direction: column;
+  align-items: center;
+}
+
+.lvl-diff {
+  width: 60px;
+  height: 86px;
+  margin-right: 8px;
+}
+
+.lvl-title-col {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.lvl-name {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.lvl-stars {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ffe830;
+  margin-top: 4px;
+}
+
+.lvl-head {
+  width: 352px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 10px;
+}
+
+.dots {
+  position: absolute;
+  left: 186px;
+  top: 468px;
+  width: 60px;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 6px;
+}
+
+.lvl-btn {
+  position: absolute;
+  left: 124px;
+  top: 360px;
+  width: 184px;
+  height: 60px;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-go-n {
@@ -1458,6 +1522,8 @@ function buildFlatPrivate() {
     autoCp: true,
     showFps: true,
     resetConfirm: false,
+    selLevel: 0,
+    levelBg: '#1264ff',
 
     menuCubeX: 56,
     menuCubeY: 35,
@@ -1741,6 +1807,8 @@ export default {
     this.activeSkinPreview = `/common/img/skin_preview_${skId}.png`;
     this.activeSkinName = SKIN_NAMES[gSave.skin] || 'Classic';
     this.menuCubeSrc = `/common/img/cube_${skId}_0.png`;
+    this.selLevel = 0;
+    this.levelBg = '#1264ff';
     this.menuLogoSrc = '/common/img/gd_logo.png';
     this.menuBtnPlaySrc = '/common/img/gd_play.png';
     this.menuBtnIconsSrc = '/common/img/gd_icons.png';
@@ -1800,7 +1868,11 @@ export default {
     safeGC();
     this.startMenuAnim();
   },
-  goLevels() { this.stopAllTimers(); this.resetConfirm = false; this.applySaveToUi(); this.screen = 'levels'; },
+  goLevels() { this.stopAllTimers(); this.resetConfirm = false; this.applySaveToUi(); this.selLevel = 0; this.levelBg = '#1264ff'; this.screen = 'levels'; },
+  nextLevel() { this.selLevel = (this.selLevel + 1) % 2; this.levelBg = this.selLevel === 0 ? '#1264ff' : '#4a148c'; },
+  prevLevel() { this.selLevel = (this.selLevel - 1 + 2) % 2; this.levelBg = this.selLevel === 0 ? '#1264ff' : '#4a148c'; },
+  startSelectedNormal() { this.launchLevel(this.selLevel, false); },
+  startSelectedPractice() { this.launchLevel(this.selLevel, true); },
   goIcons() { this.stopAllTimers(); this.screen = 'icons'; },
   goSettings() { this.stopAllTimers(); this.resetConfirm = false; this.screen = 'settings'; },
 
