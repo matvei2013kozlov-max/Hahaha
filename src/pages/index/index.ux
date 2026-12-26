@@ -47,7 +47,7 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.20</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.21</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -227,7 +227,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.20</text>
+      <text class="set-foot" static>Watch Dash v5.7.21</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -239,10 +239,9 @@
 
       <!-- ISOLATED ZERO-TEXT PLAYFIELD LAYER (overdraw cut: no background grid, no deco) -->
       <stack class="play-layer">
-        <!-- ONE moving container: world solids, sprites, coins, checkpoint and finish gate.
-             Only its 2-value style object changes per frame (1 moved element, not 8-11). -->
-        <stack class="world" style="{{worldStyle}}">
-          <!-- Solid blocks: opaque plain divs, flat fill only (no PNG, no border, no alpha) -->
+        <!-- World items are positioned in screen coords directly (no moving container):
+             keeps the redrawn area to the swept rects of visible items, not the whole playfield. -->
+        <!-- Solid blocks: opaque plain divs, flat fill + thin top edge -->
           <div class="solid {{s0cls}}" if="{{s0v}}" style="{{s0style}}"></div>
           <div class="solid {{s1cls}}" if="{{s1v}}" style="{{s1style}}"></div>
           <div class="solid {{s2cls}}" if="{{s2v}}" style="{{s2style}}"></div>
@@ -286,7 +285,6 @@
           <!-- Finish Gate -->
           <div class="finish-gate" show="{{finv}}" style="{{finStyle}}"></div>
           <div class="finish-core" show="{{finv}}" style="{{finCoreStyle}}"></div>
-        </stack>
 
         <!-- Player Sprite (natural PNG size: GD Cube 44x44 / Ship 46x36) -->
         <image class="sprite" show="{{playerV}}" src="{{playerSrc}}" style="{{playerStyle}}"></image>
@@ -1353,24 +1351,6 @@ const SKIN_IDS = ['classic', 'neon', 'fire', 'ice', 'void'];
 const SKIN_NAMES = ['Classic', 'Gold', 'Demon', 'Frost', 'Void'];
 const CELL = 30;
 
-function mergeSolids(src) {
-  const out = [];
-  let i = 0;
-  const n = src.length;
-  while (i < n) {
-    let x = src[i], y = src[i+1], w = src[i+2], h = src[i+3], k = src[i+4];
-    let j = i + 5;
-    while (j < n && src[j+1] === y && src[j+3] === h && src[j+4] === k && src[j] <= x + w + 1) {
-      const nx = src[j] + src[j+2];
-      if (nx > x + w) w = nx - x;
-      j += 5;
-    }
-    out.push(x, y, w, h, k);
-    i = j;
-  }
-  return out;
-}
-
 const SOLID_POOL_SIZE = 13;
 const SPIKE_POOL_SIZE = 8;
 const PIT_POOL_SIZE = 8;
@@ -1403,7 +1383,12 @@ const PX_MIN = -2200;
 const PX_MAX = 2600;
 const PX = [];
 for (let i = PX_MIN; i <= PX_MAX; i++) PX.push(i + "px");
-function px(n) { return PX[n - PX_MIN]; }
+function px(n) {
+  n = Math.round(n);
+  if (n < PX_MIN) n = PX_MIN;
+  else if (n > PX_MAX) n = PX_MAX;
+  return PX[n - PX_MIN];
+}
 
 function makeKeys(prefix, n, hasSrc, hasCls) {
   const k = { v: [], style: [], src: [], cls: null };
@@ -1449,7 +1434,6 @@ StylePair.prototype.at = function (l, t) {
   o.top = px(t);
   return o;
 };
-const worldStyles = new StylePair();
 const playerStyles = new StylePair();
 
 // left/top/width/height style object pair (deco divs): reused, zero alloc per move
@@ -1546,9 +1530,6 @@ const visSrc = new Array(16).fill('');
 const visCls = new Array(16).fill('s0');
 const visAssigned = new Array(16).fill(-1);
 
-let gWorldBase = 0;
-let gWorldLeft = 99999;
-let gWorldTop = 99999;
 let gCpObj = null;
 let shCpV = false, shCpX = -99999, shCpY = 0;
 let shFinV = false, shFinX = -99999;
@@ -1621,7 +1602,6 @@ function buildFlatPrivate() {
     groundSeamColor: '#2058d8',
     groundY: FLOOR_Y,
 
-    worldStyle: { left: '0px', top: '0px' },
     playerV: true,
     playerStyle: { left: '72px', top: '361px' },
     playerSrc: '/common/img/cube_classic_0.png',
@@ -1729,51 +1709,6 @@ function commitWorldPool(vm, keys, sh, poolSize, count, hasSrc, withSize, styles
     } else if (!withSize) {
       sh.w[k] = w; sh.h[k] = h;
     }
-  }
-}
-
-function rebaseWorld(vm, newBase) {
-  const delta = newBase - gWorldBase;
-  if (delta === 0) return;
-  gWorldBase = newBase;
-  for (let k = 0; k < SOLID_POOL_SIZE; k++) {
-    if (shSolid.v[k] && shSolid.x[k] > -90000) {
-      shSolid.x[k] -= delta;
-      vm[KSOLID.style[k]] = solidStyles[k].at(shSolid.x[k], shSolid.y[k], shSolid.w[k], shSolid.h[k]);
-    }
-  }
-  for (let k = 0; k < SPIKE_POOL_SIZE; k++) {
-    if (shSpike.v[k] && shSpike.x[k] > -90000) {
-      shSpike.x[k] -= delta;
-      vm[KSPIKE.style[k]] = spikeStyles[k].at(shSpike.x[k], shSpike.y[k]);
-    }
-  }
-  for (let k = 0; k < PIT_POOL_SIZE; k++) {
-    if (shPit.v[k] && shPit.x[k] > -90000) {
-      shPit.x[k] -= delta;
-      vm[KPIT.style[k]] = pitStyles[k].at(shPit.x[k], shPit.y[k]);
-    }
-  }
-  for (let k = 0; k < PORTAL_POOL_SIZE; k++) {
-    if (shPortal.v[k] && shPortal.x[k] > -90000) {
-      shPortal.x[k] -= delta;
-      vm[KPORTAL.style[k]] = portalStyles[k].at(shPortal.x[k], shPortal.y[k]);
-    }
-  }
-  for (let k = 0; k < COIN_POOL_SIZE; k++) {
-    if (shCo.v[k] && shCo.x[k] > -90000) {
-      shCo.x[k] -= delta;
-      vm[KCO.style[k]] = coinStyles[k].at(shCo.x[k], shCo.y[k]);
-    }
-  }
-  if (shCpV) {
-    shCpX -= delta;
-    vm.cpStyle = { left: px(shCpX), top: px(shCpY) };
-  }
-  if (shFinV) {
-    shFinX -= delta;
-    vm.finStyle = { left: px(shFinX) };
-    vm.finCoreStyle = { left: px(shFinX + 3) };
   }
 }
 
@@ -1954,8 +1889,7 @@ export default {
   launchLevel(levelIdx, isPractice) {
     this.stopAllTimers();
     gState = createState(levelIdx);
-    const _wl = (LEVEL_WORLD.levels[levelIdx] || LEVEL_WORLD.levels[0]);
-    gWL = Object.assign({}, _wl, { solids: mergeSolids(_wl.solids) });
+    gWL = (LEVEL_WORLD.levels[levelIdx] || LEVEL_WORLD.levels[0]);
     gState.practice = !!isPractice;
     gState.autoCp = gSave.autoCp;
     resetRun(gState, false);
@@ -2017,9 +1951,6 @@ export default {
     this.resetPool(KPIT, shPit, PIT_POOL_SIZE);
     this.resetPool(KPORTAL, shPortal, PORTAL_POOL_SIZE);
     this.resetPool(KCO, shCo, COIN_POOL_SIZE);
-    gWorldBase = 0;
-    gWorldLeft = 99999;
-    gWorldTop = 99999;
     shGroundY = FLOOR_Y;
     this.groundY = FLOOR_Y;
     gCpObj = null;
@@ -2165,30 +2096,11 @@ export default {
     // 1. Color zones (only on the 8 zone transitions per level) + one GC per zone
     if (st.colorDirty) {
       this.bgColor = st.bgColor;
-      this.bgGridColor = st.bgGridColor;
       this.groundColor = st.groundColor;
-      this.groundSeamColor = st.groundSeamColor;
       st.colorDirty = false;
     }
 
-    // 2. World container: ONE style object move per frame (tiles/deco/coins/gate ride inside).
-    //    Re-base both forward AND backward: a death/respawn or a checkpoint jump moves
-    //    camX back; without re-base the children land at negative local x and LVGL
-    //    clips them away (world invisible, collisions still active).
-    const relBase = camX - gWorldBase;
-    if (relBase >= WORLD_REBASE || relBase < 0) {
-      const nb = Math.floor(camX / WORLD_REBASE) * WORLD_REBASE;
-      rebaseWorld(this, nb < 0 ? 0 : nb);
-    }
-    const wLeft = -(camX - gWorldBase);
-    const wTop = Math.round(camY * SCALE) - WORLD_PAD_Y - 80;
-    if (wLeft !== gWorldLeft || wTop !== gWorldTop) {
-      gWorldLeft = wLeft;
-      gWorldTop = wTop;
-      this.worldStyle = worldStyles.at(wLeft, wTop);
-    }
-
-    // 3. Ground moves ONLY when camY > 0 (90% of level = 0 pixels invalidated!)
+    // 2. Ground moves ONLY when camY > 0 (90% of level = 0 pixels invalidated!)
     const groundY = Math.min(514, Math.round(FLOOR_Y + camY * SCALE - 80));
     if (groundY !== shGroundY) {
       shGroundY = groundY;
@@ -2207,14 +2119,14 @@ export default {
       if (tx0 >= winR) break;
       const tw = solids[i + 2];
       const sx = tx0 - camX;
-      if (sx + tw <= 24 || sx >= 408) continue;
+      if (sx + tw <= 0 || sx >= 432) continue;
       const th = solids[i + 3];
       const ty = solids[i + 1];
-      const sy = ty + camYs;
-      if (sy + th <= 80 || sy >= PLAY_H + 80) continue;
+      const sy = ty + camYs - 80;
+      if (sy + th <= 0 || sy >= 320) continue;
       visId[cnt] = i;
-      visX[cnt] = tx0 - gWorldBase;
-      visY[cnt] = ty + WORLD_PAD_Y;
+      visX[cnt] = tx0 - camX;
+      visY[cnt] = ty + camYs - 80;
       visW[cnt] = tw;
       visH[cnt] = th;
       visCls[cnt] = solids[i + 4] === 1 ? 's1' : (solids[i + 4] === 2 ? 's2' : 's0');
@@ -2230,14 +2142,14 @@ export default {
       if (tx0 >= winR) break;
       const tw = spikes[i + 2];
       const sx = tx0 - camX;
-      if (sx + tw <= 24 || sx >= 408) continue;
+      if (sx + tw <= 0 || sx >= 432) continue;
       const th = spikes[i + 3];
       const ty = spikes[i + 1];
-      const sy = ty + camYs;
-      if (sy + th <= 80 || sy >= PLAY_H + 80) continue;
+      const sy = ty + camYs - 80;
+      if (sy + th <= 0 || sy >= 320) continue;
       visId[cnt] = i;
-      visX[cnt] = tx0 - gWorldBase;
-      visY[cnt] = ty + WORLD_PAD_Y;
+      visX[cnt] = tx0 - camX;
+      visY[cnt] = ty + camYs - 80;
       visW[cnt] = tw;
       visH[cnt] = th;
       visSrc[cnt] = SPRITE_FILES[spikes[i + 4]];
@@ -2253,14 +2165,14 @@ export default {
       if (tx0 >= winR) break;
       const tw = pits[i + 2];
       const sx = tx0 - camX;
-      if (sx + tw <= 24 || sx >= 408) continue;
+      if (sx + tw <= 0 || sx >= 432) continue;
       const th = pits[i + 3];
       const ty = pits[i + 1];
-      const sy = ty + camYs;
-      if (sy + th <= 80 || sy >= PLAY_H + 80) continue;
+      const sy = ty + camYs - 80;
+      if (sy + th <= 0 || sy >= 320) continue;
       visId[cnt] = i;
-      visX[cnt] = tx0 - gWorldBase;
-      visY[cnt] = ty + WORLD_PAD_Y;
+      visX[cnt] = tx0 - camX;
+      visY[cnt] = ty + camYs - 80;
       visW[cnt] = tw;
       visH[cnt] = th;
       visSrc[cnt] = SPRITE_FILES[pits[i + 4]];
@@ -2276,14 +2188,14 @@ export default {
       if (tx0 >= winR) break;
       const tw = portals[i + 2];
       const sx = tx0 - camX;
-      if (sx + tw <= 24 || sx >= 408) continue;
+      if (sx + tw <= 0 || sx >= 432) continue;
       const th = portals[i + 3];
       const ty = portals[i + 1];
-      const sy = ty + camYs;
-      if (sy + th <= 80 || sy >= PLAY_H + 80) continue;
+      const sy = ty + camYs - 80;
+      if (sy + th <= 0 || sy >= 320) continue;
       visId[cnt] = i;
-      visX[cnt] = tx0 - gWorldBase;
-      visY[cnt] = ty + WORLD_PAD_Y;
+      visX[cnt] = tx0 - camX;
+      visY[cnt] = ty + camYs - 80;
       visW[cnt] = tw;
       visH[cnt] = th;
       visSrc[cnt] = SPRITE_FILES[portals[i + 4]];
@@ -2302,10 +2214,10 @@ export default {
       if (cx + 18 > winR) break;
       if (st.runCoins[coins[i + 2]]) continue;
       const sx = (cx - camX) * SCALE - 14;
-      if (sx + 28 <= 24 || sx >= 408) continue;
+      if (sx + 28 <= 0 || sx >= 432) continue;
       visId[cnt] = i;
-      visX[cnt] = cx * SCALE - 14 - gWorldBase;
-      visY[cnt] = FLOOR_Y - coins[i + 1] * SCALE - 14 + WORLD_PAD_Y;
+      visX[cnt] = cx * SCALE - 14 - camX * SCALE;
+      visY[cnt] = FLOOR_Y - coins[i + 1] * SCALE - 14 + camY * SCALE - 80;
       visW[cnt] = 28;
       visH[cnt] = 28;
       visSrc[cnt] = coinSrc;
@@ -2320,10 +2232,11 @@ export default {
       const cpx = Math.round((cp.px - camX) * SCALE);
       if (cpx >= -16 && cpx <= 448) {
         cpV = true;
-        if (gCpObj !== cp) {
-          gCpObj = cp;
-          shCpX = Math.round(cp.px * SCALE) - gWorldBase;
-          shCpY = Math.round(FLOOR_Y - (cp.py + 18) * SCALE) + WORLD_PAD_Y;
+        gCpObj = cp;
+        const ncpX = Math.round((cp.px - camX) * SCALE);
+        const ncpY = Math.round(camY * SCALE - (cp.py + 18) * SCALE + FLOOR_Y);
+        if (shCpX !== ncpX || shCpY !== ncpY) {
+          shCpX = ncpX; shCpY = ncpY;
           this.cpStyle = { left: px(shCpX), top: px(shCpY) };
         }
       }
@@ -2338,12 +2251,12 @@ export default {
     const finX = Math.round((lvl.finishX - camX) * SCALE);
     const finV = finX >= -16 && finX <= 448;
     if (finV) {
-      if (!shFinV) {
-        shFinV = true;
-        shFinX = Math.round(lvl.finishX * SCALE) - gWorldBase;
-        this.finStyle = { left: px(shFinX) };
-        this.finCoreStyle = { left: px(shFinX + 3) };
-        this.finv = true;
+      if (!shFinV) { shFinV = true; this.finv = true; }
+      const nfinX = Math.round((lvl.finishX - camX) * SCALE);
+      if (shFinX !== nfinX) {
+        shFinX = nfinX;
+        this.finStyle = { left: px(shFinX), top: px(camY) };
+        this.finCoreStyle = { left: px(shFinX + 3), top: px(camY) };
       }
     } else if (shFinV) {
       shFinV = false; this.finv = false;
