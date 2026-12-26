@@ -47,7 +47,7 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.10</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.11</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -227,7 +227,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.10</text>
+      <text class="set-foot" static>Watch Dash v5.7.11</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -1357,7 +1357,7 @@ const SPIKE_POOL_SIZE = 7;
 const PIT_POOL_SIZE = 8;
 const PORTAL_POOL_SIZE = 1;
 const COIN_POOL_SIZE = 1;
-const PLAY_H = 398;
+const PLAY_H = 340;
 const MIN_YIELD_MS = 6;
 // One container carries the whole world (tiles, deco, coins, gate). After this
 // scroll distance its children are re-based (rare writes, no 16-bit overflow).
