@@ -54,7 +54,7 @@
       <text class="gd-lbl-play" static style="left: 152px; top: 308px; width: 128px;">PLAY</text>
       <text class="gd-lbl" static style="left: 294px; top: 290px; width: 100px;">SETTINGS</text>
 
-      <text class="menu-foot" static>Stereo Madness • v5.5.0</text>
+      <text class="menu-foot" static>Stereo Madness • v5.6.0</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -269,7 +269,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.5.0</text>
+      <text class="set-foot" static>Watch Dash v5.6.0</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -277,32 +277,12 @@
       <!-- Static GD Zone Sky -->
       <div class="sky" style="background-color: {{bgColor}};"></div>
 
-      <!-- ISOLATED ZERO-TEXT PLAYFIELD LAYER -->
+      <!-- ISOLATED ZERO-TEXT PLAYFIELD LAYER (overdraw cut: no background grid, no deco) -->
       <stack class="play-layer">
-        <!-- STATIC GD Square Grid (screen-fixed, behind everything) -->
-        <div class="grid-h" style="top: 132px; background-color: {{bgGridColor}};"></div>
-        <div class="grid-h" style="top: 266px; background-color: {{bgGridColor}};"></div>
-        <div class="grid-v" style="left: 144px; background-color: {{bgGridColor}};"></div>
-        <div class="grid-v" style="left: 288px; background-color: {{bgGridColor}};"></div>
-
-        <!-- ONE moving container: world tiles, deco, coins, checkpoint and finish gate.
+        <!-- ONE moving container: world solids, sprites, coins, checkpoint and finish gate.
              Only its 2-value style object changes per frame (1 moved element, not 8-11). -->
         <stack class="world" style="{{worldStyle}}">
-          <!-- Background deco panels (plain fills, zero image memory) -->
-          <div class="deco" show="{{d0v}}" style="{{d0style}}"></div>
-          <div class="deco" show="{{d1v}}" style="{{d1style}}"></div>
-          <div class="deco" show="{{d2v}}" style="{{d2style}}"></div>
-          <div class="deco" show="{{d3v}}" style="{{d3style}}"></div>
-          <div class="deco" show="{{d4v}}" style="{{d4style}}"></div>
-          <div class="deco" show="{{d5v}}" style="{{d5style}}"></div>
-          <div class="deco" show="{{d6v}}" style="{{d6style}}"></div>
-          <div class="deco" show="{{d7v}}" style="{{d7style}}"></div>
-          <div class="deco" show="{{d8v}}" style="{{d8style}}"></div>
-          <div class="deco" show="{{d9v}}" style="{{d9style}}"></div>
-          <div class="deco" show="{{d10v}}" style="{{d10style}}"></div>
-          <div class="deco" show="{{d11v}}" style="{{d11style}}"></div>
-
-          <!-- Solid blocks: opaque plain divs (no PNG, no alpha blending) -->
+          <!-- Solid blocks: opaque plain divs, flat fill only (no PNG, no border, no alpha) -->
           <div class="solid {{s0cls}}" show="{{s0v}}" style="{{s0style}}"></div>
           <div class="solid {{s1cls}}" show="{{s1v}}" style="{{s1style}}"></div>
           <div class="solid {{s2cls}}" show="{{s2v}}" style="{{s2style}}"></div>
@@ -957,15 +937,13 @@
   background-color: #081844;
 }
 
-/* Opaque solid block (div): 2px border, no image, no alpha */
+/* Opaque solid block (div): flat fill, no border, no image, no alpha */
 .solid {
   position: absolute;
-  border-width: 2px;
-  border-style: solid;
 }
-.s0 { background-color: #01030a; border-color: #ffffff; }
-.s1 { background-color: #0c2058; border-color: #9ef4ff; }
-.s2 { background-color: #02040a; border-color: #5488ff; }
+.s0 { background-color: #01030a; }
+.s1 { background-color: #0c2058; }
+.s2 { background-color: #02040a; }
 
 /* Player sprite: natural PNG size, never resized */
 .sprite {
@@ -1138,7 +1116,7 @@
 }
 
 .hud-track {
-  width: 150px;
+  width: 120px;
   height: 14px;
   background-color: #04102c;
   border-width: 2px;
@@ -1149,10 +1127,10 @@
 }
 
 .hud-fill { height: 10px; border-radius: 5px; background-color: #38e8ff; }
-.hud-pct { width: 44px; height: 24px; text-align: center; font-size: 15px; font-weight: bold; color: #ffffff; }
+.hud-pct { width: 40px; height: 24px; text-align: center; font-size: 15px; font-weight: bold; color: #ffffff; }
 
 .hud-fps {
-  width: 66px;
+  width: 104px;
   height: 26px;
   background-color: #041438;
   border-width: 2px;
@@ -1163,7 +1141,7 @@
   justify-content: center;
 }
 
-.hud-fps-txt { width: 60px; height: 20px; text-align: center; font-size: 13px; font-weight: bold; color: #f0ff22; }
+.hud-fps-txt { width: 100px; height: 20px; text-align: center; font-size: 12px; font-weight: bold; color: #f0ff22; }
 
 .btn-pause {
   width: 40px;
@@ -1276,7 +1254,6 @@ const SPIKE_POOL_SIZE = 8;
 const PIT_POOL_SIZE = 8;
 const PORTAL_POOL_SIZE = 2;
 const COIN_POOL_SIZE = 2;
-const DECO_POOL_SIZE = 12;
 const PLAY_H = 398;
 const MIN_YIELD_MS = 6;
 // One container carries the whole world (tiles, deco, coins, gate). After this
@@ -1309,7 +1286,6 @@ const KSPIKE = makeKeys("k", SPIKE_POOL_SIZE, true, false);
 const KPIT = makeKeys("p", PIT_POOL_SIZE, true, false);
 const KPORTAL = makeKeys("o", PORTAL_POOL_SIZE, true, false);
 const KCO = makeKeys("c", COIN_POOL_SIZE, true, false);
-const KDECO = makeKeys("d", DECO_POOL_SIZE, false, false);
 
 const CUBE_PATHS = [0, 1, 2, 3, 4].map((si) =>
   [0, 1, 2, 3, 4, 5, 6, 7].map((f) => "/common/img/cube_" + ["classic", "neon", "fire", "ice", "void"][si] + "_" + f + ".png")
@@ -1320,8 +1296,6 @@ const COIN_PATHS = ["/common/img/coin_0.png", "/common/img/coin_1.png"];
 // can be released instead of staying in the decoded-image cache.
 const BLANK_PNG = '/common/img/blank.png';
 const SPRITE_FILES = LEVEL_WORLD.files.map((f) => "/common/img/" + f);
-const FPS_LABELS = [];
-for (let i = 0; i <= 60; i++) FPS_LABELS.push(i + " FPS");
 let gWaitMs = 14;
 
 // Two preallocated style objects used in turn: the page sees a new object on
@@ -1367,8 +1341,6 @@ const portalStyles = [];
 for (let i = 0; i < PORTAL_POOL_SIZE; i++) portalStyles.push(new StylePair());
 const coinStyles = [];
 for (let i = 0; i < COIN_POOL_SIZE; i++) coinStyles.push(new StylePair());
-const decoStyles = [];
-for (let i = 0; i < DECO_POOL_SIZE; i++) decoStyles.push(new StyleBoxPair());
 
 let gState = null;
 let gTimer = null;
@@ -1381,6 +1353,12 @@ let gHudPctTs = 0;
 let gMenuPhase = 0;
 let gRunning = false;
 let gSaveDirty = false;
+// Perf diagnostics (EMA, ms): dt_logic = stepSimulation, dt_sync = syncRender,
+// dt_frame = interval between frame starts (includes Vela/LVGL render time).
+let gLogicMs = 0;
+let gSyncMs = 0;
+let gFrameMs = 0;
+let gLogTs = 0;
 
 let gSave = {
   saveVer: 4,
@@ -1419,7 +1397,6 @@ const shSpike = makeShadow(SPIKE_POOL_SIZE, false);
 const shPit = makeShadow(PIT_POOL_SIZE, false);
 const shPortal = makeShadow(PORTAL_POOL_SIZE, false);
 const shCo = makeShadow(COIN_POOL_SIZE, false);
-const shDeco = makeShadow(DECO_POOL_SIZE, false);
 
 // Zero-allocation scratch arrays for stable ID-pinned slot assignment
 const visId = new Array(16).fill(0);
@@ -1474,7 +1451,7 @@ function buildFlatPrivate() {
     won: false,
     pct: 0,
     hudFillW: 0,
-    hudTag: '30 FPS',
+    hudTag: '30F 0/0',
     modeLabel: 'CUBE',
     touchH: 456,
     attempts: 1,
@@ -1529,10 +1506,6 @@ function buildFlatPrivate() {
     data[`c${i}src`] = BLANK_PNG;
     data[`c${i}style`] = { left: '0px', top: '0px' };
   }
-  for (let i = 0; i < DECO_POOL_SIZE; i++) {
-    data[`d${i}v`] = false;
-    data[`d${i}style`] = { left: '0px', top: '0px', width: '2px', height: '2px' };
-  }
   return data;
 }
 
@@ -1576,9 +1549,9 @@ function commitWorldPool(vm, keys, sh, poolSize, count, hasSrc, withSize, styles
       sh.v[k] = false;
       sh.owner[k] = -1;
       sh.x[k] = -99999;
+      // Hide with show=false (display:none on Vela). Keep the old src and do NOT
+      // swap to blank.png while the level runs: no decode/cache churn on entry.
       vm[keys.v[k]] = false;
-      // Drop the sprite PNG reference while hidden: the decoded bitmap can be freed.
-      if (hasSrc) { sh.src[k] = ''; vm[keys.src[k]] = BLANK_PNG; }
       if (hasCls) { sh.cls[k] = ''; vm[keys.cls[k]] = 's0'; }
     }
   }
@@ -1638,12 +1611,6 @@ function rebaseWorld(vm, newBase) {
     if (shCo.v[k] && shCo.x[k] > -90000) {
       shCo.x[k] -= delta;
       vm[KCO.style[k]] = coinStyles[k].at(shCo.x[k], shCo.y[k]);
-    }
-  }
-  for (let k = 0; k < DECO_POOL_SIZE; k++) {
-    if (shDeco.v[k]) {
-      shDeco.x[k] -= delta;
-      vm[KDECO.style[k]] = decoStyles[k].at(shDeco.x[k], shDeco.y[k], shDeco.w[k], shDeco.h[k]);
     }
   }
   if (shCpV) {
@@ -1859,7 +1826,6 @@ export default {
     this.resetPool(KPIT, shPit, PIT_POOL_SIZE);
     this.resetPool(KPORTAL, shPortal, PORTAL_POOL_SIZE);
     this.resetPool(KCO, shCo, COIN_POOL_SIZE);
-    this.resetPool(KDECO, shDeco, DECO_POOL_SIZE);
     gWorldBase = 0;
     gWorldLeft = 99999;
     gWorldTop = 99999;
@@ -1887,14 +1853,20 @@ export default {
     gFpsAcc = 0;
     gFpsFrames = 0;
     gLiveFps = gSave.fps;
+    gLogicMs = 0;
+    gSyncMs = 0;
+    gFrameMs = 0;
+    gLogTs = Date.now();
     gWaitMs = Math.max(MIN_YIELD_MS, Math.round(1000 / gSave.fps) - 18);
     const self = this;
 
-    // Strictly setTimeout AFTER render finishes with >= 10ms yield so LVGL compositor never starves
+    // Strictly setTimeout AFTER render finishes: the next frame is planned only
+    // after the current one ends, so slow LVGL frames never pile up callbacks.
     function tick() {
       if (!gRunning || self.screen !== 'game' || self.paused || !gState) return;
       const startTs = Date.now();
-      const rawDt = Math.max(0.001, (startTs - gLastTs) / 1000);
+      const frameMs = startTs - gLastTs;
+      const rawDt = Math.max(0.001, frameMs / 1000);
       gLastTs = startTs;
 
       gFpsAcc += rawDt;
@@ -1905,12 +1877,27 @@ export default {
         gFpsFrames = 0;
       }
 
+      const simT0 = Date.now();
       stepSimulation(gState, rawDt);
+      const logicMs = Date.now() - simT0;
 
       const curPct = getProgressPct(gState);
       if (curPct > self.pct) self.recordBestMem(curPct, false);
 
+      const syncT0 = Date.now();
       self.syncRender(startTs);
+      const syncMs = Date.now() - syncT0;
+
+      // EMA of frame timing: dt_logic = physics step, dt_sync = JS render sync,
+      // dt_frame = interval between frames (JS work + Vela/LVGL render).
+      const fClamped = frameMs > 1000 ? 1000 : frameMs;
+      gLogicMs += (logicMs - gLogicMs) * 0.2;
+      gSyncMs += (syncMs - gSyncMs) * 0.2;
+      gFrameMs += (fClamped - gFrameMs) * 0.2;
+      if (startTs - gLogTs >= 1000) {
+        gLogTs = startTs;
+        console.log("[dash] fps=" + gLiveFps + " dt_logic=" + Math.round(gLogicMs) + "ms dt_sync=" + Math.round(gSyncMs) + "ms dt_frame=" + Math.round(gFrameMs) + "ms");
+      }
 
       if (gState.won) {
         self.recordBestMem(100, true);
@@ -1962,7 +1949,6 @@ export default {
     this.resetPool(KPIT, shPit, PIT_POOL_SIZE);
     this.resetPool(KPORTAL, shPortal, PORTAL_POOL_SIZE);
     this.resetPool(KCO, shCo, COIN_POOL_SIZE);
-    this.resetPool(KDECO, shDeco, DECO_POOL_SIZE);
     safeGC();
     this.won = true;
     this.pct = 100;
@@ -2109,27 +2095,7 @@ export default {
     }
     commitWorldPool(this, KPORTAL, shPortal, PORTAL_POOL_SIZE, cnt, true, false, portalStyles, false);
 
-    // 5. Background deco panels (plain fills, world coords)
-    cnt = 0;
-    const deco = lvl.deco;
-    for (let i = st.cDeco; i < deco.length && cnt < DECO_POOL_SIZE; i += 4) {
-      const dx = deco[i];
-      if (dx > winR) break;
-      const dw = deco[i + 2];
-      const sx = dx - camX;
-      if (sx + dw <= 0 || sx >= 432) continue;
-      const dh = deco[i + 3];
-      const dyTop = FLOOR_Y - (deco[i + 1] + dh) * SCALE;
-      const sy = Math.round(dyTop + camY * SCALE);
-      if (sy + dh <= 0 || sy >= PLAY_H) continue;
-      visId[cnt] = i;
-      visX[cnt] = dx - gWorldBase;
-      visY[cnt] = dyTop + WORLD_PAD_Y;
-      visW[cnt] = dw;
-      visH[cnt] = dh;
-      cnt++;
-    }
-    commitWorldPool(this, KDECO, shDeco, DECO_POOL_SIZE, cnt, false, true, decoStyles, false);
+    // 5. Deco panels are disabled (overdraw cut): no extra fills over the sky.
 
     // 6. Secret coins (world coords, src flips at 4 Hz)
     cnt = 0;
@@ -2235,7 +2201,7 @@ export default {
         this.pct = pctVal;
         this.hudFillW = Math.round(pctVal * 1.46);
       }
-      const tag = this.showFps ? (FPS_LABELS[gLiveFps > 60 ? 60 : (gLiveFps < 0 ? 0 : gLiveFps)]) : ml;
+      const tag = this.showFps ? (gLiveFps + "F " + Math.round(gLogicMs) + "/" + Math.round(gFrameMs)) : ml;
       if (this.hudTag !== tag) this.hudTag = tag;
     }
     if (this.attempts !== st.attempts) this.attempts = st.attempts;
