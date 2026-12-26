@@ -47,7 +47,7 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.6</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.7</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -227,7 +227,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.6</text>
+      <text class="set-foot" static>Watch Dash v5.7.7</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -2317,7 +2317,7 @@ export default {
       const expand = Math.round((0.20 - Math.max(0, st.deathTimer)) * 110);
       const bs = 28 + expand;
       const bx = PLAYER_SCREEN_X + 15 - Math.round(bs / 2);
-      const by = Math.round(FLOOR_Y - (st.py + 15 - camY) * SCALE - bs / 2);
+      const by = Math.round(FLOOR_Y - (st.py + 15 - camY) * SCALE - bs / 2 - 80);
       const bc = Math.floor(st.deathTimer * 25) % 2 === 0 ? '#ffe033' : '#ff3838';
       if (!shBrV) { shBrV = true; this.burstV = true; }
       if (shBrS !== bs) { shBrS = bs; this.burstS = bs; }
@@ -2332,12 +2332,12 @@ export default {
       if (st.mode === 0) {
         const frame = getCubeFrameIndex(st);
         pxPos = PLAYER_SCREEN_X - 7;
-        pyPos = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE - camY) * SCALE - 7);
+        pyPos = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE - camY) * SCALE - 7 - 80);
         src = CUBE_PATHS[gSave.skin][frame];
       } else {
         const frame = getShipFrameIndex(st);
         pxPos = PLAYER_SCREEN_X - 8;
-        pyPos = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE - camY) * SCALE - 3);
+        pyPos = Math.round(FLOOR_Y - (st.py + PLAYER_SIZE - camY) * SCALE - 3 - 80);
         src = SHIP_PATHS[frame];
       }
       if (shPlayerSrc !== src) { shPlayerSrc = src; this.playerSrc = src; }
