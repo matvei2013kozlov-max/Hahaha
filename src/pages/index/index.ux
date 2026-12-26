@@ -47,7 +47,7 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.12</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.13</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -227,7 +227,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.12</text>
+      <text class="set-foot" static>Watch Dash v5.7.13</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -256,7 +256,6 @@
           <div class="solid {{s10cls}}" show="{{s10v}}" style="{{s10style}}"></div>
           <div class="solid {{s11cls}}" show="{{s11v}}" style="{{s11style}}"></div>
           <div class="solid {{s12cls}}" show="{{s12v}}" style="{{s12style}}"></div>
-          <div class="solid {{s13cls}}" show="{{s13v}}" style="{{s13style}}"></div>
 
           <!-- 1:1 spike / pit / portal sprites (deduplicated, pooled, culled) -->
           <image class="tile" show="{{k0v}}" src="{{k0src}}" style="{{k0style}}"></image>
@@ -265,7 +264,6 @@
           <image class="tile" show="{{k3v}}" src="{{k3src}}" style="{{k3style}}"></image>
           <image class="tile" show="{{k4v}}" src="{{k4src}}" style="{{k4style}}"></image>
           <image class="tile" show="{{k5v}}" src="{{k5src}}" style="{{k5style}}"></image>
-          <image class="tile" show="{{k6v}}" src="{{k6src}}" style="{{k6style}}"></image>
           <image class="tile" show="{{p0v}}" src="{{p0src}}" style="{{p0style}}"></image>
           <image class="tile" show="{{p1v}}" src="{{p1src}}" style="{{p1style}}"></image>
           <image class="tile" show="{{p2v}}" src="{{p2src}}" style="{{p2style}}"></image>
@@ -1352,8 +1350,8 @@ const SKIN_IDS = ['classic', 'neon', 'fire', 'ice', 'void'];
 const SKIN_NAMES = ['Classic', 'Gold', 'Demon', 'Frost', 'Void'];
 const CELL = 30;
 
-const SOLID_POOL_SIZE = 14;
-const SPIKE_POOL_SIZE = 7;
+const SOLID_POOL_SIZE = 13;
+const SPIKE_POOL_SIZE = 6;
 const PIT_POOL_SIZE = 8;
 const PORTAL_POOL_SIZE = 1;
 const COIN_POOL_SIZE = 1;
