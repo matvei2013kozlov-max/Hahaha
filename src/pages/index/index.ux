@@ -47,7 +47,7 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.8</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.9</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -227,7 +227,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.8</text>
+      <text class="set-foot" static>Watch Dash v5.7.9</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -2068,7 +2068,7 @@ export default {
       gLogicMs += (logicMs - gLogicMs) * 0.2;
       gSyncMs += (syncMs - gSyncMs) * 0.2;
       gFrameMs += (fClamped - gFrameMs) * 0.2;
-      if (startTs - gLogTs >= 1000) {
+      if (startTs - gLogTs >= 2000) {
         gLogTs = startTs;
         console.log("[dash] fps=" + gLiveFps + " dt_logic=" + Math.round(gLogicMs) + "ms dt_sync=" + Math.round(gSyncMs) + "ms dt_frame=" + Math.round(gFrameMs) + "ms");
       }
@@ -2284,11 +2284,11 @@ export default {
       const cx = coins[i];
       if (cx + 18 > winR) break;
       if (st.runCoins[coins[i + 2]]) continue;
-      const sx = Math.round((cx - camX) * SCALE - 14);
+      const sx = (cx - camX) * SCALE - 14;
       if (sx + 28 <= 0 || sx >= 432) continue;
       visId[cnt] = i;
-      visX[cnt] = Math.round(cx * SCALE - 14) - gWorldBase;
-      visY[cnt] = Math.round(FLOOR_Y - coins[i + 1] * SCALE - 14) + WORLD_PAD_Y;
+      visX[cnt] = cx * SCALE - 14 - gWorldBase;
+      visY[cnt] = FLOOR_Y - coins[i + 1] * SCALE - 14 + WORLD_PAD_Y;
       visW[cnt] = 28;
       visH[cnt] = 28;
       visSrc[cnt] = coinSrc;
