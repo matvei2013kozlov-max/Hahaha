@@ -47,7 +47,7 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.23</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.24</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -227,7 +227,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.23</text>
+      <text class="set-foot" static>Watch Dash v5.7.24</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -2119,7 +2119,7 @@ export default {
       const th = solids[i + 3];
       const ty = solids[i + 1];
       const sy = ty + camYs - 80;
-      if (sy + th <= 80 || sy >= 320) continue;
+      if (sy + th <= 0 || sy >= 320) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - camX;
       visY[cnt] = ty + camYs - 80;
@@ -2142,7 +2142,7 @@ export default {
       const th = spikes[i + 3];
       const ty = spikes[i + 1];
       const sy = ty + camYs - 80;
-      if (sy + th <= 80 || sy >= 320) continue;
+      if (sy + th <= 0 || sy >= 320) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - camX;
       visY[cnt] = ty + camYs - 80;
@@ -2165,7 +2165,7 @@ export default {
       const th = pits[i + 3];
       const ty = pits[i + 1];
       const sy = ty + camYs - 80;
-      if (sy + th <= 80 || sy >= 320) continue;
+      if (sy + th <= 0 || sy >= 320) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - camX;
       visY[cnt] = ty + camYs - 80;
@@ -2188,7 +2188,7 @@ export default {
       const th = portals[i + 3];
       const ty = portals[i + 1];
       const sy = ty + camYs - 80;
-      if (sy + th <= 80 || sy >= 320) continue;
+      if (sy + th <= 0 || sy >= 320) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - camX;
       visY[cnt] = ty + camYs - 80;
