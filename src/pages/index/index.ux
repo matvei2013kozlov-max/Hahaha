@@ -54,7 +54,7 @@
       <text class="gd-lbl-play" static style="left: 152px; top: 308px; width: 128px;">PLAY</text>
       <text class="gd-lbl" static style="left: 294px; top: 290px; width: 100px;">SETTINGS</text>
 
-      <text class="menu-foot" static>Stereo Madness • v5.6.0</text>
+      <text class="menu-foot" static>Stereo Madness • v5.6.1</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -269,7 +269,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.6.0</text>
+      <text class="set-foot" static>Watch Dash v5.6.1</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -937,13 +937,15 @@
   background-color: #081844;
 }
 
-/* Opaque solid block (div): flat fill, no border, no image, no alpha */
+/* Opaque solid block (div): original GD look, 2px border, no image, no alpha */
 .solid {
   position: absolute;
+  border-width: 2px;
+  border-style: solid;
 }
-.s0 { background-color: #01030a; }
-.s1 { background-color: #0c2058; }
-.s2 { background-color: #02040a; }
+.s0 { background-color: #01030a; border-color: #ffffff; }
+.s1 { background-color: #0c2058; border-color: #9ef4ff; }
+.s2 { background-color: #02040a; border-color: #5488ff; }
 
 /* Player sprite: natural PNG size, never resized */
 .sprite {
