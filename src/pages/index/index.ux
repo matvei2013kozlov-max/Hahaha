@@ -47,7 +47,7 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.7</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.8</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -227,7 +227,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.7</text>
+      <text class="set-foot" static>Watch Dash v5.7.8</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -1366,6 +1366,21 @@ const MIN_YIELD_MS = 6;
 // scroll distance its children are re-based (rare writes, no 16-bit overflow).
 const WORLD_REBASE = 2048;
 const WORLD_PAD_Y = 80;
+// Right-edge culling break thresholds and binary-search left margins per world kind.
+const SOLID_LEFT_MARGIN = 1200;
+const SPIKE_LEFT_MARGIN = 450;
+const PIT_LEFT_MARGIN = 150;
+const PORTAL_LEFT_MARGIN = 100;
+
+function renderStart(arr, stride, threshold) {
+  let lo = 0, hi = (arr.length / stride) | 0;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (arr[mid * stride] <= threshold) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo * stride;
+}
 
 // Pre-built "Npx" strings: per-frame code never builds a string.
 const PX_MIN = -2200;
@@ -1449,6 +1464,7 @@ const coinStyles = [];
 for (let i = 0; i < COIN_POOL_SIZE; i++) coinStyles.push(new StylePair());
 
 let gState = null;
+let gWL = null;
 let gTimer = null;
 let gMenuTimer = null;
 let gLastTs = 0;
@@ -1922,6 +1938,7 @@ export default {
   launchLevel(levelIdx, isPractice) {
     this.stopAllTimers();
     gState = createState(levelIdx);
+    gWL = (LEVEL_WORLD.levels[levelIdx] || LEVEL_WORLD.levels[0]);
     gState.practice = !!isPractice;
     gState.autoCp = gSave.autoCp;
     resetRun(gState, false);
@@ -2163,18 +2180,20 @@ export default {
 
     // 4. World geometry (all culled to the visible 432x398 play layer, sorted by x).
     //    Solids are plain opaque divs; spikes/pits/portals are 1:1 pooled sprites.
-    const WL = LEVEL_WORLD.levels[st.levelIdx] || LEVEL_WORLD.levels[0];
+    const WL = gWL || (LEVEL_WORLD.levels[st.levelIdx] || LEVEL_WORLD.levels[0]);
     let cnt = 0;
     const solids = WL.solids;
-    for (let i = 0; i < solids.length && cnt < SOLID_POOL_SIZE; i += 5) {
+    const camYs = camY * SCALE;
+    const solidStart = renderStart(solids, 5, camX - SOLID_LEFT_MARGIN);
+    for (let i = solidStart; i < solids.length && cnt < SOLID_POOL_SIZE; i += 5) {
       const tx0 = solids[i];
-      if (tx0 > winR + 4) break;
+      if (tx0 >= winR) break;
       const tw = solids[i + 2];
       const sx = tx0 - camX;
       if (sx + tw <= 0 || sx >= 432) continue;
       const th = solids[i + 3];
       const ty = solids[i + 1];
-      const sy = Math.round(ty + camY * SCALE);
+      const sy = ty + camYs;
       if (sy + th <= 80 || sy >= PLAY_H + 80) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - gWorldBase;
@@ -2188,15 +2207,16 @@ export default {
 
     cnt = 0;
     const spikes = WL.spikes;
-    for (let i = 0; i < spikes.length && cnt < SPIKE_POOL_SIZE; i += 5) {
+    const spikeStart = renderStart(spikes, 5, camX - SPIKE_LEFT_MARGIN);
+    for (let i = spikeStart; i < spikes.length && cnt < SPIKE_POOL_SIZE; i += 5) {
       const tx0 = spikes[i];
-      if (tx0 > winR + 4) break;
+      if (tx0 >= winR) break;
       const tw = spikes[i + 2];
       const sx = tx0 - camX;
       if (sx + tw <= 0 || sx >= 432) continue;
       const th = spikes[i + 3];
       const ty = spikes[i + 1];
-      const sy = Math.round(ty + camY * SCALE);
+      const sy = ty + camYs;
       if (sy + th <= 80 || sy >= PLAY_H + 80) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - gWorldBase;
@@ -2210,15 +2230,16 @@ export default {
 
     cnt = 0;
     const pits = WL.pits;
-    for (let i = 0; i < pits.length && cnt < PIT_POOL_SIZE; i += 5) {
+    const pitStart = renderStart(pits, 5, camX - PIT_LEFT_MARGIN);
+    for (let i = pitStart; i < pits.length && cnt < PIT_POOL_SIZE; i += 5) {
       const tx0 = pits[i];
-      if (tx0 > winR + 4) break;
+      if (tx0 >= winR) break;
       const tw = pits[i + 2];
       const sx = tx0 - camX;
       if (sx + tw <= 0 || sx >= 432) continue;
       const th = pits[i + 3];
       const ty = pits[i + 1];
-      const sy = Math.round(ty + camY * SCALE);
+      const sy = ty + camYs;
       if (sy + th <= 80 || sy >= PLAY_H + 80) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - gWorldBase;
@@ -2232,15 +2253,16 @@ export default {
 
     cnt = 0;
     const portals = WL.portals;
-    for (let i = 0; i < portals.length && cnt < PORTAL_POOL_SIZE; i += 5) {
+    const portalStart = renderStart(portals, 5, camX - PORTAL_LEFT_MARGIN);
+    for (let i = portalStart; i < portals.length && cnt < PORTAL_POOL_SIZE; i += 5) {
       const tx0 = portals[i];
-      if (tx0 > winR + 4) break;
+      if (tx0 >= winR) break;
       const tw = portals[i + 2];
       const sx = tx0 - camX;
       if (sx + tw <= 0 || sx >= 432) continue;
       const th = portals[i + 3];
       const ty = portals[i + 1];
-      const sy = Math.round(ty + camY * SCALE);
+      const sy = ty + camYs;
       if (sy + th <= 80 || sy >= PLAY_H + 80) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - gWorldBase;
