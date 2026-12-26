@@ -449,7 +449,7 @@ def generate_ui_icons():
 def generate_logo():
     ov = raw_override("logo.png")
     if ov is not None:
-        save_png8(ov.resize((360, 88), Image.Resampling.LANCZOS), "logo.png", 64)
+        save_png8(ov.resize((360, 42), Image.Resampling.LANCZOS), "logo.png", 64)
         return
 
     w, h = 720, 176
@@ -489,7 +489,7 @@ def generate_logo():
     sheen.paste(Image.new("RGBA", (w, h), (255, 255, 255, 255)), (0, 0), sm)
     img = Image.alpha_composite(img, sheen)
 
-    save_png8(img.resize((360, 88), Image.Resampling.LANCZOS), "logo.png", 64)
+    save_png8(img.resize((360, 42), Image.Resampling.LANCZOS), "logo.png", 64)
 
 
 def draw_diff_face(fill, angry=False):

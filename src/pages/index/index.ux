@@ -36,7 +36,6 @@
       <!-- Authentic GD horizontal 3-button arcade cluster: pre-rendered PNG buttons -->
       <div class="menu-btn" style="left: 44px; top: 194px; width: 88px; height: 88px;" onclick="goIcons">
         <image src="{{menuBtnIconsSrc}}" style="width: 88px; height: 88px;"></image>
-        <image class="gd-ic-skin" src="{{activeSkinPreview}}" style="position: absolute; left: 18px; top: 18px; width: 52px; height: 52px;"></image>
       </div>
 
       <div class="menu-btn" style="left: 152px; top: 174px; width: 128px; height: 128px;" onclick="goLevels">
@@ -47,12 +46,8 @@
         <image src="{{menuBtnSettingsSrc}}" style="width: 88px; height: 90px;"></image>
       </div>
 
-      <!-- Clean micro labels clear of jumping cube runway -->
-      <text class="gd-lbl" static style="left: 38px; top: 290px; width: 100px;">ICONS</text>
-      <text class="gd-lbl-play" static style="left: 152px; top: 308px; width: 128px;">PLAY</text>
-      <text class="gd-lbl" static style="left: 294px; top: 290px; width: 100px;">SETTINGS</text>
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.1</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.2</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -267,7 +262,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.1</text>
+      <text class="set-foot" static>Watch Dash v5.7.2</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -544,7 +539,7 @@
   left: 36px;
   top: 56px;
   width: 360px;
-  height: 88px;
+  height: 42px;
 }
 
 .menu-btn {
@@ -1429,10 +1424,10 @@ function buildFlatPrivate() {
     menuCubeX: 56,
     menuCubeY: 35,
     menuCubeSrc: '/common/img/cube_classic_0.png',
-    menuLogoSrc: '/common/img/logo.png',
-    menuBtnPlaySrc: '/common/img/btn_play.png',
-    menuBtnIconsSrc: '/common/img/btn_icons.png',
-    menuBtnSettingsSrc: '/common/img/btn_settings.png',
+    menuLogoSrc: '/common/img/gd_logo.png',
+    menuBtnPlaySrc: '/common/img/gd_play.png',
+    menuBtnIconsSrc: '/common/img/gd_icons.png',
+    menuBtnSettingsSrc: '/common/img/gd_settings.png',
     activeSkinPreview: '/common/img/skin_preview_classic.png',
     activeSkinName: 'Classic',
     stereoBest: 0,
@@ -1700,10 +1695,10 @@ export default {
     this.activeSkinPreview = `/common/img/skin_preview_${skId}.png`;
     this.activeSkinName = SKIN_NAMES[gSave.skin] || 'Classic';
     this.menuCubeSrc = `/common/img/cube_${skId}_0.png`;
-    this.menuLogoSrc = '/common/img/logo.png';
-    this.menuBtnPlaySrc = '/common/img/btn_play.png';
-    this.menuBtnIconsSrc = '/common/img/btn_icons.png';
-    this.menuBtnSettingsSrc = '/common/img/btn_settings.png';
+    this.menuLogoSrc = '/common/img/gd_logo.png';
+    this.menuBtnPlaySrc = '/common/img/gd_play.png';
+    this.menuBtnIconsSrc = '/common/img/gd_icons.png';
+    this.menuBtnSettingsSrc = '/common/img/gd_settings.png';
 
     const p0 = gSave.prog.stereo_madness || { n: 0, p: 0, c: [0, 0, 0] };
     this.stereoBest = p0.n || 0;
