@@ -54,7 +54,7 @@
       <text class="gd-lbl-play" static style="left: 152px; top: 308px; width: 128px;">PLAY</text>
       <text class="gd-lbl" static style="left: 294px; top: 290px; width: 100px;">SETTINGS</text>
 
-      <text class="menu-foot" static>Stereo Madness • v5.6.1</text>
+      <text class="menu-foot" static>Stereo Madness • v5.6.2</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -269,7 +269,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.6.1</text>
+      <text class="set-foot" static>Watch Dash v5.6.2</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -1118,7 +1118,7 @@
 }
 
 .hud-track {
-  width: 120px;
+  width: 150px;
   height: 14px;
   background-color: #04102c;
   border-width: 2px;
@@ -1129,10 +1129,10 @@
 }
 
 .hud-fill { height: 10px; border-radius: 5px; background-color: #38e8ff; }
-.hud-pct { width: 40px; height: 24px; text-align: center; font-size: 15px; font-weight: bold; color: #ffffff; }
+.hud-pct { width: 44px; height: 24px; text-align: center; font-size: 15px; font-weight: bold; color: #ffffff; }
 
 .hud-fps {
-  width: 104px;
+  width: 66px;
   height: 26px;
   background-color: #041438;
   border-width: 2px;
@@ -1143,7 +1143,7 @@
   justify-content: center;
 }
 
-.hud-fps-txt { width: 100px; height: 20px; text-align: center; font-size: 12px; font-weight: bold; color: #f0ff22; }
+.hud-fps-txt { width: 60px; height: 20px; text-align: center; font-size: 13px; font-weight: bold; color: #f0ff22; }
 
 .btn-pause {
   width: 40px;
@@ -1453,7 +1453,7 @@ function buildFlatPrivate() {
     won: false,
     pct: 0,
     hudFillW: 0,
-    hudTag: '30F 0/0',
+    hudTag: '30 FPS',
     modeLabel: 'CUBE',
     touchH: 456,
     attempts: 1,
@@ -2203,7 +2203,7 @@ export default {
         this.pct = pctVal;
         this.hudFillW = Math.round(pctVal * 1.46);
       }
-      const tag = this.showFps ? (gLiveFps + "F " + Math.round(gLogicMs) + "/" + Math.round(gFrameMs)) : ml;
+      const tag = this.showFps ? ((gLiveFps > 99 ? 99 : (gLiveFps < 0 ? 0 : gLiveFps)) + " FPS") : ml;
       if (this.hudTag !== tag) this.hudTag = tag;
     }
     if (this.attempts !== st.attempts) this.attempts = st.attempts;
