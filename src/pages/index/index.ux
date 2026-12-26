@@ -47,7 +47,7 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.22</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.23</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -227,7 +227,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.22</text>
+      <text class="set-foot" static>Watch Dash v5.7.23</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -1349,13 +1349,13 @@ const SKIN_IDS = ['classic', 'neon', 'fire', 'ice', 'void'];
 const SKIN_NAMES = ['Classic', 'Gold', 'Demon', 'Frost', 'Void'];
 const CELL = 30;
 
-const SOLID_POOL_SIZE = 13;
-const SPIKE_POOL_SIZE = 8;
-const PIT_POOL_SIZE = 8;
+const SOLID_POOL_SIZE = 12;
+const SPIKE_POOL_SIZE = 7;
+const PIT_POOL_SIZE = 7;
 const PORTAL_POOL_SIZE = 2;
 const COIN_POOL_SIZE = 1;
 const PLAY_H = 320;
-const MIN_YIELD_MS = 6;
+const MIN_YIELD_MS = 4;
 // One container carries the whole world (tiles, deco, coins, gate). After this
 // scroll distance its children are re-based (rare writes, no 16-bit overflow).
 const WORLD_REBASE = 2048;
@@ -2119,7 +2119,7 @@ export default {
       const th = solids[i + 3];
       const ty = solids[i + 1];
       const sy = ty + camYs - 80;
-      if (sy + th <= 0 || sy >= 320) continue;
+      if (sy + th <= 80 || sy >= 320) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - camX;
       visY[cnt] = ty + camYs - 80;
@@ -2142,7 +2142,7 @@ export default {
       const th = spikes[i + 3];
       const ty = spikes[i + 1];
       const sy = ty + camYs - 80;
-      if (sy + th <= 0 || sy >= 320) continue;
+      if (sy + th <= 80 || sy >= 320) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - camX;
       visY[cnt] = ty + camYs - 80;
@@ -2165,7 +2165,7 @@ export default {
       const th = pits[i + 3];
       const ty = pits[i + 1];
       const sy = ty + camYs - 80;
-      if (sy + th <= 0 || sy >= 320) continue;
+      if (sy + th <= 80 || sy >= 320) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - camX;
       visY[cnt] = ty + camYs - 80;
@@ -2188,7 +2188,7 @@ export default {
       const th = portals[i + 3];
       const ty = portals[i + 1];
       const sy = ty + camYs - 80;
-      if (sy + th <= 0 || sy >= 320) continue;
+      if (sy + th <= 80 || sy >= 320) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - camX;
       visY[cnt] = ty + camYs - 80;
