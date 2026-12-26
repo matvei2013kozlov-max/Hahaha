@@ -43,8 +43,8 @@
         <image src="{{menuBtnPlaySrc}}" style="width: 128px; height: 128px;"></image>
       </div>
 
-      <div class="menu-btn" style="left: 300px; top: 194px; width: 88px; height: 88px;" onclick="goSettings">
-        <image src="{{menuBtnSettingsSrc}}" style="width: 88px; height: 88px;"></image>
+      <div class="menu-btn" style="left: 300px; top: 194px; width: 88px; height: 90px;" onclick="goSettings">
+        <image src="{{menuBtnSettingsSrc}}" style="width: 88px; height: 90px;"></image>
       </div>
 
       <!-- Clean micro labels clear of jumping cube runway -->
@@ -52,7 +52,7 @@
       <text class="gd-lbl-play" static style="left: 152px; top: 308px; width: 128px;">PLAY</text>
       <text class="gd-lbl" static style="left: 294px; top: 290px; width: 100px;">SETTINGS</text>
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.0</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.1</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -267,7 +267,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.0</text>
+      <text class="set-foot" static>Watch Dash v5.7.1</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->

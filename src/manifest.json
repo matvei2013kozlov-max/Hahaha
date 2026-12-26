@@ -1,8 +1,8 @@
 {
   "package": "com.watchdash.gd",
   "name": "Watch Dash",
-  "versionName": "5.7.0",
-  "versionCode": 19,
+  "versionName": "5.7.1",
+  "versionCode": 20,
   "minPlatformVersion": 1000,
   "minAPILevel": 1,
   "icon": "/common/img/icon.png",
