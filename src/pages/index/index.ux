@@ -47,7 +47,7 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.2</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.3</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -59,9 +59,10 @@
       <div class="grid-v" style="left: 216px; height: 514px; background-color: #3a86ff;"></div>
       <div class="grid-v" style="left: 324px; height: 514px; background-color: #3a86ff;"></div>
 
+      <image class="top-bar-bg" src="{{uiTopbarSrc}}"></image>
       <div class="top-bar">
-        <div class="btn-back" onclick="goMenu">
-          <image class="ic-back" static src="/common/img/ui_back.png"></image>
+        <div class="btn-back-hit" onclick="goMenu">
+          <image src="{{uiBackSrc}}" style="width: 42px; height: 42px;"></image>
         </div>
         <text class="bar-title" static>LEVELS</text>
         <div class="bar-spacer"></div>
@@ -69,7 +70,7 @@
 
       <div class="lvl-card card-main">
         <div class="lvl-head">
-          <image class="lvl-face" static src="/common/img/diff_easy.png"></image>
+          <image class="lvl-face" src="{{uiDiffEasySrc}}"></image>
           <div class="lvl-title-col">
             <text class="lvl-name" static>{{lvl0Name}}</text>
             <text class="lvl-diff" static>EASY 1★  •  RobTop</text>
@@ -98,10 +99,12 @@
         </div>
 
         <div class="lvl-btns">
-          <div class="btn-go-n" onclick="startStereoNormal">
-            <text class="btn-go-txt" static>NORMAL</text>
+          <div class="lvl-btn" onclick="startStereoNormal">
+            <image class="lvl-btn-bg" src="{{uiLongPlaySrc}}"></image>
+            <text class="btn-go-txt" static>PLAY</text>
           </div>
-          <div class="btn-go-p" onclick="startStereoPractice">
+          <div class="lvl-btn" onclick="startStereoPractice">
+            <image class="lvl-btn-bg" src="{{uiLongPracticeSrc}}"></image>
             <text class="btn-go-txt" static>PRACTICE</text>
           </div>
         </div>
@@ -109,7 +112,7 @@
 
       <div class="lvl-card card-test">
         <div class="lvl-head">
-          <image class="lvl-face" static src="/common/img/diff_normal.png"></image>
+          <image class="lvl-face" src="{{uiDiffNormalSrc}}"></image>
           <div class="lvl-title-col">
             <text class="lvl-name-sm" static>Spike Practice</text>
             <text class="lvl-diff-sm" static>NORMAL  •  Physics &amp; FPS</text>
@@ -138,10 +141,12 @@
         </div>
 
         <div class="lvl-btns">
-          <div class="btn-go-n" onclick="startTestNormal">
-            <text class="btn-go-txt" static>PLAY TEST</text>
+          <div class="lvl-btn" onclick="startTestNormal">
+            <image class="lvl-btn-bg" src="{{uiLongPlaySrc}}"></image>
+            <text class="btn-go-txt" static>PLAY</text>
           </div>
-          <div class="btn-go-p" onclick="startTestPractice">
+          <div class="lvl-btn" onclick="startTestPractice">
+            <image class="lvl-btn-bg" src="{{uiLongPracticeSrc}}"></image>
             <text class="btn-go-txt" static>PRACTICE</text>
           </div>
         </div>
@@ -158,8 +163,8 @@
       <div class="grid-v" style="left: 324px; height: 514px; background-color: #3a86ff;"></div>
 
       <div class="top-bar">
-        <div class="btn-back" onclick="goMenu">
-          <image class="ic-back" static src="/common/img/ui_back.png"></image>
+        <div class="btn-back-hit" onclick="goMenu">
+          <image src="{{uiBackSrc}}" style="width: 42px; height: 42px;"></image>
         </div>
         <text class="bar-title" static>ICON KIT</text>
         <div class="bar-spacer"></div>
@@ -208,8 +213,8 @@
       <div class="grid-v" style="left: 324px; height: 514px; background-color: #3a86ff;"></div>
 
       <div class="top-bar">
-        <div class="btn-back" onclick="goMenu">
-          <image class="ic-back" static src="/common/img/ui_back.png"></image>
+        <div class="btn-back-hit" onclick="goMenu">
+          <image src="{{uiBackSrc}}" style="width: 42px; height: 42px;"></image>
         </div>
         <text class="bar-title" static>SETTINGS</text>
         <div class="bar-spacer"></div>
@@ -262,7 +267,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.2</text>
+      <text class="set-foot" static>Watch Dash v5.7.3</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -640,6 +645,14 @@
 }
 
 /* ==================== SHARED SAFE-AREA HEADER ==================== */
+.top-bar-bg {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 432px;
+  height: 50px;
+}
+
 .top-bar {
   width: 336px;
   height: 46px;
@@ -647,6 +660,13 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 10px;
+}
+
+.btn-back-hit {
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-back {
@@ -738,6 +758,22 @@
   flex-direction: row;
   justify-content: space-between;
   margin-top: 6px;
+}
+
+.lvl-btn {
+  position: relative;
+  width: 168px;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+}
+
+.lvl-btn-bg {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 168px;
+  height: 46px;
 }
 
 .btn-go-n {
@@ -1428,6 +1464,14 @@ function buildFlatPrivate() {
     menuBtnPlaySrc: '/common/img/gd_play.png',
     menuBtnIconsSrc: '/common/img/gd_icons.png',
     menuBtnSettingsSrc: '/common/img/gd_settings.png',
+    uiTopbarSrc: '/common/img/gd_topbar.png',
+    uiBackSrc: '/common/img/gd_back.png',
+    uiDiffEasySrc: '/common/img/gd_diff_easy.png',
+    uiDiffNormalSrc: '/common/img/gd_diff_normal.png',
+    uiLongPlaySrc: '/common/img/gd_longbtn_play.png',
+    uiLongPracticeSrc: '/common/img/gd_longbtn_practice.png',
+    uiStarSrc: '/common/img/gd_star.png',
+    uiCoinSrc: '/common/img/gd_coin.png',
     activeSkinPreview: '/common/img/skin_preview_classic.png',
     activeSkinName: 'Classic',
     stereoBest: 0,
@@ -1699,6 +1743,14 @@ export default {
     this.menuBtnPlaySrc = '/common/img/gd_play.png';
     this.menuBtnIconsSrc = '/common/img/gd_icons.png';
     this.menuBtnSettingsSrc = '/common/img/gd_settings.png';
+    this.uiTopbarSrc = '/common/img/gd_topbar.png';
+    this.uiBackSrc = '/common/img/gd_back.png';
+    this.uiDiffEasySrc = '/common/img/gd_diff_easy.png';
+    this.uiDiffNormalSrc = '/common/img/gd_diff_normal.png';
+    this.uiLongPlaySrc = '/common/img/gd_longbtn_play.png';
+    this.uiLongPracticeSrc = '/common/img/gd_longbtn_practice.png';
+    this.uiStarSrc = '/common/img/gd_star.png';
+    this.uiCoinSrc = '/common/img/gd_coin.png';
 
     const p0 = gSave.prog.stereo_madness || { n: 0, p: 0, c: [0, 0, 0] };
     this.stereoBest = p0.n || 0;
@@ -1791,6 +1843,14 @@ export default {
     this.menuBtnPlaySrc = BLANK_PNG;
     this.menuBtnIconsSrc = BLANK_PNG;
     this.menuBtnSettingsSrc = BLANK_PNG;
+    this.uiTopbarSrc = BLANK_PNG;
+    this.uiBackSrc = BLANK_PNG;
+    this.uiDiffEasySrc = BLANK_PNG;
+    this.uiDiffNormalSrc = BLANK_PNG;
+    this.uiLongPlaySrc = BLANK_PNG;
+    this.uiLongPracticeSrc = BLANK_PNG;
+    this.uiStarSrc = BLANK_PNG;
+    this.uiCoinSrc = BLANK_PNG;
     this.activeSkinPreview = BLANK_PNG;
     this.menuCubeSrc = BLANK_PNG;
 
