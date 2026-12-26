@@ -261,7 +261,7 @@ function stepFixed(st, dt) {
 
   // Smooth vertical camera follow when jumping high or flying in Coin 3 corridor
   const targetCamY = Math.max(0, Math.min(200, st.py - 155));
-  st.camY += (targetCamY - st.camY) * Math.min(1, dt * 8);
+  st.camY += (targetCamY - st.camY) * (dt * 8);
 
   const camLeft = st.px - PLAYER_SCREEN_X / SCALE - 60;
   while (st.cSolid < lvl.solids.length && lvl.solids[st.cSolid] + lvl.solids[st.cSolid + 2] < camLeft) st.cSolid += 5;
