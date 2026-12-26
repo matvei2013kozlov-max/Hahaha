@@ -17,6 +17,7 @@ import re
 import math
 import json
 import hashlib
+import shutil
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -632,155 +633,128 @@ def make_level_tiles(ops):
     return tiles
 
 
-def generate_tiles():
-    """Bake solids, pits, spikes and portals into tight TRANSPARENT tiles (sky, grid and
-    deco are drawn by the page). Identical tiles are deduplicated into one PNG and the
-    same file is reused in every colour zone: the RPK ships ~200 tile images instead
-    of 2100, and the decoded image memory stays small. Deco rectangles are plain divs
-    at runtime (zero image memory)."""
+def generate_world_sprites():
+    """Ship only real sprites (spikes, pits, portals) at 1:1 native size.
+
+    Solid blocks and deco are plain <div> rectangles drawn by the page (zero
+    image memory, no alpha blending). Spikes/pits/portals are deduplicated into
+    one shared file list; each placement is stored in screen coords
+    (yTop at camY=0) sorted by x so the page can cull and break early.
+    """
     geom_path = os.path.join(ROOT, "tools", "level_geometry.json")
     if not os.path.isfile(geom_path):
         return 0, 0
     data = json.load(open(geom_path, encoding="utf-8"))
-    sprite_cache = {}
-
-    def spr(name):
-        if name not in sprite_cache:
-            path = os.path.join(BAKE, name)
-            if not os.path.isfile(path):
-                path = os.path.join(OUT, name)
-            sprite_cache[name] = Image.open(path).convert("RGBA")
-        return sprite_cache[name]
-
     files = []
     file_index = {}
+
+    def reg(name):
+        if name not in file_index:
+            src = os.path.join(BAKE, name)
+            if not os.path.isfile(src):
+                src = os.path.join(OUT, name)
+            if not os.path.isfile(src):
+                raise FileNotFoundError(name)
+            dst = os.path.join(OUT, name)
+            if os.path.abspath(src) != os.path.abspath(dst):
+                shutil.copyfile(src, dst)
+            file_index[name] = len(files)
+            files.append(name)
+        return file_index[name]
+
     levels_meta = []
-    unique_count = 0
-    calls = [0, 0]
-    max_bytes = 0
+    placements = 0
     for li, lvl in enumerate(data["levels"]):
-        # Draw ops in original (unclipped) pixel coords: (x0, y0, x1, y1, kind, payload)
-        # Screen y = FLOOR_Y - worldY at camY = 0.
-        ops = []
-        for i in range(0, len(lvl["solids"]), 5):
-            x, y, w, h, kd = lvl["solids"][i:i + 5]
-            ops.append((int(round(x)), int(round(FLOOR_Y - (y + h))), int(round(x + w)), int(round(FLOOR_Y - y)), "solid", int(kd)))
-        # deco is NOT baked (large uniform rectangles -> cheap divs in the page)
-        pits = lvl["pits"]
-        for i in range(0, len(pits), 5):
-            px0, py0, pw, ph, flip = pits[i:i + 5]
-            cells = max(1, int(round(pw / 30)))
-            x = px0
-            flip = 1 if flip == 1 else 0
-            while cells > 0:
-                c = 32 if cells > 32 else cells
-                gy0 = int(round(FLOOR_Y - (py0 + 12)))
-                ops.append((int(round(x)), gy0, int(round(x)) + c * 30, gy0 + 12, "sprite", f"pit_{flip}_{c}.png"))
-                x += c * 30
-                cells -= c
+        solids_flat = []
+        raw = lvl["solids"]
+        for i in range(0, len(raw), 5):
+            x, y, w, h, kd = raw[i:i + 5]
+            ytop = int(round(FLOOR_Y - (y + h)))
+            hh = int(round(h))
+            if ytop + hh <= 0 or ytop >= FLOOR_Y:
+                continue
+            solids_flat.extend([int(round(x)), ytop, int(round(w)), hh, int(kd)])
+
+        spikes_flat = []
         sd = lvl["spikeDraw"]
         for i in range(0, len(sd), 8):
             left, topw, w, h, kind, flip, count, combo = sd[i:i + 8]
             if combo >= 0:
                 name = f"scombo_{li}_{int(combo)}.png"
+            elif kind == 1:
+                name = f"spike_short_{1 if flip == 1 else 0}_{int(count)}.png"
+            elif kind == 2:
+                name = f"spike_mini_{1 if flip == 1 else 0}_{int(count)}.png"
+            elif flip == 2:
+                name = "spike_full_2_1.png"
+            elif flip == 3:
+                name = "spike_full_3_1.png"
             else:
-                if kind == 1:
-                    name = f"spike_short_{1 if flip == 1 else 0}_{int(count)}.png"
-                elif kind == 2:
-                    name = f"spike_mini_{1 if flip == 1 else 0}_{int(count)}.png"
-                elif flip == 2:
-                    name = "spike_full_2_1.png"
-                elif flip == 3:
-                    name = "spike_full_3_1.png"
-                else:
-                    name = f"spike_full_{1 if flip == 1 else 0}_{int(count)}.png"
-            gy0 = int(round(FLOOR_Y - topw))
-            ops.append((int(round(left)), gy0, int(round(left)) + int(round(w)), gy0 + int(round(h)), "sprite", name))
-        portals = lvl["portals"]
-        for i in range(0, len(portals), 4):
-            ptx, pty, mode, horiz = portals[i:i + 4]
+                name = f"spike_full_{1 if flip == 1 else 0}_{int(count)}.png"
+            idx = reg(name)
+            spikes_flat.extend([int(round(left)), int(round(FLOOR_Y - topw)), int(round(w)), int(round(h)), idx])
+
+        pits_flat = []
+        rp = lvl["pits"]
+        for i in range(0, len(rp), 5):
+            px0, py0, pw, ph, flip = rp[i:i + 5]
+            flip = 1 if flip == 1 else 0
+            ytop = int(round(FLOOR_Y - (py0 + ph)))
+            hh = int(round(ph))
+            if ytop + hh <= 0 or ytop >= FLOOR_Y:
+                continue
+            cells = max(1, int(round(pw / 30)))
+            x = px0
+            while cells > 0:
+                c = 4 if cells > 4 else cells
+                idx = reg(f"pit_{flip}_{c}.png")
+                pits_flat.extend([int(round(x)), ytop, c * 30, hh, idx])
+                x += c * 30
+                cells -= c
+
+        portals_flat = []
+        rpt = lvl["portals"]
+        for i in range(0, len(rpt), 4):
+            ptx, pty, mode, horiz = rpt[i:i + 4]
             sw = 90 if horiz else 34
             sh = 34 if horiz else 90
             if mode == 1:
                 name = "portal_ship_1.png" if horiz else "portal_ship_0.png"
             else:
                 name = "portal_cube_0.png"
-            gx0 = int(round(ptx - sw / 2))
-            gy0 = int(round(FLOOR_Y - pty - sh / 2))
-            ops.append((gx0, gy0, gx0 + sw, gy0 + sh, "sprite", name))
-        # Nothing below the floor line is ever visible
-        ops = [o for o in ops if o[1] < FLOOR_Y and o[2] > o[0] and o[3] > o[1]]
+            idx = reg(name)
+            x0 = int(round(ptx - sw / 2))
+            y0 = int(round(FLOOR_Y - pty - sh / 2))
+            portals_flat.extend([x0, y0, sw, sh, idx])
 
-        tiles = make_level_tiles(ops)
-        flat_meta = []
-        for (bx0, by0, bx1, by1) in tiles:
-            tw = bx1 - bx0
-            th = by1 - by0
-            if th <= 0 or tw * th * 4 > 160000:
-                continue
-            tile_ops = [o for o in ops if o[0] < bx1 and o[2] > bx0 and o[1] < by1 and o[3] > by0]
-            if not tile_ops:
-                continue
-            img = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
-            d = ImageDraw.Draw(img)
-            for o in tile_ops:
-                ox0 = o[0] - bx0
-                oy0 = o[1] - by0
-                ox1 = o[2] - bx0
-                oy1 = o[3] - by0
-                if o[4] == "solid":
-                    kd = o[5]
-                    bg = (12, 32, 88) if kd == 1 else ((2, 4, 10) if kd == 2 else (1, 3, 10))
-                    bc = (158, 244, 255) if kd == 1 else ((84, 136, 255) if kd == 2 else (255, 255, 255))
-                    _rect_clipped(d, tw, th, ox0, oy0, ox1, oy1, bg + (255,))
-                    _rect_clipped(d, tw, th, ox0, oy0, ox1, oy0 + 2, bc + (255,))
-                    _rect_clipped(d, tw, th, ox0, oy1 - 2, ox1, oy1, bc + (255,))
-                    _rect_clipped(d, tw, th, ox0, oy0, ox0 + 2, oy1, bc + (255,))
-                    _rect_clipped(d, tw, th, ox1 - 2, oy0, ox1, oy1, bc + (255,))
-                else:
-                    s = spr(o[5])
-                    dx0 = max(ox0, 0)
-                    dy0 = max(oy0, 0)
-                    dx1 = min(ox1, tw)
-                    dy1 = min(oy1, th)
-                    if dx1 <= dx0 or dy1 <= dy0:
-                        continue
-                    sx0 = dx0 - ox0
-                    sy0 = dy0 - oy0
-                    sx1 = min(s.width, sx0 + (dx1 - dx0))
-                    sy1 = min(s.height, sy0 + (dy1 - dy0))
-                    if sx1 <= sx0 or sy1 <= sy0:
-                        continue
-                    crop = s.crop((sx0, sy0, sx1, sy1))
-                    img.paste(crop, (dx0, dy0), crop)
-            # Native 1:1 PNG: the image is drawn pixel-for-pixel with NO LVGL zoom
-            # (no scaled image transform buffers in the image cache). Grid-snapped
-            # edges + content hashing keep the number of unique full-res PNGs low.
-            key = hashlib.sha1(img.tobytes()).hexdigest() + f"_{tw}_{th}"
-            idx = file_index.get(key)
-            if idx is None:
-                idx = len(files)
-                name = f"tile_{idx}.png"
-                save_png8(img, name, 64)
-                files.append(name)
-                file_index[key] = idx
-                unique_count += 1
-                if tw * th * 4 > max_bytes:
-                    max_bytes = tw * th * 4
-            flat_meta.extend([bx0, tw, by0, th, idx])
-            calls[0] += 1
-        levels_meta.append(flat_meta)
-        print(f"[bake] {lvl['id']}: {len(flat_meta) // 5} tile placements")
+        def _by_x(arr):
+            arr = [arr[i:i + 5] for i in range(0, len(arr), 5)]
+            arr.sort(key=lambda e: (e[0], e[1]))
+            return [v for e in arr for v in e]
+        solids_flat = _by_x(solids_flat)
+        spikes_flat = _by_x(spikes_flat)
+        pits_flat = _by_x(pits_flat)
+        portals_flat = _by_x(portals_flat)
+        placements += (len(solids_flat) + len(spikes_flat) + len(pits_flat) + len(portals_flat)) // 5
+        levels_meta.append({
+            "solids": solids_flat,
+            "spikes": spikes_flat,
+            "pits": pits_flat,
+            "portals": portals_flat,
+        })
+        print(f"[bake] {lvl['id']}: {len(solids_flat) // 5} solids, {len(spikes_flat) // 5} spike sprites, "
+              f"{len(pits_flat) // 5} pit strips, {len(portals_flat) // 5} portals")
 
-    tiles_js = (
-        "// AUTO-GENERATED by tools/generate-assets.py — transparent deduplicated world tiles\n"
-        "// levels stride 5: [x, w, yTop, h, imgIdx]  (file: files[imgIdx])\n"
+    world_js = (
+        "// AUTO-GENERATED by tools/generate-assets.py — GD world layout\n"
+        "// solids divs stride 5: [x, yTop, w, h, kind]\n"
+        "// sprites stride 5: [x, yTop, w, h, imgIdx]  (file: files[imgIdx], 1:1 PNG)\n"
         "/* eslint-disable */\n"
-        f"export const LEVEL_TILES = {json.dumps({'files': files, 'levels': levels_meta})};\n"
+        f"export const LEVEL_WORLD = {json.dumps({'files': files, 'levels': levels_meta})};\n"
     )
-    open(os.path.join(ROOT, "src", "common", "tiles.js"), "w", encoding="utf-8").write(tiles_js)
-    print(f"[bake] {calls[0]} tile placements, {unique_count} unique tile PNGs, max decoded RGBA = {max_bytes // 1024} KB")
-    return calls[0], unique_count
+    open(os.path.join(ROOT, "src", "common", "tiles.js"), "w", encoding="utf-8").write(world_js)
+    print(f"[bake] {placements} placements, {len(files)} unique sprite PNGs")
+    return placements, len(files)
 
 
 def main():
@@ -803,10 +777,10 @@ def main():
     # 1x1 transparent PNG: swapped into pooled <image> widgets when they are hidden so
     # the decoded world-tile bitmap can be released instead of piling up in memory.
     save_png8(Image.new("RGBA", (1, 1), (0, 0, 0, 0)), "blank.png", 2)
-    tile_count, zones_count = generate_tiles()
+    tile_count, zones_count = generate_world_sprites()
     files = sorted(f for f in os.listdir(OUT) if f.endswith(".png"))
     total_bytes = sum(os.path.getsize(os.path.join(OUT, f)) for f in files)
-    print(f"[generate-assets] Generated {len(files)} strict 8-bit RGBA PNG files ({combo_count} spike combos baked, {tile_count} tile placements / {zones_count} unique tile files, {total_bytes / 1024:.1f} KB total)")
+    print(f"[generate-assets] Generated {len(files)} strict 8-bit RGBA PNG files ({combo_count} spike combos baked, {tile_count} world placements / {zones_count} unique sprite files, {total_bytes / 1024:.1f} KB total)")
 
 
 if __name__ == "__main__":

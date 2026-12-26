@@ -54,7 +54,7 @@
       <text class="gd-lbl-play" static style="left: 152px; top: 308px; width: 128px;">PLAY</text>
       <text class="gd-lbl" static style="left: 294px; top: 290px; width: 100px;">SETTINGS</text>
 
-      <text class="menu-foot" static>Stereo Madness • v5.4.0</text>
+      <text class="menu-foot" static>Stereo Madness • v5.5.0</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -269,7 +269,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.4.0</text>
+      <text class="set-foot" static>Watch Dash v5.5.0</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -302,21 +302,43 @@
           <div class="deco" show="{{d10v}}" style="{{d10style}}"></div>
           <div class="deco" show="{{d11v}}" style="{{d11style}}"></div>
 
-          <!-- Native 1:1 transparent tiles (no zoom): tight, deduplicated, reused per zone -->
-          <image class="tile" show="{{t0v}}" src="{{t0src}}" style="{{t0style}}"></image>
-          <image class="tile" show="{{t1v}}" src="{{t1src}}" style="{{t1style}}"></image>
-          <image class="tile" show="{{t2v}}" src="{{t2src}}" style="{{t2style}}"></image>
-          <image class="tile" show="{{t3v}}" src="{{t3src}}" style="{{t3style}}"></image>
-          <image class="tile" show="{{t4v}}" src="{{t4src}}" style="{{t4style}}"></image>
-          <image class="tile" show="{{t5v}}" src="{{t5src}}" style="{{t5style}}"></image>
-          <image class="tile" show="{{t6v}}" src="{{t6src}}" style="{{t6style}}"></image>
-          <image class="tile" show="{{t7v}}" src="{{t7src}}" style="{{t7style}}"></image>
-          <image class="tile" show="{{t8v}}" src="{{t8src}}" style="{{t8style}}"></image>
-          <image class="tile" show="{{t9v}}" src="{{t9src}}" style="{{t9style}}"></image>
-          <image class="tile" show="{{t10v}}" src="{{t10src}}" style="{{t10style}}"></image>
-          <image class="tile" show="{{t11v}}" src="{{t11src}}" style="{{t11style}}"></image>
-          <image class="tile" show="{{t12v}}" src="{{t12src}}" style="{{t12style}}"></image>
-          <image class="tile" show="{{t13v}}" src="{{t13src}}" style="{{t13style}}"></image>
+          <!-- Solid blocks: opaque plain divs (no PNG, no alpha blending) -->
+          <div class="solid {{s0cls}}" show="{{s0v}}" style="{{s0style}}"></div>
+          <div class="solid {{s1cls}}" show="{{s1v}}" style="{{s1style}}"></div>
+          <div class="solid {{s2cls}}" show="{{s2v}}" style="{{s2style}}"></div>
+          <div class="solid {{s3cls}}" show="{{s3v}}" style="{{s3style}}"></div>
+          <div class="solid {{s4cls}}" show="{{s4v}}" style="{{s4style}}"></div>
+          <div class="solid {{s5cls}}" show="{{s5v}}" style="{{s5style}}"></div>
+          <div class="solid {{s6cls}}" show="{{s6v}}" style="{{s6style}}"></div>
+          <div class="solid {{s7cls}}" show="{{s7v}}" style="{{s7style}}"></div>
+          <div class="solid {{s8cls}}" show="{{s8v}}" style="{{s8style}}"></div>
+          <div class="solid {{s9cls}}" show="{{s9v}}" style="{{s9style}}"></div>
+          <div class="solid {{s10cls}}" show="{{s10v}}" style="{{s10style}}"></div>
+          <div class="solid {{s11cls}}" show="{{s11v}}" style="{{s11style}}"></div>
+          <div class="solid {{s12cls}}" show="{{s12v}}" style="{{s12style}}"></div>
+          <div class="solid {{s13cls}}" show="{{s13v}}" style="{{s13style}}"></div>
+          <div class="solid {{s14cls}}" show="{{s14v}}" style="{{s14style}}"></div>
+          <div class="solid {{s15cls}}" show="{{s15v}}" style="{{s15style}}"></div>
+
+          <!-- 1:1 spike / pit / portal sprites (deduplicated, pooled, culled) -->
+          <image class="tile" show="{{k0v}}" src="{{k0src}}" style="{{k0style}}"></image>
+          <image class="tile" show="{{k1v}}" src="{{k1src}}" style="{{k1style}}"></image>
+          <image class="tile" show="{{k2v}}" src="{{k2src}}" style="{{k2style}}"></image>
+          <image class="tile" show="{{k3v}}" src="{{k3src}}" style="{{k3style}}"></image>
+          <image class="tile" show="{{k4v}}" src="{{k4src}}" style="{{k4style}}"></image>
+          <image class="tile" show="{{k5v}}" src="{{k5src}}" style="{{k5style}}"></image>
+          <image class="tile" show="{{k6v}}" src="{{k6src}}" style="{{k6style}}"></image>
+          <image class="tile" show="{{k7v}}" src="{{k7src}}" style="{{k7style}}"></image>
+          <image class="tile" show="{{p0v}}" src="{{p0src}}" style="{{p0style}}"></image>
+          <image class="tile" show="{{p1v}}" src="{{p1src}}" style="{{p1style}}"></image>
+          <image class="tile" show="{{p2v}}" src="{{p2src}}" style="{{p2style}}"></image>
+          <image class="tile" show="{{p3v}}" src="{{p3src}}" style="{{p3style}}"></image>
+          <image class="tile" show="{{p4v}}" src="{{p4src}}" style="{{p4style}}"></image>
+          <image class="tile" show="{{p5v}}" src="{{p5src}}" style="{{p5style}}"></image>
+          <image class="tile" show="{{p6v}}" src="{{p6src}}" style="{{p6style}}"></image>
+          <image class="tile" show="{{p7v}}" src="{{p7src}}" style="{{p7style}}"></image>
+          <image class="tile" show="{{o0v}}" src="{{o0src}}" style="{{o0style}}"></image>
+          <image class="tile" show="{{o1v}}" src="{{o1src}}" style="{{o1style}}"></image>
 
           <!-- 1:1 Native RGBA Secret Coins -->
           <image class="tile" show="{{c0v}}" src="{{c0src}}" style="{{c0style}}"></image>
@@ -935,12 +957,15 @@
   background-color: #081844;
 }
 
-/* Authentic GD 1.0 sharp 2px white-rimmed solid block */
-.solid-box {
+/* Opaque solid block (div): 2px border, no image, no alpha */
+.solid {
   position: absolute;
   border-width: 2px;
   border-style: solid;
 }
+.s0 { background-color: #01030a; border-color: #ffffff; }
+.s1 { background-color: #0c2058; border-color: #9ef4ff; }
+.s2 { background-color: #02040a; border-color: #5488ff; }
 
 /* Player sprite: natural PNG size, never resized */
 .sprite {
@@ -1224,7 +1249,7 @@
 <script>
 import storage from '@system.storage';
 import { LEVEL_META } from '../../common/levels.js';
-import { LEVEL_TILES } from '../../common/tiles.js';
+import { LEVEL_WORLD } from '../../common/tiles.js';
 import {
   FLOOR_Y,
   SCALE,
@@ -1246,9 +1271,13 @@ const SKIN_IDS = ['classic', 'neon', 'fire', 'ice', 'void'];
 const SKIN_NAMES = ['Classic', 'Gold', 'Demon', 'Frost', 'Void'];
 const CELL = 30;
 
-const TILE_POOL_SIZE = 14;
+const SOLID_POOL_SIZE = 16;
+const SPIKE_POOL_SIZE = 8;
+const PIT_POOL_SIZE = 8;
+const PORTAL_POOL_SIZE = 2;
 const COIN_POOL_SIZE = 2;
 const DECO_POOL_SIZE = 12;
+const PLAY_H = 398;
 const MIN_YIELD_MS = 6;
 // One container carries the whole world (tiles, deco, coins, gate). After this
 // scroll distance its children are re-based (rare writes, no 16-bit overflow).
@@ -1262,18 +1291,25 @@ const PX = [];
 for (let i = PX_MIN; i <= PX_MAX; i++) PX.push(i + "px");
 function px(n) { return PX[n - PX_MIN]; }
 
-function makeKeys(prefix, n, hasSrc) {
-  const k = { v: [], style: [], src: [] };
+function makeKeys(prefix, n, hasSrc, hasCls) {
+  const k = { v: [], style: [], src: [], cls: null };
   for (let i = 0; i < n; i++) {
     k.v.push(prefix + i + "v");
     k.style.push(prefix + i + "style");
     if (hasSrc) k.src.push(prefix + i + "src");
   }
+  if (hasCls) {
+    k.cls = [];
+    for (let i = 0; i < n; i++) k.cls.push(prefix + i + "cls");
+  }
   return k;
 }
-const KTILE = makeKeys("t", TILE_POOL_SIZE, true);
-const KCO = makeKeys("c", COIN_POOL_SIZE, true);
-const KDECO = makeKeys("d", DECO_POOL_SIZE, false);
+const KSOLID = makeKeys("s", SOLID_POOL_SIZE, false, true);
+const KSPIKE = makeKeys("k", SPIKE_POOL_SIZE, true, false);
+const KPIT = makeKeys("p", PIT_POOL_SIZE, true, false);
+const KPORTAL = makeKeys("o", PORTAL_POOL_SIZE, true, false);
+const KCO = makeKeys("c", COIN_POOL_SIZE, true, false);
+const KDECO = makeKeys("d", DECO_POOL_SIZE, false, false);
 
 const CUBE_PATHS = [0, 1, 2, 3, 4].map((si) =>
   [0, 1, 2, 3, 4, 5, 6, 7].map((f) => "/common/img/cube_" + ["classic", "neon", "fire", "ice", "void"][si] + "_" + f + ".png")
@@ -1283,7 +1319,7 @@ const COIN_PATHS = ["/common/img/coin_0.png", "/common/img/coin_1.png"];
 // 1x1 transparent PNG: swapped into a hidden pooled image so its decoded tile PNG
 // can be released instead of staying in the decoded-image cache.
 const BLANK_PNG = '/common/img/blank.png';
-const TILE_FILES = LEVEL_TILES.files.map((f) => "/common/img/" + f);
+const SPRITE_FILES = LEVEL_WORLD.files.map((f) => "/common/img/" + f);
 const FPS_LABELS = [];
 for (let i = 0; i <= 60; i++) FPS_LABELS.push(i + " FPS");
 let gWaitMs = 14;
@@ -1321,8 +1357,14 @@ StyleBoxPair.prototype.at = function (l, t, w, h) {
   return o;
 };
 // Per-slot style object pairs: no new style objects while the level scrolls.
-const tileStyles = [];
-for (let i = 0; i < TILE_POOL_SIZE; i++) tileStyles.push(new StylePair());
+const solidStyles = [];
+for (let i = 0; i < SOLID_POOL_SIZE; i++) solidStyles.push(new StyleBoxPair());
+const spikeStyles = [];
+for (let i = 0; i < SPIKE_POOL_SIZE; i++) spikeStyles.push(new StylePair());
+const pitStyles = [];
+for (let i = 0; i < PIT_POOL_SIZE; i++) pitStyles.push(new StylePair());
+const portalStyles = [];
+for (let i = 0; i < PORTAL_POOL_SIZE; i++) portalStyles.push(new StylePair());
 const coinStyles = [];
 for (let i = 0; i < COIN_POOL_SIZE; i++) coinStyles.push(new StylePair());
 const decoStyles = [];
@@ -1358,7 +1400,7 @@ function safeGC() {
   }
 }
 
-function makeShadow(n) {
+function makeShadow(n, hasCls) {
   return {
     owner: new Array(n).fill(-1),
     keep: new Array(n).fill(false),
@@ -1368,12 +1410,16 @@ function makeShadow(n) {
     w: new Array(n).fill(0),
     h: new Array(n).fill(0),
     src: new Array(n).fill(''),
+    cls: hasCls ? new Array(n).fill('') : null,
   };
 }
 
-const shTile = makeShadow(TILE_POOL_SIZE);
-const shCo = makeShadow(COIN_POOL_SIZE);
-const shDeco = makeShadow(DECO_POOL_SIZE);
+const shSolid = makeShadow(SOLID_POOL_SIZE, true);
+const shSpike = makeShadow(SPIKE_POOL_SIZE, false);
+const shPit = makeShadow(PIT_POOL_SIZE, false);
+const shPortal = makeShadow(PORTAL_POOL_SIZE, false);
+const shCo = makeShadow(COIN_POOL_SIZE, false);
+const shDeco = makeShadow(DECO_POOL_SIZE, false);
 
 // Zero-allocation scratch arrays for stable ID-pinned slot assignment
 const visId = new Array(16).fill(0);
@@ -1382,6 +1428,7 @@ const visY = new Array(16).fill(0);
 const visW = new Array(16).fill(0);
 const visH = new Array(16).fill(0);
 const visSrc = new Array(16).fill('');
+const visCls = new Array(16).fill('s0');
 const visAssigned = new Array(16).fill(-1);
 
 let gWorldBase = 0;
@@ -1457,10 +1504,25 @@ function buildFlatPrivate() {
     burstX: -260, burstY: -260, burstS: 0, burstCol: '#ffe033',
   };
 
-  for (let i = 0; i < TILE_POOL_SIZE; i++) {
-    data[`t${i}v`] = false;
-    data[`t${i}src`] = BLANK_PNG;
-    data[`t${i}style`] = { left: '0px', top: '0px' };
+  for (let i = 0; i < SOLID_POOL_SIZE; i++) {
+    data[`s${i}v`] = false;
+    data[`s${i}cls`] = 's0';
+    data[`s${i}style`] = { left: '0px', top: '0px', width: '2px', height: '2px' };
+  }
+  for (let i = 0; i < SPIKE_POOL_SIZE; i++) {
+    data[`k${i}v`] = false;
+    data[`k${i}src`] = BLANK_PNG;
+    data[`k${i}style`] = { left: '0px', top: '0px' };
+  }
+  for (let i = 0; i < PIT_POOL_SIZE; i++) {
+    data[`p${i}v`] = false;
+    data[`p${i}src`] = BLANK_PNG;
+    data[`p${i}style`] = { left: '0px', top: '0px' };
+  }
+  for (let i = 0; i < PORTAL_POOL_SIZE; i++) {
+    data[`o${i}v`] = false;
+    data[`o${i}src`] = BLANK_PNG;
+    data[`o${i}style`] = { left: '0px', top: '0px' };
   }
   for (let i = 0; i < COIN_POOL_SIZE; i++) {
     data[`c${i}v`] = false;
@@ -1476,7 +1538,7 @@ function buildFlatPrivate() {
 
 // Reconcile visible items [0..count-1] onto stable ID-pinned slots. Items keep
 // their slot while on screen, so style/src/show are written only on entry/exit.
-function commitWorldPool(vm, keys, sh, poolSize, count, hasSrc, withSize, styles) {
+function commitWorldPool(vm, keys, sh, poolSize, count, hasSrc, withSize, styles, hasCls) {
   for (let k = 0; k < poolSize; k++) sh.keep[k] = false;
 
   for (let j = 0; j < count; j++) {
@@ -1515,8 +1577,9 @@ function commitWorldPool(vm, keys, sh, poolSize, count, hasSrc, withSize, styles
       sh.owner[k] = -1;
       sh.x[k] = -99999;
       vm[keys.v[k]] = false;
-      // Drop the tile PNG reference while hidden: the decoded bitmap can be freed.
+      // Drop the sprite PNG reference while hidden: the decoded bitmap can be freed.
       if (hasSrc) { sh.src[k] = ''; vm[keys.src[k]] = BLANK_PNG; }
+      if (hasCls) { sh.cls[k] = ''; vm[keys.cls[k]] = 's0'; }
     }
   }
 
@@ -1527,6 +1590,10 @@ function commitWorldPool(vm, keys, sh, poolSize, count, hasSrc, withSize, styles
     if (hasSrc && sh.src[k] !== visSrc[j]) {
       sh.src[k] = visSrc[j];
       vm[keys.src[k]] = visSrc[j];
+    }
+    if (hasCls && sh.cls[k] !== visCls[j]) {
+      sh.cls[k] = visCls[j];
+      vm[keys.cls[k]] = visCls[j];
     }
     const x = visX[j], y = visY[j], w = visW[j], h = visH[j];
     if (sh.x[k] !== x || sh.y[k] !== y || (withSize && (sh.w[k] !== w || sh.h[k] !== h))) {
@@ -1543,10 +1610,28 @@ function rebaseWorld(vm, newBase) {
   const delta = newBase - gWorldBase;
   if (delta === 0) return;
   gWorldBase = newBase;
-  for (let k = 0; k < TILE_POOL_SIZE; k++) {
-    if (shTile.v[k] && shTile.x[k] > -90000) {
-      shTile.x[k] -= delta;
-      vm[KTILE.style[k]] = tileStyles[k].at(shTile.x[k], shTile.y[k]);
+  for (let k = 0; k < SOLID_POOL_SIZE; k++) {
+    if (shSolid.v[k] && shSolid.x[k] > -90000) {
+      shSolid.x[k] -= delta;
+      vm[KSOLID.style[k]] = solidStyles[k].at(shSolid.x[k], shSolid.y[k], shSolid.w[k], shSolid.h[k]);
+    }
+  }
+  for (let k = 0; k < SPIKE_POOL_SIZE; k++) {
+    if (shSpike.v[k] && shSpike.x[k] > -90000) {
+      shSpike.x[k] -= delta;
+      vm[KSPIKE.style[k]] = spikeStyles[k].at(shSpike.x[k], shSpike.y[k]);
+    }
+  }
+  for (let k = 0; k < PIT_POOL_SIZE; k++) {
+    if (shPit.v[k] && shPit.x[k] > -90000) {
+      shPit.x[k] -= delta;
+      vm[KPIT.style[k]] = pitStyles[k].at(shPit.x[k], shPit.y[k]);
+    }
+  }
+  for (let k = 0; k < PORTAL_POOL_SIZE; k++) {
+    if (shPortal.v[k] && shPortal.x[k] > -90000) {
+      shPortal.x[k] -= delta;
+      vm[KPORTAL.style[k]] = portalStyles[k].at(shPortal.x[k], shPortal.y[k]);
     }
   }
   for (let k = 0; k < COIN_POOL_SIZE; k++) {
@@ -1756,18 +1841,23 @@ export default {
     for (let i = 0; i < n; i++) {
       sh.owner[i] = -1; sh.keep[i] = false; sh.v[i] = false;
       sh.x[i] = -99999; sh.y[i] = 0; sh.w[i] = 0; sh.h[i] = 0; sh.src[i] = '';
+      if (sh.cls) sh.cls[i] = '';
       this[keys.v[i]] = false;
-      if (keys === KTILE || keys === KCO) {
+      if (keys.src.length > 0) {
         this[keys.src[i]] = BLANK_PNG;
         this[keys.style[i]] = { left: '0px', top: '0px' };
       } else {
         this[keys.style[i]] = { left: '0px', top: '0px', width: '2px', height: '2px' };
       }
+      if (keys.cls) this[keys.cls[i]] = 's0';
     }
   },
 
   clearPools() {
-    this.resetPool(KTILE, shTile, TILE_POOL_SIZE);
+    this.resetPool(KSOLID, shSolid, SOLID_POOL_SIZE);
+    this.resetPool(KSPIKE, shSpike, SPIKE_POOL_SIZE);
+    this.resetPool(KPIT, shPit, PIT_POOL_SIZE);
+    this.resetPool(KPORTAL, shPortal, PORTAL_POOL_SIZE);
     this.resetPool(KCO, shCo, COIN_POOL_SIZE);
     this.resetPool(KDECO, shDeco, DECO_POOL_SIZE);
     gWorldBase = 0;
@@ -1809,7 +1899,7 @@ export default {
 
       gFpsAcc += rawDt;
       gFpsFrames++;
-      if (gFpsAcc >= 0.6) {
+      if (gFpsAcc >= 0.4) {
         gLiveFps = Math.round(gFpsFrames / gFpsAcc);
         gFpsAcc = 0;
         gFpsFrames = 0;
@@ -1867,7 +1957,10 @@ export default {
     this.stopAllTimers();
     // Hide the world images first, then collect garbage before the overlay
     // adds new widgets: keeps peak memory low at the end of a full run.
-    this.resetPool(KTILE, shTile, TILE_POOL_SIZE);
+    this.resetPool(KSOLID, shSolid, SOLID_POOL_SIZE);
+    this.resetPool(KSPIKE, shSpike, SPIKE_POOL_SIZE);
+    this.resetPool(KPIT, shPit, PIT_POOL_SIZE);
+    this.resetPool(KPORTAL, shPortal, PORTAL_POOL_SIZE);
     this.resetPool(KCO, shCo, COIN_POOL_SIZE);
     this.resetPool(KDECO, shDeco, DECO_POOL_SIZE);
     safeGC();
@@ -1925,29 +2018,96 @@ export default {
       this.groundY = groundY;
     }
 
-    // 4. Native 1:1 transparent tiles (no zoom): local coords inside the world container.
-    //    Tile map stride 5: [tx0, w, yTop, h, imgIdx]
+    // 4. World geometry (all culled to the visible 432x398 play layer, sorted by x).
+    //    Solids are plain opaque divs; spikes/pits/portals are 1:1 pooled sprites.
+    const WL = LEVEL_WORLD.levels[st.levelIdx] || LEVEL_WORLD.levels[0];
     let cnt = 0;
-    const tileList = LEVEL_TILES.levels[st.levelIdx] || LEVEL_TILES.levels[0];
-    for (let i = 0; i < tileList.length && cnt < TILE_POOL_SIZE; i += 5) {
-      const tx0 = tileList[i];
-      if (tx0 > winR + 8) break;
-      const tw = tileList[i + 1];
+    const solids = WL.solids;
+    for (let i = 0; i < solids.length && cnt < SOLID_POOL_SIZE; i += 5) {
+      const tx0 = solids[i];
+      if (tx0 > winR + 4) break;
+      const tw = solids[i + 2];
       const sx = tx0 - camX;
       if (sx + tw <= 0 || sx >= 432) continue;
-      const th = tileList[i + 3];
-      const ty = tileList[i + 2];
+      const th = solids[i + 3];
+      const ty = solids[i + 1];
       const sy = Math.round(ty + camY * SCALE);
-      if (sy + th <= 0 || sy >= 514) continue;
+      if (sy + th <= 0 || sy >= PLAY_H) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - gWorldBase;
       visY[cnt] = ty + WORLD_PAD_Y;
       visW[cnt] = tw;
       visH[cnt] = th;
-      visSrc[cnt] = TILE_FILES[tileList[i + 4]];
+      visCls[cnt] = solids[i + 4] === 1 ? 's1' : (solids[i + 4] === 2 ? 's2' : 's0');
       cnt++;
     }
-    commitWorldPool(this, KTILE, shTile, TILE_POOL_SIZE, cnt, true, false, tileStyles);
+    commitWorldPool(this, KSOLID, shSolid, SOLID_POOL_SIZE, cnt, false, true, solidStyles, true);
+
+    cnt = 0;
+    const spikes = WL.spikes;
+    for (let i = 0; i < spikes.length && cnt < SPIKE_POOL_SIZE; i += 5) {
+      const tx0 = spikes[i];
+      if (tx0 > winR + 4) break;
+      const tw = spikes[i + 2];
+      const sx = tx0 - camX;
+      if (sx + tw <= 0 || sx >= 432) continue;
+      const th = spikes[i + 3];
+      const ty = spikes[i + 1];
+      const sy = Math.round(ty + camY * SCALE);
+      if (sy + th <= 0 || sy >= PLAY_H) continue;
+      visId[cnt] = i;
+      visX[cnt] = tx0 - gWorldBase;
+      visY[cnt] = ty + WORLD_PAD_Y;
+      visW[cnt] = tw;
+      visH[cnt] = th;
+      visSrc[cnt] = SPRITE_FILES[spikes[i + 4]];
+      cnt++;
+    }
+    commitWorldPool(this, KSPIKE, shSpike, SPIKE_POOL_SIZE, cnt, true, false, spikeStyles, false);
+
+    cnt = 0;
+    const pits = WL.pits;
+    for (let i = 0; i < pits.length && cnt < PIT_POOL_SIZE; i += 5) {
+      const tx0 = pits[i];
+      if (tx0 > winR + 4) break;
+      const tw = pits[i + 2];
+      const sx = tx0 - camX;
+      if (sx + tw <= 0 || sx >= 432) continue;
+      const th = pits[i + 3];
+      const ty = pits[i + 1];
+      const sy = Math.round(ty + camY * SCALE);
+      if (sy + th <= 0 || sy >= PLAY_H) continue;
+      visId[cnt] = i;
+      visX[cnt] = tx0 - gWorldBase;
+      visY[cnt] = ty + WORLD_PAD_Y;
+      visW[cnt] = tw;
+      visH[cnt] = th;
+      visSrc[cnt] = SPRITE_FILES[pits[i + 4]];
+      cnt++;
+    }
+    commitWorldPool(this, KPIT, shPit, PIT_POOL_SIZE, cnt, true, false, pitStyles, false);
+
+    cnt = 0;
+    const portals = WL.portals;
+    for (let i = 0; i < portals.length && cnt < PORTAL_POOL_SIZE; i += 5) {
+      const tx0 = portals[i];
+      if (tx0 > winR + 4) break;
+      const tw = portals[i + 2];
+      const sx = tx0 - camX;
+      if (sx + tw <= 0 || sx >= 432) continue;
+      const th = portals[i + 3];
+      const ty = portals[i + 1];
+      const sy = Math.round(ty + camY * SCALE);
+      if (sy + th <= 0 || sy >= PLAY_H) continue;
+      visId[cnt] = i;
+      visX[cnt] = tx0 - gWorldBase;
+      visY[cnt] = ty + WORLD_PAD_Y;
+      visW[cnt] = tw;
+      visH[cnt] = th;
+      visSrc[cnt] = SPRITE_FILES[portals[i + 4]];
+      cnt++;
+    }
+    commitWorldPool(this, KPORTAL, shPortal, PORTAL_POOL_SIZE, cnt, true, false, portalStyles, false);
 
     // 5. Background deco panels (plain fills, world coords)
     cnt = 0;
@@ -1961,7 +2121,7 @@ export default {
       const dh = deco[i + 3];
       const dyTop = FLOOR_Y - (deco[i + 1] + dh) * SCALE;
       const sy = Math.round(dyTop + camY * SCALE);
-      if (sy + dh <= 0 || sy >= 514) continue;
+      if (sy + dh <= 0 || sy >= PLAY_H) continue;
       visId[cnt] = i;
       visX[cnt] = dx - gWorldBase;
       visY[cnt] = dyTop + WORLD_PAD_Y;
@@ -1969,7 +2129,7 @@ export default {
       visH[cnt] = dh;
       cnt++;
     }
-    commitWorldPool(this, KDECO, shDeco, DECO_POOL_SIZE, cnt, false, true, decoStyles);
+    commitWorldPool(this, KDECO, shDeco, DECO_POOL_SIZE, cnt, false, true, decoStyles, false);
 
     // 6. Secret coins (world coords, src flips at 4 Hz)
     cnt = 0;
@@ -2065,10 +2225,10 @@ export default {
       }
     }
 
-    // 10. Coalesce ALL top HUD updates into ONE 800ms tick
+    // 10. Coalesce ALL top HUD updates into ONE 400ms tick (never per frame)
     const ml = st.mode === 1 ? 'SHIP' : 'CUBE';
     if (this.modeLabel !== ml) this.modeLabel = ml;
-    if (nowTs - gHudPctTs >= 800) {
+    if (nowTs - gHudPctTs >= 400) {
       gHudPctTs = nowTs;
       const pctVal = getProgressPct(st);
       if (this.pct !== pctVal) {
