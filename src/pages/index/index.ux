@@ -47,7 +47,7 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.18</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.19</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -227,7 +227,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.18</text>
+      <text class="set-foot" static>Watch Dash v5.7.19</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -270,6 +270,10 @@
           <image class="tile" if="{{p1v}}" src="{{p1src}}" style="{{p1style}}"></image>
           <image class="tile" if="{{p2v}}" src="{{p2src}}" style="{{p2style}}"></image>
           <image class="tile" if="{{p3v}}" src="{{p3src}}" style="{{p3style}}"></image>
+          <image class="tile" if="{{p4v}}" src="{{p4src}}" style="{{p4style}}"></image>
+          <image class="tile" if="{{p5v}}" src="{{p5src}}" style="{{p5style}}"></image>
+          <image class="tile" if="{{p6v}}" src="{{p6src}}" style="{{p6style}}"></image>
+          <image class="tile" if="{{p7v}}" src="{{p7src}}" style="{{p7style}}"></image>
           <image class="tile" if="{{o0v}}" src="{{o0src}}" style="{{o0style}}"></image>
           <image class="tile" if="{{o1v}}" src="{{o1src}}" style="{{o1style}}"></image>
 
@@ -1365,9 +1369,15 @@ function mergeSolids(src) {
   return out;
 }
 
+function solidColorFor(cls) {
+  if (cls === 's1') return '#0c1f4a';
+  if (cls === 's2') return '#050814';
+  return '#0a0a1a';
+}
+
 const SOLID_POOL_SIZE = 13;
 const SPIKE_POOL_SIZE = 8;
-const PIT_POOL_SIZE = 4;
+const PIT_POOL_SIZE = 8;
 const PORTAL_POOL_SIZE = 2;
 const COIN_POOL_SIZE = 1;
 const PLAY_H = 320;
@@ -1452,13 +1462,15 @@ function StyleBoxPair() {
   this.b = { left: '0px', top: '0px', width: '2px', height: '2px' };
   this.useA = true;
 }
-StyleBoxPair.prototype.at = function (l, t, w, h) {
+StyleBoxPair.prototype.at = function (l, t, w, h, color) {
   const o = this.useA ? this.a : this.b;
   this.useA = !this.useA;
   o.left = px(l);
   o.top = px(t);
   o.width = px(w);
   o.height = px(h);
+  if (color) o.backgroundColor = color;
+
   return o;
 };
 // Per-slot style object pairs: no new style objects while the level scrolls.
@@ -1719,7 +1731,8 @@ function commitWorldPool(vm, keys, sh, poolSize, count, hasSrc, withSize, styles
     if (sh.x[k] !== x || sh.y[k] !== y || (withSize && (sh.w[k] !== w || sh.h[k] !== h))) {
       sh.x[k] = x; sh.y[k] = y;
       sh.w[k] = w; sh.h[k] = h;
-      vm[keys.style[k]] = withSize ? styles[k].at(x, y, w, h) : styles[k].at(x, y);
+      const _col = hasCls ? solidColorFor(visCls[j]) : null;
+      vm[keys.style[k]] = withSize ? styles[k].at(x, y, w, h, _col) : styles[k].at(x, y, null, null, _col);
     } else if (!withSize) {
       sh.w[k] = w; sh.h[k] = h;
     }
@@ -1733,7 +1746,7 @@ function rebaseWorld(vm, newBase) {
   for (let k = 0; k < SOLID_POOL_SIZE; k++) {
     if (shSolid.v[k] && shSolid.x[k] > -90000) {
       shSolid.x[k] -= delta;
-      vm[KSOLID.style[k]] = solidStyles[k].at(shSolid.x[k], shSolid.y[k], shSolid.w[k], shSolid.h[k]);
+      vm[KSOLID.style[k]] = solidStyles[k].at(shSolid.x[k], shSolid.y[k], shSolid.w[k], shSolid.h[k], solidColorFor(shSolid.cls[k] || 's0'));
     }
   }
   for (let k = 0; k < SPIKE_POOL_SIZE; k++) {
