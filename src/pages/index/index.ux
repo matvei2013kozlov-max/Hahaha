@@ -47,11 +47,11 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.5</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.6</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
-    <div if="{{screen === 'levels'}}" class="full levels-screen" style="background-color: {{levelBg}};">
+    <div if="{{screen === 'levels'}}" class="full levels-screen" style="background-color: {{levelBg}};" ontouchstart="touchStart" ontouchend="touchEnd" ontouchcancel="touchEnd">
       <div class="grid-h" style="top: 128px; background-color: #5a8cff;"></div>
       <div class="grid-h" style="top: 256px; background-color: #5a8cff;"></div>
       <div class="grid-h" style="top: 384px; background-color: #5a8cff;"></div>
@@ -227,13 +227,15 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.5</text>
+      <text class="set-foot" static>Watch Dash v5.7.6</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
     <stack if="{{screen === 'game'}}" class="full">
       <!-- Static GD Zone Sky -->
       <div class="sky" style="background-color: {{bgColor}};"></div>
+      <!-- Static top letterbox (reduces redrawn world height) -->
+      <div class="letterbox"></div>
 
       <!-- ISOLATED ZERO-TEXT PLAYFIELD LAYER (overdraw cut: no background grid, no deco) -->
       <stack class="play-layer">
@@ -747,14 +749,14 @@
 
 .arrow-left, .arrow-right {
   position: absolute;
-  top: 230px;
-  width: 44px;
-  height: 44px;
+  top: 210px;
+  width: 72px;
+  height: 80px;
   background-color: #0b3aa8;
   border-width: 2px;
   border-style: solid;
   border-color: #ffffff;
-  border-radius: 22px;
+  border-radius: 24px;
   align-items: center;
   justify-content: center;
 }
@@ -763,7 +765,7 @@
 .arrow-right { right: 8px; }
 
 .arrow-txt {
-  font-size: 28px;
+  font-size: 40px;
   font-weight: bold;
   color: #ffffff;
   text-align: center;
@@ -1010,6 +1012,15 @@
   height: 514px;
 }
 
+.letterbox {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 432px;
+  height: 80px;
+  background-color: #050814;
+}
+
 .grid-h {
   position: absolute;
   left: 0px;
@@ -1150,7 +1161,7 @@
 .ground-info {
   position: absolute;
   left: 66px;
-  top: 436px;
+  top: 356px;
   width: 300px;
   height: 40px;
   align-items: center;
@@ -1162,7 +1173,7 @@
 .cp-bar {
   position: absolute;
   left: 56px;
-  top: 424px;
+  top: 344px;
   width: 320px;
   height: 54px;
   flex-direction: row;
@@ -1354,7 +1365,7 @@ const MIN_YIELD_MS = 6;
 // One container carries the whole world (tiles, deco, coins, gate). After this
 // scroll distance its children are re-based (rare writes, no 16-bit overflow).
 const WORLD_REBASE = 2048;
-const WORLD_PAD_Y = 160;
+const WORLD_PAD_Y = 80;
 
 // Pre-built "Npx" strings: per-frame code never builds a string.
 const PX_MIN = -2200;
@@ -1524,6 +1535,7 @@ function buildFlatPrivate() {
     resetConfirm: false,
     selLevel: 0,
     levelBg: '#1264ff',
+    touchStartX: 0,
 
     menuCubeX: 56,
     menuCubeY: 35,
@@ -1868,7 +1880,9 @@ export default {
     safeGC();
     this.startMenuAnim();
   },
-  goLevels() { this.stopAllTimers(); this.resetConfirm = false; this.applySaveToUi(); this.selLevel = 0; this.levelBg = '#1264ff'; this.screen = 'levels'; },
+  goLevels() { this.stopAllTimers(); this.resetConfirm = false; this.applySaveToUi(); this.selLevel = 0; this.levelBg = '#1264ff'; this.touchStartX = 0; this.screen = 'levels'; },
+  touchStart(e) { if (e && e.changedTouches && e.changedTouches.length) this.touchStartX = e.changedTouches[0].clientX; else if (e && e.touches && e.touches.length) this.touchStartX = e.touches[0].clientX; },
+  touchEnd(e) { let x = 0; if (e && e.changedTouches && e.changedTouches.length) x = e.changedTouches[0].clientX; else if (e && e.touches && e.touches.length) x = e.touches[0].clientX; if (this.touchStartX - x > 50) this.nextLevel(); else if (x - this.touchStartX > 50) this.prevLevel(); },
   nextLevel() { this.selLevel = (this.selLevel + 1) % 2; this.levelBg = this.selLevel === 0 ? '#1264ff' : '#4a148c'; },
   prevLevel() { this.selLevel = (this.selLevel - 1 + 2) % 2; this.levelBg = this.selLevel === 0 ? '#1264ff' : '#4a148c'; },
   startSelectedNormal() { this.launchLevel(this.selLevel, false); },
@@ -2133,7 +2147,7 @@ export default {
       rebaseWorld(this, nb < 0 ? 0 : nb);
     }
     const wLeft = -(camX - gWorldBase);
-    const wTop = Math.round(camY * SCALE) - WORLD_PAD_Y;
+    const wTop = Math.round(camY * SCALE) - WORLD_PAD_Y - 80;
     if (wLeft !== gWorldLeft || wTop !== gWorldTop) {
       gWorldLeft = wLeft;
       gWorldTop = wTop;
@@ -2141,7 +2155,7 @@ export default {
     }
 
     // 3. Ground moves ONLY when camY > 0 (90% of level = 0 pixels invalidated!)
-    const groundY = Math.min(514, Math.round(FLOOR_Y + camY * SCALE));
+    const groundY = Math.min(514, Math.round(FLOOR_Y + camY * SCALE - 80));
     if (groundY !== shGroundY) {
       shGroundY = groundY;
       this.groundY = groundY;
@@ -2161,7 +2175,7 @@ export default {
       const th = solids[i + 3];
       const ty = solids[i + 1];
       const sy = Math.round(ty + camY * SCALE);
-      if (sy + th <= 0 || sy >= PLAY_H) continue;
+      if (sy + th <= 80 || sy >= PLAY_H + 80) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - gWorldBase;
       visY[cnt] = ty + WORLD_PAD_Y;
@@ -2183,7 +2197,7 @@ export default {
       const th = spikes[i + 3];
       const ty = spikes[i + 1];
       const sy = Math.round(ty + camY * SCALE);
-      if (sy + th <= 0 || sy >= PLAY_H) continue;
+      if (sy + th <= 80 || sy >= PLAY_H + 80) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - gWorldBase;
       visY[cnt] = ty + WORLD_PAD_Y;
@@ -2205,7 +2219,7 @@ export default {
       const th = pits[i + 3];
       const ty = pits[i + 1];
       const sy = Math.round(ty + camY * SCALE);
-      if (sy + th <= 0 || sy >= PLAY_H) continue;
+      if (sy + th <= 80 || sy >= PLAY_H + 80) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - gWorldBase;
       visY[cnt] = ty + WORLD_PAD_Y;
@@ -2227,7 +2241,7 @@ export default {
       const th = portals[i + 3];
       const ty = portals[i + 1];
       const sy = Math.round(ty + camY * SCALE);
-      if (sy + th <= 0 || sy >= PLAY_H) continue;
+      if (sy + th <= 80 || sy >= PLAY_H + 80) continue;
       visId[cnt] = i;
       visX[cnt] = tx0 - gWorldBase;
       visY[cnt] = ty + WORLD_PAD_Y;
