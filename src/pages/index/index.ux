@@ -47,7 +47,7 @@
       </div>
 
 
-      <text class="menu-foot" static>Stereo Madness • v5.7.17</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.18</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -227,7 +227,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.7.17</text>
+      <text class="set-foot" static>Watch Dash v5.7.18</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -243,41 +243,41 @@
              Only its 2-value style object changes per frame (1 moved element, not 8-11). -->
         <stack class="world" style="{{worldStyle}}">
           <!-- Solid blocks: opaque plain divs, flat fill only (no PNG, no border, no alpha) -->
-          <div class="solid {{s0cls}}" show="{{s0v}}" style="{{s0style}}"></div>
-          <div class="solid {{s1cls}}" show="{{s1v}}" style="{{s1style}}"></div>
-          <div class="solid {{s2cls}}" show="{{s2v}}" style="{{s2style}}"></div>
-          <div class="solid {{s3cls}}" show="{{s3v}}" style="{{s3style}}"></div>
-          <div class="solid {{s4cls}}" show="{{s4v}}" style="{{s4style}}"></div>
-          <div class="solid {{s5cls}}" show="{{s5v}}" style="{{s5style}}"></div>
-          <div class="solid {{s6cls}}" show="{{s6v}}" style="{{s6style}}"></div>
-          <div class="solid {{s7cls}}" show="{{s7v}}" style="{{s7style}}"></div>
-          <div class="solid {{s8cls}}" show="{{s8v}}" style="{{s8style}}"></div>
-          <div class="solid {{s9cls}}" show="{{s9v}}" style="{{s9style}}"></div>
-          <div class="solid {{s10cls}}" show="{{s10v}}" style="{{s10style}}"></div>
-          <div class="solid {{s11cls}}" show="{{s11v}}" style="{{s11style}}"></div>
-          <div class="solid {{s12cls}}" show="{{s12v}}" style="{{s12style}}"></div>
+          <div class="solid {{s0cls}}" if="{{s0v}}" style="{{s0style}}"></div>
+          <div class="solid {{s1cls}}" if="{{s1v}}" style="{{s1style}}"></div>
+          <div class="solid {{s2cls}}" if="{{s2v}}" style="{{s2style}}"></div>
+          <div class="solid {{s3cls}}" if="{{s3v}}" style="{{s3style}}"></div>
+          <div class="solid {{s4cls}}" if="{{s4v}}" style="{{s4style}}"></div>
+          <div class="solid {{s5cls}}" if="{{s5v}}" style="{{s5style}}"></div>
+          <div class="solid {{s6cls}}" if="{{s6v}}" style="{{s6style}}"></div>
+          <div class="solid {{s7cls}}" if="{{s7v}}" style="{{s7style}}"></div>
+          <div class="solid {{s8cls}}" if="{{s8v}}" style="{{s8style}}"></div>
+          <div class="solid {{s9cls}}" if="{{s9v}}" style="{{s9style}}"></div>
+          <div class="solid {{s10cls}}" if="{{s10v}}" style="{{s10style}}"></div>
+          <div class="solid {{s11cls}}" if="{{s11v}}" style="{{s11style}}"></div>
+          <div class="solid {{s12cls}}" if="{{s12v}}" style="{{s12style}}"></div>
 
           <!-- 1:1 spike / pit / portal sprites (deduplicated, pooled, culled) -->
-          <image class="tile" show="{{k0v}}" src="{{k0src}}" style="{{k0style}}"></image>
-          <image class="tile" show="{{k1v}}" src="{{k1src}}" style="{{k1style}}"></image>
-          <image class="tile" show="{{k2v}}" src="{{k2src}}" style="{{k2style}}"></image>
-          <image class="tile" show="{{k3v}}" src="{{k3src}}" style="{{k3style}}"></image>
-          <image class="tile" show="{{k4v}}" src="{{k4src}}" style="{{k4style}}"></image>
-          <image class="tile" show="{{k5v}}" src="{{k5src}}" style="{{k5style}}"></image>
-          <image class="tile" show="{{k6v}}" src="{{k6src}}" style="{{k6style}}"></image>
-          <image class="tile" show="{{k7v}}" src="{{k7src}}" style="{{k7style}}"></image>
-          <image class="tile" show="{{p0v}}" src="{{p0src}}" style="{{p0style}}"></image>
-          <image class="tile" show="{{p1v}}" src="{{p1src}}" style="{{p1style}}"></image>
-          <image class="tile" show="{{p2v}}" src="{{p2src}}" style="{{p2style}}"></image>
-          <image class="tile" show="{{p3v}}" src="{{p3src}}" style="{{p3style}}"></image>
-          <image class="tile" show="{{o0v}}" src="{{o0src}}" style="{{o0style}}"></image>
-          <image class="tile" show="{{o1v}}" src="{{o1src}}" style="{{o1style}}"></image>
+          <image class="tile" if="{{k0v}}" src="{{k0src}}" style="{{k0style}}"></image>
+          <image class="tile" if="{{k1v}}" src="{{k1src}}" style="{{k1style}}"></image>
+          <image class="tile" if="{{k2v}}" src="{{k2src}}" style="{{k2style}}"></image>
+          <image class="tile" if="{{k3v}}" src="{{k3src}}" style="{{k3style}}"></image>
+          <image class="tile" if="{{k4v}}" src="{{k4src}}" style="{{k4style}}"></image>
+          <image class="tile" if="{{k5v}}" src="{{k5src}}" style="{{k5style}}"></image>
+          <image class="tile" if="{{k6v}}" src="{{k6src}}" style="{{k6style}}"></image>
+          <image class="tile" if="{{k7v}}" src="{{k7src}}" style="{{k7style}}"></image>
+          <image class="tile" if="{{p0v}}" src="{{p0src}}" style="{{p0style}}"></image>
+          <image class="tile" if="{{p1v}}" src="{{p1src}}" style="{{p1style}}"></image>
+          <image class="tile" if="{{p2v}}" src="{{p2src}}" style="{{p2style}}"></image>
+          <image class="tile" if="{{p3v}}" src="{{p3src}}" style="{{p3style}}"></image>
+          <image class="tile" if="{{o0v}}" src="{{o0src}}" style="{{o0style}}"></image>
+          <image class="tile" if="{{o1v}}" src="{{o1src}}" style="{{o1style}}"></image>
 
           <!-- 1:1 Native RGBA Secret Coin -->
-          <image class="tile" show="{{c0v}}" src="{{c0src}}" style="{{c0style}}"></image>
+          <image class="tile" if="{{c0v}}" src="{{c0src}}" style="{{c0style}}"></image>
 
           <!-- Checkpoint Marker -->
-          <div class="cp-mark" show="{{cpv}}" style="{{cpStyle}}"></div>
+          <div class="cp-mark" if="{{cpv}}" style="{{cpStyle}}"></div>
 
           <!-- Finish Gate -->
           <div class="finish-gate" show="{{finv}}" style="{{finStyle}}"></div>
@@ -1038,8 +1038,6 @@
 /* Opaque solid block (div): cheap GD look, fill + thin top edge only */
 .solid {
   position: absolute;
-  border-top-width: 2px;
-  border-top-style: solid;
 }
 .s0 { background-color: #0a0a1a; border-top-color: #ffffff; }
 .s1 { background-color: #0c1f4a; border-top-color: #9ef4ff; }
@@ -1349,12 +1347,30 @@ const SKIN_IDS = ['classic', 'neon', 'fire', 'ice', 'void'];
 const SKIN_NAMES = ['Classic', 'Gold', 'Demon', 'Frost', 'Void'];
 const CELL = 30;
 
+function mergeSolids(src) {
+  const out = [];
+  let i = 0;
+  const n = src.length;
+  while (i < n) {
+    let x = src[i], y = src[i+1], w = src[i+2], h = src[i+3], k = src[i+4];
+    let j = i + 5;
+    while (j < n && src[j+1] === y && src[j+3] === h && src[j+4] === k && src[j] <= x + w + 1) {
+      const nx = src[j] + src[j+2];
+      if (nx > x + w) w = nx - x;
+      j += 5;
+    }
+    out.push(x, y, w, h, k);
+    i = j;
+  }
+  return out;
+}
+
 const SOLID_POOL_SIZE = 13;
 const SPIKE_POOL_SIZE = 8;
 const PIT_POOL_SIZE = 4;
 const PORTAL_POOL_SIZE = 2;
 const COIN_POOL_SIZE = 1;
-const PLAY_H = 398;
+const PLAY_H = 320;
 const MIN_YIELD_MS = 6;
 // One container carries the whole world (tiles, deco, coins, gate). After this
 // scroll distance its children are re-based (rare writes, no 16-bit overflow).
@@ -1932,7 +1948,8 @@ export default {
   launchLevel(levelIdx, isPractice) {
     this.stopAllTimers();
     gState = createState(levelIdx);
-    gWL = (LEVEL_WORLD.levels[levelIdx] || LEVEL_WORLD.levels[0]);
+    const _wl = (LEVEL_WORLD.levels[levelIdx] || LEVEL_WORLD.levels[0]);
+    gWL = Object.assign({}, _wl, { solids: mergeSolids(_wl.solids) });
     gState.practice = !!isPractice;
     gState.autoCp = gSave.autoCp;
     resetRun(gState, false);
@@ -2184,7 +2201,7 @@ export default {
       if (tx0 >= winR) break;
       const tw = solids[i + 2];
       const sx = tx0 - camX;
-      if (sx + tw <= 0 || sx >= 432) continue;
+      if (sx + tw <= 24 || sx >= 408) continue;
       const th = solids[i + 3];
       const ty = solids[i + 1];
       const sy = ty + camYs;
@@ -2207,7 +2224,7 @@ export default {
       if (tx0 >= winR) break;
       const tw = spikes[i + 2];
       const sx = tx0 - camX;
-      if (sx + tw <= 0 || sx >= 432) continue;
+      if (sx + tw <= 24 || sx >= 408) continue;
       const th = spikes[i + 3];
       const ty = spikes[i + 1];
       const sy = ty + camYs;
@@ -2230,7 +2247,7 @@ export default {
       if (tx0 >= winR) break;
       const tw = pits[i + 2];
       const sx = tx0 - camX;
-      if (sx + tw <= 0 || sx >= 432) continue;
+      if (sx + tw <= 24 || sx >= 408) continue;
       const th = pits[i + 3];
       const ty = pits[i + 1];
       const sy = ty + camYs;
@@ -2253,7 +2270,7 @@ export default {
       if (tx0 >= winR) break;
       const tw = portals[i + 2];
       const sx = tx0 - camX;
-      if (sx + tw <= 0 || sx >= 432) continue;
+      if (sx + tw <= 24 || sx >= 408) continue;
       const th = portals[i + 3];
       const ty = portals[i + 1];
       const sy = ty + camYs;
@@ -2279,7 +2296,7 @@ export default {
       if (cx + 18 > winR) break;
       if (st.runCoins[coins[i + 2]]) continue;
       const sx = (cx - camX) * SCALE - 14;
-      if (sx + 28 <= 0 || sx >= 432) continue;
+      if (sx + 28 <= 24 || sx >= 408) continue;
       visId[cnt] = i;
       visX[cnt] = cx * SCALE - 14 - gWorldBase;
       visY[cnt] = FLOOR_Y - coins[i + 1] * SCALE - 14 + WORLD_PAD_Y;
