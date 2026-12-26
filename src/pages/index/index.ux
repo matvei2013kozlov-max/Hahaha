@@ -31,7 +31,7 @@
       </div>
 
       <!-- Iconic GD green-to-gold 3D logo (1:1 native 360x88 PNG8) -->
-      <image class="logo-img" src="/common/img/logo.png"></image>
+      <image class="logo-img" static src="/common/img/logo.png"></image>
 
       <!-- Authentic GD horizontal 3-button arcade cluster: Icon Kit | PLAY | Settings -->
       <div class="gd-btn-side gd-btn-gold" style="left: 44px; top: 194px;" onclick="goIcons">
@@ -41,20 +41,20 @@
 
       <div class="gd-btn-play" style="left: 152px; top: 174px;" onclick="goLevels">
         <div class="gd-gloss-lg"></div>
-        <image class="gd-ic-play" src="/common/img/ui_play_lg.png"></image>
+        <image class="gd-ic-play" static src="/common/img/ui_play_lg.png"></image>
       </div>
 
       <div class="gd-btn-side gd-btn-cyan" style="left: 300px; top: 194px;" onclick="goSettings">
         <div class="gd-gloss-sm" style="background-color: #5ee0ff;"></div>
-        <image class="gd-ic-gear" src="/common/img/ui_gear_lg.png"></image>
+        <image class="gd-ic-gear" static src="/common/img/ui_gear_lg.png"></image>
       </div>
 
       <!-- Clean micro labels clear of jumping cube runway -->
-      <text class="gd-lbl" style="left: 38px; top: 290px; width: 100px;">ICONS</text>
-      <text class="gd-lbl-play" style="left: 152px; top: 308px; width: 128px;">PLAY</text>
-      <text class="gd-lbl" style="left: 294px; top: 290px; width: 100px;">SETTINGS</text>
+      <text class="gd-lbl" static style="left: 38px; top: 290px; width: 100px;">ICONS</text>
+      <text class="gd-lbl-play" static style="left: 152px; top: 308px; width: 128px;">PLAY</text>
+      <text class="gd-lbl" static style="left: 294px; top: 290px; width: 100px;">SETTINGS</text>
 
-      <text class="menu-foot">Stereo Madness • v5.3.0</text>
+      <text class="menu-foot" static>Stereo Madness • v5.4.0</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -68,18 +68,18 @@
 
       <div class="top-bar">
         <div class="btn-back" onclick="goMenu">
-          <image class="ic-back" src="/common/img/ui_back.png"></image>
+          <image class="ic-back" static src="/common/img/ui_back.png"></image>
         </div>
-        <text class="bar-title">LEVELS</text>
+        <text class="bar-title" static>LEVELS</text>
         <div class="bar-spacer"></div>
       </div>
 
       <div class="lvl-card card-main">
         <div class="lvl-head">
-          <image class="lvl-face" src="/common/img/diff_easy.png"></image>
+          <image class="lvl-face" static src="/common/img/diff_easy.png"></image>
           <div class="lvl-title-col">
-            <text class="lvl-name">{{lvl0Name}}</text>
-            <text class="lvl-diff">EASY 1★  •  RobTop</text>
+            <text class="lvl-name" static>{{lvl0Name}}</text>
+            <text class="lvl-diff" static>EASY 1★  •  RobTop</text>
           </div>
           <div class="coin-row">
             <image class="coin-slot" src="{{lvl0Coin0}}"></image>
@@ -89,7 +89,7 @@
         </div>
 
         <div class="prog-row">
-          <text class="prog-lbl">NORMAL</text>
+          <text class="prog-lbl" static>NORMAL</text>
           <div class="prog-track">
             <div class="prog-fill-n" style="width: {{lvl0NormW}}px;"></div>
           </div>
@@ -97,7 +97,7 @@
         </div>
 
         <div class="prog-row">
-          <text class="prog-lbl">PRACTICE</text>
+          <text class="prog-lbl" static>PRACTICE</text>
           <div class="prog-track">
             <div class="prog-fill-p" style="width: {{lvl0PracW}}px;"></div>
           </div>
@@ -106,20 +106,20 @@
 
         <div class="lvl-btns">
           <div class="btn-go-n" onclick="startStereoNormal">
-            <text class="btn-go-txt">NORMAL</text>
+            <text class="btn-go-txt" static>NORMAL</text>
           </div>
           <div class="btn-go-p" onclick="startStereoPractice">
-            <text class="btn-go-txt">PRACTICE</text>
+            <text class="btn-go-txt" static>PRACTICE</text>
           </div>
         </div>
       </div>
 
       <div class="lvl-card card-test">
         <div class="lvl-head">
-          <image class="lvl-face" src="/common/img/diff_normal.png"></image>
+          <image class="lvl-face" static src="/common/img/diff_normal.png"></image>
           <div class="lvl-title-col">
-            <text class="lvl-name-sm">Spike Practice</text>
-            <text class="lvl-diff-sm">NORMAL  •  Physics &amp; FPS</text>
+            <text class="lvl-name-sm" static>Spike Practice</text>
+            <text class="lvl-diff-sm" static>NORMAL  •  Physics &amp; FPS</text>
           </div>
           <div class="coin-row">
             <image class="coin-slot" src="{{lvl1Coin0}}"></image>
@@ -129,7 +129,7 @@
         </div>
 
         <div class="prog-row">
-          <text class="prog-lbl">NORMAL</text>
+          <text class="prog-lbl" static>NORMAL</text>
           <div class="prog-track">
             <div class="prog-fill-n" style="width: {{lvl1NormW}}px;"></div>
           </div>
@@ -137,7 +137,7 @@
         </div>
 
         <div class="prog-row">
-          <text class="prog-lbl">PRACTICE</text>
+          <text class="prog-lbl" static>PRACTICE</text>
           <div class="prog-track">
             <div class="prog-fill-p" style="width: {{lvl1PracW}}px;"></div>
           </div>
@@ -146,10 +146,10 @@
 
         <div class="lvl-btns">
           <div class="btn-go-n" onclick="startTestNormal">
-            <text class="btn-go-txt">PLAY TEST</text>
+            <text class="btn-go-txt" static>PLAY TEST</text>
           </div>
           <div class="btn-go-p" onclick="startTestPractice">
-            <text class="btn-go-txt">PRACTICE</text>
+            <text class="btn-go-txt" static>PRACTICE</text>
           </div>
         </div>
       </div>
@@ -166,9 +166,9 @@
 
       <div class="top-bar">
         <div class="btn-back" onclick="goMenu">
-          <image class="ic-back" src="/common/img/ui_back.png"></image>
+          <image class="ic-back" static src="/common/img/ui_back.png"></image>
         </div>
-        <text class="bar-title">ICON KIT</text>
+        <text class="bar-title" static>ICON KIT</text>
         <div class="bar-spacer"></div>
       </div>
 
@@ -179,29 +179,29 @@
 
       <div class="skin-grid">
         <div class="skin-tile" style="background-color: #27c93f; border-color: {{skinIdx === 0 ? '#ffe028' : '#0b1018'}};" onclick="pickSkin0">
-          <image class="skin-img" src="/common/img/skin_preview_classic.png"></image>
-          <text class="skin-lbl">Classic</text>
+          <image class="skin-img" static src="/common/img/skin_preview_classic.png"></image>
+          <text class="skin-lbl" static>Classic</text>
         </div>
         <div class="skin-tile" style="background-color: #ffc21e; border-color: {{skinIdx === 1 ? '#ffffff' : '#0b1018'}};" onclick="pickSkin1">
-          <image class="skin-img" src="/common/img/skin_preview_neon.png"></image>
-          <text class="skin-lbl">Gold</text>
+          <image class="skin-img" static src="/common/img/skin_preview_neon.png"></image>
+          <text class="skin-lbl" static>Gold</text>
         </div>
         <div class="skin-tile" style="background-color: #ff3b30; border-color: {{skinIdx === 2 ? '#ffe028' : '#0b1018'}};" onclick="pickSkin2">
-          <image class="skin-img" src="/common/img/skin_preview_fire.png"></image>
-          <text class="skin-lbl">Demon</text>
+          <image class="skin-img" static src="/common/img/skin_preview_fire.png"></image>
+          <text class="skin-lbl" static>Demon</text>
         </div>
         <div class="skin-tile" style="background-color: #29c7ff; border-color: {{skinIdx === 3 ? '#ffe028' : '#0b1018'}};" onclick="pickSkin3">
-          <image class="skin-img" src="/common/img/skin_preview_ice.png"></image>
-          <text class="skin-lbl">Frost</text>
+          <image class="skin-img" static src="/common/img/skin_preview_ice.png"></image>
+          <text class="skin-lbl" static>Frost</text>
         </div>
         <div class="skin-tile" style="background-color: #a94bff; border-color: {{skinIdx === 4 ? '#ffe028' : '#0b1018'}};" onclick="pickSkin4">
-          <image class="skin-img" src="/common/img/skin_preview_void.png"></image>
-          <text class="skin-lbl">Void</text>
+          <image class="skin-img" static src="/common/img/skin_preview_void.png"></image>
+          <text class="skin-lbl" static>Void</text>
         </div>
       </div>
 
       <div class="btn-done" onclick="goMenu">
-        <text class="btn-go-txt">DONE</text>
+        <text class="btn-go-txt" static>DONE</text>
       </div>
     </div>
 
@@ -216,39 +216,39 @@
 
       <div class="top-bar">
         <div class="btn-back" onclick="goMenu">
-          <image class="ic-back" src="/common/img/ui_back.png"></image>
+          <image class="ic-back" static src="/common/img/ui_back.png"></image>
         </div>
-        <text class="bar-title">SETTINGS</text>
+        <text class="bar-title" static>SETTINGS</text>
         <div class="bar-spacer"></div>
       </div>
 
-      <image class="set-gear" src="/common/img/ui_gear_lg.png"></image>
+      <image class="set-gear" static src="/common/img/ui_gear_lg.png"></image>
       <text class="fps-big">FPS: {{fps}}</text>
       <div class="fps-row">
         <div class="fps-btn" style="background-color: {{fps === 5 ? '#38d820' : '#0f2f8a'}};" onclick="setFps5">
-          <text class="fps-txt">5</text>
+          <text class="fps-txt" static>5</text>
         </div>
         <div class="fps-btn" style="background-color: {{fps === 10 ? '#38d820' : '#0f2f8a'}};" onclick="setFps10">
-          <text class="fps-txt">10</text>
+          <text class="fps-txt" static>10</text>
         </div>
         <div class="fps-btn" style="background-color: {{fps === 15 ? '#38d820' : '#0f2f8a'}};" onclick="setFps15">
-          <text class="fps-txt">15</text>
+          <text class="fps-txt" static>15</text>
         </div>
         <div class="fps-btn" style="background-color: {{fps === 20 ? '#38d820' : '#0f2f8a'}};" onclick="setFps20">
-          <text class="fps-txt">20</text>
+          <text class="fps-txt" static>20</text>
         </div>
         <div class="fps-btn" style="background-color: {{fps === 25 ? '#38d820' : '#0f2f8a'}};" onclick="setFps25">
-          <text class="fps-txt">25</text>
+          <text class="fps-txt" static>25</text>
         </div>
         <div class="fps-btn" style="background-color: {{fps === 30 ? '#38d820' : '#0f2f8a'}};" onclick="setFps30">
-          <text class="fps-txt">30</text>
+          <text class="fps-txt" static>30</text>
         </div>
       </div>
 
       <div class="set-row" onclick="toggleAutoCp">
         <div class="set-row-l">
-          <text class="set-title-sm">AUTO CHECKPOINT</text>
-          <text class="set-sub">Auto-save in Practice Mode</text>
+          <text class="set-title-sm" static>AUTO CHECKPOINT</text>
+          <text class="set-sub" static>Auto-save in Practice Mode</text>
         </div>
         <div class="pill" style="background-color: {{autoCp ? '#38d820' : '#3a4668'}};">
           <text class="pill-txt">{{autoCp ? 'ON' : 'OFF'}}</text>
@@ -257,8 +257,8 @@
 
       <div class="set-row" onclick="toggleShowFps">
         <div class="set-row-l">
-          <text class="set-title-sm">SHOW LIVE FPS</text>
-          <text class="set-sub">Yellow FPS counter in top HUD</text>
+          <text class="set-title-sm" static>SHOW LIVE FPS</text>
+          <text class="set-sub" static>Yellow FPS counter in top HUD</text>
         </div>
         <div class="pill" style="background-color: {{showFps ? '#38d820' : '#3a4668'}};">
           <text class="pill-txt">{{showFps ? 'ON' : 'OFF'}}</text>
@@ -269,7 +269,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot">Watch Dash v5.3.0</text>
+      <text class="set-foot" static>Watch Dash v5.4.0</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -302,7 +302,7 @@
           <div class="deco" show="{{d10v}}" style="{{d10style}}"></div>
           <div class="deco" show="{{d11v}}" style="{{d11style}}"></div>
 
-          <!-- Half-resolution transparent tiles shown at 2x: tight, deduplicated, reused per zone -->
+          <!-- Native 1:1 transparent tiles (no zoom): tight, deduplicated, reused per zone -->
           <image class="tile" show="{{t0v}}" src="{{t0src}}" style="{{t0style}}"></image>
           <image class="tile" show="{{t1v}}" src="{{t1src}}" style="{{t1style}}"></image>
           <image class="tile" show="{{t2v}}" src="{{t2src}}" style="{{t2style}}"></image>
@@ -378,31 +378,31 @@
           <text class="hud-fps-txt">{{hudTag}}</text>
         </div>
         <div class="btn-pause" onclick="onPause">
-          <image class="ic-pause" src="/common/img/ui_pause.png"></image>
+          <image class="ic-pause" static src="/common/img/ui_pause.png"></image>
         </div>
       </div>
 
       <!-- Pause Overlay -->
       <div if="{{paused}}" class="overlay-card">
-        <text class="ov-title">PAUSED</text>
+        <text class="ov-title" static>PAUSED</text>
         <text class="ov-sub">{{levelName}} • {{pct}}%</text>
         <div class="ov-btn ov-green" onclick="onResume">
-          <text class="ov-btn-txt">RESUME</text>
+          <text class="ov-btn-txt" static>RESUME</text>
         </div>
         <div class="ov-btn ov-blue" onclick="onRestart">
-          <text class="ov-btn-txt">RESTART</text>
+          <text class="ov-btn-txt" static>RESTART</text>
         </div>
         <div class="ov-btn ov-cyan" onclick="onTogglePractice">
           <text class="ov-btn-txt">{{practice ? 'EXIT PRACTICE' : 'PRACTICE MODE'}}</text>
         </div>
         <div class="ov-btn ov-dark" onclick="onExitGame">
-          <text class="ov-btn-txt">EXIT TO LEVELS</text>
+          <text class="ov-btn-txt" static>EXIT TO LEVELS</text>
         </div>
       </div>
 
       <!-- Victory Overlay -->
       <div if="{{won}}" class="overlay-card ov-win">
-        <text class="ov-win-title">LEVEL COMPLETE!</text>
+        <text class="ov-win-title" static>LEVEL COMPLETE!</text>
         <text class="ov-sub">{{levelName}} • {{practice ? 'PRACTICE' : 'NORMAL'}}</text>
         <div class="win-coins">
           <image class="win-coin-img" src="{{winCoin0}}"></image>
@@ -412,22 +412,22 @@
         <div class="win-stats">
           <div class="stat-box">
             <text class="stat-num">{{attempts}}</text>
-            <text class="stat-lbl">ATTEMPTS</text>
+            <text class="stat-lbl" static>ATTEMPTS</text>
           </div>
           <div class="stat-box">
             <text class="stat-num">{{jumps}}</text>
-            <text class="stat-lbl">JUMPS</text>
+            <text class="stat-lbl" static>JUMPS</text>
           </div>
           <div class="stat-box">
             <text class="stat-num">{{winCoinCount}}/3</text>
-            <text class="stat-lbl">COINS</text>
+            <text class="stat-lbl" static>COINS</text>
           </div>
         </div>
         <div class="ov-btn ov-green" onclick="onRestart">
-          <text class="ov-btn-txt">PLAY AGAIN</text>
+          <text class="ov-btn-txt" static>PLAY AGAIN</text>
         </div>
         <div class="ov-btn ov-dark" onclick="onExitGame">
-          <text class="ov-btn-txt">LEVELS</text>
+          <text class="ov-btn-txt" static>LEVELS</text>
         </div>
       </div>
     </stack>
@@ -1280,6 +1280,9 @@ const CUBE_PATHS = [0, 1, 2, 3, 4].map((si) =>
 );
 const SHIP_PATHS = [0, 1, 2, 3, 4].map((f) => "/common/img/ship_" + f + ".png");
 const COIN_PATHS = ["/common/img/coin_0.png", "/common/img/coin_1.png"];
+// 1x1 transparent PNG: swapped into a hidden pooled image so its decoded tile PNG
+// can be released instead of staying in the decoded-image cache.
+const BLANK_PNG = '/common/img/blank.png';
 const TILE_FILES = LEVEL_TILES.files.map((f) => "/common/img/" + f);
 const FPS_LABELS = [];
 for (let i = 0; i <= 60; i++) FPS_LABELS.push(i + " FPS");
@@ -1301,6 +1304,29 @@ StylePair.prototype.at = function (l, t) {
 };
 const worldStyles = new StylePair();
 const playerStyles = new StylePair();
+
+// left/top/width/height style object pair (deco divs): reused, zero alloc per move
+function StyleBoxPair() {
+  this.a = { left: '0px', top: '0px', width: '2px', height: '2px' };
+  this.b = { left: '0px', top: '0px', width: '2px', height: '2px' };
+  this.useA = true;
+}
+StyleBoxPair.prototype.at = function (l, t, w, h) {
+  const o = this.useA ? this.a : this.b;
+  this.useA = !this.useA;
+  o.left = px(l);
+  o.top = px(t);
+  o.width = px(w);
+  o.height = px(h);
+  return o;
+};
+// Per-slot style object pairs: no new style objects while the level scrolls.
+const tileStyles = [];
+for (let i = 0; i < TILE_POOL_SIZE; i++) tileStyles.push(new StylePair());
+const coinStyles = [];
+for (let i = 0; i < COIN_POOL_SIZE; i++) coinStyles.push(new StylePair());
+const decoStyles = [];
+for (let i = 0; i < DECO_POOL_SIZE; i++) decoStyles.push(new StyleBoxPair());
 
 let gState = null;
 let gTimer = null;
@@ -1367,6 +1393,7 @@ let shFinV = false, shFinX = -99999;
 let shBrV = false, shBrX = -99999, shBrY = 0, shBrS = 0, shBrCol = '#ffe033';
 let shPlayerV = true, shPlayerX = PLAYER_SCREEN_X - 7, shPlayerY = FLOOR_Y - 37, shPlayerSrc = '/common/img/cube_classic_0.png';
 let shGroundY = FLOOR_Y;
+let shDeadGc = false;
 
 function buildFlatPrivate() {
   const data = {
@@ -1432,12 +1459,12 @@ function buildFlatPrivate() {
 
   for (let i = 0; i < TILE_POOL_SIZE; i++) {
     data[`t${i}v`] = false;
-    data[`t${i}src`] = '/common/img/tile_0.png';
-    data[`t${i}style`] = { left: '0px', top: '0px', width: '2px', height: '2px' };
+    data[`t${i}src`] = BLANK_PNG;
+    data[`t${i}style`] = { left: '0px', top: '0px' };
   }
   for (let i = 0; i < COIN_POOL_SIZE; i++) {
     data[`c${i}v`] = false;
-    data[`c${i}src`] = '/common/img/coin_0.png';
+    data[`c${i}src`] = BLANK_PNG;
     data[`c${i}style`] = { left: '0px', top: '0px' };
   }
   for (let i = 0; i < DECO_POOL_SIZE; i++) {
@@ -1449,7 +1476,7 @@ function buildFlatPrivate() {
 
 // Reconcile visible items [0..count-1] onto stable ID-pinned slots. Items keep
 // their slot while on screen, so style/src/show are written only on entry/exit.
-function commitWorldPool(vm, keys, sh, poolSize, count, hasSrc, withSize) {
+function commitWorldPool(vm, keys, sh, poolSize, count, hasSrc, withSize, styles) {
   for (let k = 0; k < poolSize; k++) sh.keep[k] = false;
 
   for (let j = 0; j < count; j++) {
@@ -1488,6 +1515,8 @@ function commitWorldPool(vm, keys, sh, poolSize, count, hasSrc, withSize) {
       sh.owner[k] = -1;
       sh.x[k] = -99999;
       vm[keys.v[k]] = false;
+      // Drop the tile PNG reference while hidden: the decoded bitmap can be freed.
+      if (hasSrc) { sh.src[k] = ''; vm[keys.src[k]] = BLANK_PNG; }
     }
   }
 
@@ -1502,12 +1531,10 @@ function commitWorldPool(vm, keys, sh, poolSize, count, hasSrc, withSize) {
     const x = visX[j], y = visY[j], w = visW[j], h = visH[j];
     if (sh.x[k] !== x || sh.y[k] !== y || (withSize && (sh.w[k] !== w || sh.h[k] !== h))) {
       sh.x[k] = x; sh.y[k] = y;
-      if (withSize) {
-        sh.w[k] = w; sh.h[k] = h;
-        vm[keys.style[k]] = { left: px(x), top: px(y), width: px(w), height: px(h) };
-      } else {
-        vm[keys.style[k]] = { left: px(x), top: px(y) };
-      }
+      sh.w[k] = w; sh.h[k] = h;
+      vm[keys.style[k]] = withSize ? styles[k].at(x, y, w, h) : styles[k].at(x, y);
+    } else if (!withSize) {
+      sh.w[k] = w; sh.h[k] = h;
     }
   }
 }
@@ -1519,19 +1546,19 @@ function rebaseWorld(vm, newBase) {
   for (let k = 0; k < TILE_POOL_SIZE; k++) {
     if (shTile.v[k] && shTile.x[k] > -90000) {
       shTile.x[k] -= delta;
-      vm[KTILE.style[k]] = { left: px(shTile.x[k]), top: px(shTile.y[k]), width: px(shTile.w[k]), height: px(shTile.h[k]) };
+      vm[KTILE.style[k]] = tileStyles[k].at(shTile.x[k], shTile.y[k]);
     }
   }
   for (let k = 0; k < COIN_POOL_SIZE; k++) {
     if (shCo.v[k] && shCo.x[k] > -90000) {
       shCo.x[k] -= delta;
-      vm[KCO.style[k]] = { left: px(shCo.x[k]), top: px(shCo.y[k]) };
+      vm[KCO.style[k]] = coinStyles[k].at(shCo.x[k], shCo.y[k]);
     }
   }
   for (let k = 0; k < DECO_POOL_SIZE; k++) {
     if (shDeco.v[k]) {
       shDeco.x[k] -= delta;
-      vm[KDECO.style[k]] = { left: px(shDeco.x[k]), top: px(shDeco.y[k]), width: px(shDeco.w[k]), height: px(shDeco.h[k]) };
+      vm[KDECO.style[k]] = decoStyles[k].at(shDeco.x[k], shDeco.y[k], shDeco.w[k], shDeco.h[k]);
     }
   }
   if (shCpV) {
@@ -1593,6 +1620,8 @@ export default {
             }
           } catch (e) {}
         }
+        // Release the temporary storage buffer right after reading it.
+        data = null;
         self.applySaveToUi();
       },
       fail() { self.applySaveToUi(); },
@@ -1601,7 +1630,9 @@ export default {
 
   persistSave() {
     gSaveDirty = false;
-    storage.set({ key: STORAGE_KEY, value: JSON.stringify(gSave), success() {}, fail() {} });
+    let payload = JSON.stringify(gSave);
+    storage.set({ key: STORAGE_KEY, value: payload, success() {}, fail() {} });
+    payload = null;
   },
 
   flushSave() { if (gSaveDirty) this.persistSave(); },
@@ -1726,9 +1757,12 @@ export default {
       sh.owner[i] = -1; sh.keep[i] = false; sh.v[i] = false;
       sh.x[i] = -99999; sh.y[i] = 0; sh.w[i] = 0; sh.h[i] = 0; sh.src[i] = '';
       this[keys.v[i]] = false;
-      if (keys === KTILE) this[keys.style[i]] = { left: '0px', top: '0px', width: '2px', height: '2px' };
-      else if (keys === KCO) this[keys.style[i]] = { left: '0px', top: '0px' };
-      else this[keys.style[i]] = { left: '0px', top: '0px', width: '2px', height: '2px' };
+      if (keys === KTILE || keys === KCO) {
+        this[keys.src[i]] = BLANK_PNG;
+        this[keys.style[i]] = { left: '0px', top: '0px' };
+      } else {
+        this[keys.style[i]] = { left: '0px', top: '0px', width: '2px', height: '2px' };
+      }
     }
   },
 
@@ -1745,6 +1779,7 @@ export default {
     shCpV = false; shCpX = -99999; shCpY = 0; this.cpv = false;
     shFinV = false; shFinX = -99999; this.finv = false;
     shBrV = false; shBrX = -99999; shBrY = 0; shBrS = 0; this.burstV = false;
+    shDeadGc = false;
     shPlayerV = true;
     shPlayerX = PLAYER_SCREEN_X - 7;
     shPlayerY = FLOOR_Y - 37;
@@ -1890,7 +1925,7 @@ export default {
       this.groundY = groundY;
     }
 
-    // 4. Transparent half-res tiles (shown at 2x): local coords inside the world container.
+    // 4. Native 1:1 transparent tiles (no zoom): local coords inside the world container.
     //    Tile map stride 5: [tx0, w, yTop, h, imgIdx]
     let cnt = 0;
     const tileList = LEVEL_TILES.levels[st.levelIdx] || LEVEL_TILES.levels[0];
@@ -1912,7 +1947,7 @@ export default {
       visSrc[cnt] = TILE_FILES[tileList[i + 4]];
       cnt++;
     }
-    commitWorldPool(this, KTILE, shTile, TILE_POOL_SIZE, cnt, true, true);
+    commitWorldPool(this, KTILE, shTile, TILE_POOL_SIZE, cnt, true, false, tileStyles);
 
     // 5. Background deco panels (plain fills, world coords)
     cnt = 0;
@@ -1934,7 +1969,7 @@ export default {
       visH[cnt] = dh;
       cnt++;
     }
-    commitWorldPool(this, KDECO, shDeco, DECO_POOL_SIZE, cnt, false, true);
+    commitWorldPool(this, KDECO, shDeco, DECO_POOL_SIZE, cnt, false, true, decoStyles);
 
     // 6. Secret coins (world coords, src flips at 4 Hz)
     cnt = 0;
@@ -1954,7 +1989,7 @@ export default {
       visSrc[cnt] = coinSrc;
       cnt++;
     }
-    commitWorldPool(this, KCO, shCo, COIN_POOL_SIZE, cnt, true, false);
+    commitWorldPool(this, KCO, shCo, COIN_POOL_SIZE, cnt, true, false, coinStyles);
 
     // 7. Checkpoint marker (inside the world container; changes only at a checkpoint)
     let cpV = false;
@@ -1995,6 +2030,7 @@ export default {
     // 9. Player sprite (natural PNG size, style object move only when position changes)
     if (st.dead) {
       if (shPlayerV) { shPlayerV = false; this.playerV = false; }
+      if (!shDeadGc) { shDeadGc = true; safeGC(); }
       const expand = Math.round((0.20 - Math.max(0, st.deathTimer)) * 110);
       const bs = 28 + expand;
       const bx = PLAYER_SCREEN_X + 15 - Math.round(bs / 2);
@@ -2006,6 +2042,7 @@ export default {
       if (shBrY !== by) { shBrY = by; this.burstY = by; }
       if (shBrCol !== bc) { shBrCol = bc; this.burstCol = bc; }
     } else {
+      shDeadGc = false;
       if (shBrV) { shBrV = false; this.burstV = false; }
       if (!shPlayerV) { shPlayerV = true; this.playerV = true; }
       let pxPos, pyPos, src;
@@ -2071,6 +2108,7 @@ export default {
     this.paused = false;
     resetRun(gState, false);
     this.clearPools();
+    safeGC();
     this.pct = 0; this.hudFillW = 0; this.attempts = 1; this.jumps = 0; this.cpCount = 0;
     this.syncRender(Date.now());
     this.startGameLoop();
@@ -2083,6 +2121,7 @@ export default {
     this.paused = false;
     resetRun(gState, false);
     this.clearPools();
+    safeGC();
     this.cpCount = 0;
     this.syncRender(Date.now());
     this.startGameLoop();

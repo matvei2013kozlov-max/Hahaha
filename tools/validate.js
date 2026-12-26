@@ -267,7 +267,12 @@ function checkImageAssets() {
             if (x < prevX) { err(`LEVEL_TILES[${li}] not sorted at ${x}`); break; }
             prevX = x;
             if (!(id >= 0 && id < T.files.length)) { err(`LEVEL_TILES[${li}][${i}] tile id ${id} out of range`); break; }
-            if (w * h > 60000) { err(`Tile ${li}/${id} decoded RGBA ${w * h} > 60000 (half-res safety cap; w,h are 2x display size)`); }
+            if (w * h > 60000) { err(`Tile ${li}/${id} decoded RGBA ${w * h} px > 60000 (1:1 native tile cap)`); }
+            if (w > 0 && h > 0 && fs.existsSync(path.join(SRC, 'common', 'img', T.files[id]))) {
+              const pngHead = fs.readFileSync(path.join(SRC, 'common', 'img', T.files[id]));
+              const iw = pngHead.readUInt32BE(16), ih = pngHead.readUInt32BE(20);
+              if (iw !== w || ih !== h) { err(`Tile ${li}/${id} is not 1:1: metadata ${w}x${h}, PNG ${iw}x${ih}`); break; }
+            }
           }
         }
       }

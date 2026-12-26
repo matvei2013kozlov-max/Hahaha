@@ -613,8 +613,10 @@ def make_level_tiles(ops):
             bops = [o for o in tops if o[1] < by1 and o[3] > by0]
             if not bops:
                 continue
-            bx0 = max(tx0, min(o[0] for o in bops))
-            bx1 = min(tx1, max(o[2] for o in bops))
+            # Snap tile edges to the 30 px GD grid (inside the 150 px cell): identical
+            # block pieces at different x positions then hash to the SAME full-res PNG.
+            bx0 = max(tx0, (max(tx0, min(o[0] for o in bops)) // CELL) * CELL)
+            bx1 = min(tx1, ((min(tx1, max(o[2] for o in bops)) + CELL - 1) // CELL) * CELL)
             if bx1 <= bx0:
                 continue
             maxh = max(1, TILE_MAX_AREA // (bx1 - bx0))
@@ -751,26 +753,21 @@ def generate_tiles():
                         continue
                     crop = s.crop((sx0, sy0, sx1, sy1))
                     img.paste(crop, (dx0, dy0), crop)
-            # Half-resolution PNG, shown at 2x: 4x less decoded image RAM and 4x faster
-            # PNG decode (the real-world Redmi Watch 6 baseline keeps its whole picture
-            # set in memory this way). Coordinates stay in screen pixels (2 * file px).
-            hw = max(1, (tw + 1) // 2)
-            hh = max(1, (th + 1) // 2)
-            tile_img = img.resize((hw, hh), Image.Resampling.LANCZOS)
-            dtw = hw * 2
-            dth = hh * 2
-            key = hashlib.sha1(tile_img.tobytes()).hexdigest() + f"_{hw}_{hh}"
+            # Native 1:1 PNG: the image is drawn pixel-for-pixel with NO LVGL zoom
+            # (no scaled image transform buffers in the image cache). Grid-snapped
+            # edges + content hashing keep the number of unique full-res PNGs low.
+            key = hashlib.sha1(img.tobytes()).hexdigest() + f"_{tw}_{th}"
             idx = file_index.get(key)
             if idx is None:
                 idx = len(files)
                 name = f"tile_{idx}.png"
-                save_png8(tile_img, name, 64)
+                save_png8(img, name, 64)
                 files.append(name)
                 file_index[key] = idx
                 unique_count += 1
-                if hw * hh * 4 > max_bytes:
-                    max_bytes = hw * hh * 4
-            flat_meta.extend([bx0, dtw, by0, dth, idx])
+                if tw * th * 4 > max_bytes:
+                    max_bytes = tw * th * 4
+            flat_meta.extend([bx0, tw, by0, th, idx])
             calls[0] += 1
         levels_meta.append(flat_meta)
         print(f"[bake] {lvl['id']}: {len(flat_meta) // 5} tile placements")
@@ -803,6 +800,9 @@ def main():
     generate_logo()
     generate_icon()
     generate_difficulty_faces()
+    # 1x1 transparent PNG: swapped into pooled <image> widgets when they are hidden so
+    # the decoded world-tile bitmap can be released instead of piling up in memory.
+    save_png8(Image.new("RGBA", (1, 1), (0, 0, 0, 0)), "blank.png", 2)
     tile_count, zones_count = generate_tiles()
     files = sorted(f for f in os.listdir(OUT) if f.endswith(".png"))
     total_bytes = sum(os.path.getsize(os.path.join(OUT, f)) for f in files)
