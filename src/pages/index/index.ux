@@ -30,23 +30,21 @@
         <text class="menu-pill-txt">BEST {{stereoBest}}%  •  {{fps}} FPS</text>
       </div>
 
-      <!-- Iconic GD green-to-gold 3D logo (1:1 native 360x88 PNG8) -->
-      <image class="logo-img" static src="/common/img/logo.png"></image>
+      <!-- Iconic GD green-to-gold 3D logo (pre-rendered PNG, unloaded while playing) -->
+      <image class="logo-img" src="{{menuLogoSrc}}"></image>
 
-      <!-- Authentic GD horizontal 3-button arcade cluster: Icon Kit | PLAY | Settings -->
-      <div class="gd-btn-side gd-btn-gold" style="left: 44px; top: 194px;" onclick="goIcons">
-        <div class="gd-gloss-sm" style="background-color: #ffe45e;"></div>
-        <image class="gd-ic-skin" src="{{activeSkinPreview}}"></image>
+      <!-- Authentic GD horizontal 3-button arcade cluster: pre-rendered PNG buttons -->
+      <div class="menu-btn" style="left: 44px; top: 194px; width: 88px; height: 88px;" onclick="goIcons">
+        <image src="{{menuBtnIconsSrc}}" style="width: 88px; height: 88px;"></image>
+        <image class="gd-ic-skin" src="{{activeSkinPreview}}" style="position: absolute; left: 18px; top: 18px; width: 52px; height: 52px;"></image>
       </div>
 
-      <div class="gd-btn-play" style="left: 152px; top: 174px;" onclick="goLevels">
-        <div class="gd-gloss-lg"></div>
-        <image class="gd-ic-play" static src="/common/img/ui_play_lg.png"></image>
+      <div class="menu-btn" style="left: 152px; top: 174px; width: 128px; height: 128px;" onclick="goLevels">
+        <image src="{{menuBtnPlaySrc}}" style="width: 128px; height: 128px;"></image>
       </div>
 
-      <div class="gd-btn-side gd-btn-cyan" style="left: 300px; top: 194px;" onclick="goSettings">
-        <div class="gd-gloss-sm" style="background-color: #5ee0ff;"></div>
-        <image class="gd-ic-gear" static src="/common/img/ui_gear_lg.png"></image>
+      <div class="menu-btn" style="left: 300px; top: 194px; width: 88px; height: 88px;" onclick="goSettings">
+        <image src="{{menuBtnSettingsSrc}}" style="width: 88px; height: 88px;"></image>
       </div>
 
       <!-- Clean micro labels clear of jumping cube runway -->
@@ -54,7 +52,7 @@
       <text class="gd-lbl-play" static style="left: 152px; top: 308px; width: 128px;">PLAY</text>
       <text class="gd-lbl" static style="left: 294px; top: 290px; width: 100px;">SETTINGS</text>
 
-      <text class="menu-foot" static>Stereo Madness • v5.6.3</text>
+      <text class="menu-foot" static>Stereo Madness • v5.7.0</text>
     </stack>
 
     <!-- ==================== LEVEL SELECT ==================== -->
@@ -269,7 +267,7 @@
         <text class="btn-reset-txt">{{resetConfirm ? 'TAP AGAIN TO WIPE SAVES' : 'RESET ALL PROGRESS'}}</text>
       </div>
 
-      <text class="set-foot" static>Watch Dash v5.6.3</text>
+      <text class="set-foot" static>Watch Dash v5.7.0</text>
     </div>
 
     <!-- ==================== GAMEPLAY (ONE moving world layer + ONE player sprite) ==================== -->
@@ -547,6 +545,10 @@
   top: 56px;
   width: 360px;
   height: 88px;
+}
+
+.menu-btn {
+  position: absolute;
 }
 
 .gd-btn-side {
@@ -931,15 +933,15 @@
   background-color: #081844;
 }
 
-/* Opaque solid block (div): original GD look, 2px border, no image, no alpha */
+/* Opaque solid block (div): cheap GD look, fill + thin top edge only */
 .solid {
   position: absolute;
-  border-width: 2px;
-  border-style: solid;
+  border-top-width: 2px;
+  border-top-style: solid;
 }
-.s0 { background-color: #01030a; border-color: #ffffff; }
-.s1 { background-color: #0c2058; border-color: #9ef4ff; }
-.s2 { background-color: #02040a; border-color: #5488ff; }
+.s0 { background-color: #0a0a1a; border-top-color: #ffffff; }
+.s1 { background-color: #0c1f4a; border-top-color: #9ef4ff; }
+.s2 { background-color: #050814; border-top-color: #5488ff; }
 
 /* Player sprite: natural PNG size, never resized */
 .sprite {
@@ -1427,6 +1429,10 @@ function buildFlatPrivate() {
     menuCubeX: 56,
     menuCubeY: 35,
     menuCubeSrc: '/common/img/cube_classic_0.png',
+    menuLogoSrc: '/common/img/logo.png',
+    menuBtnPlaySrc: '/common/img/btn_play.png',
+    menuBtnIconsSrc: '/common/img/btn_icons.png',
+    menuBtnSettingsSrc: '/common/img/btn_settings.png',
     activeSkinPreview: '/common/img/skin_preview_classic.png',
     activeSkinName: 'Classic',
     stereoBest: 0,
@@ -1694,6 +1700,10 @@ export default {
     this.activeSkinPreview = `/common/img/skin_preview_${skId}.png`;
     this.activeSkinName = SKIN_NAMES[gSave.skin] || 'Classic';
     this.menuCubeSrc = `/common/img/cube_${skId}_0.png`;
+    this.menuLogoSrc = '/common/img/logo.png';
+    this.menuBtnPlaySrc = '/common/img/btn_play.png';
+    this.menuBtnIconsSrc = '/common/img/btn_icons.png';
+    this.menuBtnSettingsSrc = '/common/img/btn_settings.png';
 
     const p0 = gSave.prog.stereo_madness || { n: 0, p: 0, c: [0, 0, 0] };
     this.stereoBest = p0.n || 0;
@@ -1780,6 +1790,14 @@ export default {
     gState.practice = !!isPractice;
     gState.autoCp = gSave.autoCp;
     resetRun(gState, false);
+
+    // Unload menu PNGs from LVGL cache while playing.
+    this.menuLogoSrc = BLANK_PNG;
+    this.menuBtnPlaySrc = BLANK_PNG;
+    this.menuBtnIconsSrc = BLANK_PNG;
+    this.menuBtnSettingsSrc = BLANK_PNG;
+    this.activeSkinPreview = BLANK_PNG;
+    this.menuCubeSrc = BLANK_PNG;
 
     this.levelName = gState.level.name;
     this.practice = gState.practice;
